@@ -169,6 +169,8 @@ def main():
         text.write_text("".join(f"{owner}\t{txt}\n" for owner, txt in records.items()))
         for case in cases:
             wire = case["wire"].encode("latin1")
+            if case["kind"] == "nothing":
+                original = wire
             run = subprocess.run([program, text, "-"], input=wire, capture_output=True, timeout=60)
             ours = bool(re.search(rb"(?m)^(WHOLE|WEAK|NEAR|PART|OTHER|UNCLEAR) ", run.stdout))
             assert ours == (run.returncode in (0, 3, 4, 6)) and run.returncode in (0, 1, 3, 4, 5, 6), run
@@ -183,6 +185,11 @@ def main():
             if not ours == theirs == node:
                 first = run.stdout.decode().split("\n")[0]
                 why = known(wire, first, ours, theirs, node)
+                if not why and case["kind"] == "drop" and ours and node and not theirs:
+                    # The original signed mail passed all three checks. Only the last pad is gone.
+                    end = re.search(rb"\r\n(?![ \t])", original).start()
+                    if original[end - 1:end] == b"=" and wire == original[:end - 1] + original[end:]:
+                        why = "dkimpy requires the final base64 padding of the signature"
                 apart[why or f"NOT KNOWN: we {ours}, dkimpy {theirs}, mailauth {node}: {first}"] += 1
                 if not why and len(sys.argv) > 4:
                     (Path(sys.argv[4]) / f"{case['name']}.eml").write_bytes(wire)
