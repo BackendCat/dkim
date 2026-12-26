@@ -155,3 +155,5 @@ Did it find something, or miss something? [Tell us](https://github.com/BackendCa
 ## License
 
 [MIT](LICENSE). The RSA arithmetic is from [hognose](https://github.com/gersh/hognose), under Apache-2.0: see [its origin](third_party/hognose/ORIGIN.md).
+
+AI agents (Claude and Codex) wrote the code, the proofs and the texts. [docs/guarantees.md](docs/guarantees.md) says what is proved, what is tested and what is trusted.
