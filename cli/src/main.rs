@@ -1,4 +1,4 @@
-use dkim::{Failure, Reason, Verdict, View};
+use dkim::{Failure, Reason, Signer, Verdict, View};
 use std::fmt::Write as _;
 use std::io::{Read, Write as _};
 
@@ -20,6 +20,8 @@ Each signature gets a verdict. From must have one clear ASCII mailbox.
   WHOLE     it covers the whole body and each From, Sender, Reply-To, To, Cc,
             Subject and Date. Its domain matches the signed From exactly
   WEAK      the same, but with an RSA key below 2048 bits
+  NEAR      complete coverage, by a domain above or below the one in From, as
+            mail.shop.example for shop.example. Often one owner, not always
   OTHER     complete coverage, but another domain signed
   UNCLEAR   complete coverage, but no single supported From address
   PART      it holds, but a part that readers see is NOT SIGNED
@@ -29,7 +31,7 @@ Each signature gets a verdict. From must have one clear ASCII mailbox.
   UNREADABLE  the mail breaks the format, so nothing was checked
 
 Status, for the best signature that counts:
-  0 WHOLE   3 PART   4 WEAK   5 nothing holds, and a key is missing
+  0 WHOLE   3 PART   4 WEAK or NEAR   5 nothing holds, and a key is missing
   6 OTHER or UNCLEAR
   1 nothing holds   2 the call is wrong, or a file can't be read or written
 ";
@@ -69,11 +71,12 @@ fn word(view: &View) -> &'static str {
     if !view.whole() {
         return "PART";
     }
-    match view.author() {
+    match view.author().map(|author| author.signer) {
         None => "UNCLEAR",
-        Some(author) if !author.aligned => "OTHER",
-        Some(_) if view.weak() => "WEAK",
-        Some(_) => "WHOLE",
+        Some(Signer::Other) => "OTHER",
+        Some(Signer::Above | Signer::Below) => "NEAR",
+        Some(Signer::Same) if view.weak() => "WEAK",
+        Some(Signer::Same) => "WHOLE",
     }
 }
 
@@ -109,7 +112,12 @@ fn character_name(ch: char) -> &'static str {
 
 fn from_line(out: &mut String, view: &View) {
     if let Some(author) = view.author() {
-        let relation = if author.aligned { "same domain" } else { "different domain" };
+        let relation = match author.signer {
+            Signer::Same => "same domain",
+            Signer::Above => "signed by a domain above it",
+            Signer::Below => "signed by a domain below it",
+            Signer::Other => "another domain",
+        };
         let _ = writeln!(out, "  From ({}): {}@{} - {}", author.field, author.local, author.domain, relation);
         if author.domain.split('.').any(|part| part.starts_with("xn--")) {
             out.push_str("  xn-- label compared as ASCII. No check for similar letters.\n");
@@ -308,7 +316,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
 
     let mut out = String::new();
     let mut whole = false;
-    let mut weak = false;
+    let mut limited = false;
     let mut part = false;
     let mut missing = false;
     let mut counted = false;
@@ -320,7 +328,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
                 counted = true;
                 match word(&view) {
                     "WHOLE" => whole = true,
-                    "WEAK" => weak = true,
+                    "WEAK" | "NEAR" => limited = true,
                     "PART" => part = true,
                     _ => unmatched = true,
                 }
@@ -353,7 +361,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     }
     let status = if whole {
         0
-    } else if weak {
+    } else if limited {
         4
     } else if part {
         3
@@ -368,7 +376,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
 }
 
 const UNWRITTEN: &str = "can't write the verdict";
-const VERSION: &str = "0.2.0-dev";
+const VERSION: &str = "0.2.0";
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

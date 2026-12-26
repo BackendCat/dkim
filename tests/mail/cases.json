@@ -1976,11 +1976,11 @@
   },
   {
     "name": "unrelated",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=LmCEDFHhflRjlu6oVO9cFcFRLeVJdGE7YnvmgcVGdLf7f/28yNzofHVIN64Tvzu8+ES7J\r\n Sx33qDGfYIRn+tIBw==\r\nFrom: a@bank.example\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=fvpNnCfwOD8z86yqk84A1u7mOqhXJTeeaThEimLp83I9YHllJxaT3717y2mKYm8Jz1Ux3\r\n IouDFGLMpca3VmBDA==\r\nFrom: a@bank.example\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "OTHER field"
@@ -1989,12 +1989,40 @@
     "oracle": false
   },
   {
-    "name": "child",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=hrF5nKBMg8AiUxhNDDWAxPi6ZABGXGvve/c8tvaVHv6X5Edeu3V5l/v4E1VH/UVnpOkcM\r\n 43Wm/N+Hwi7649VCA==\r\nFrom: a@news.example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "name": "above",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=7JysG343TLzfvaCa7+CZU43sMRSn4hCXKt9xcISMElXTaXmbL5EWkTMeq+63GR/tVbJb0\r\n XMsSpAfUEjDKvgMAQ==\r\nFrom: a@news.example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "NEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "below",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=mail.example.org; i=@mail.example.org; q=dns/txt; s=ed;\r\n t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=klHIzd/Imqy4HFPCE6F+n+LbwNCeaaqm6UdJrs9C3ee4/thEpiMPIhDkhp786QPsXoN5Z\r\n o32jOdAYBi8/xzJDQ==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.mail.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "NEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "end-of-a-label",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=f4TQqP+ScgB6vozge99GdgMUqWtZ646BLHiZjEQnQCV3F/1g48JTnuAMEDpoygQ2ju57q\r\n nCNEKsP+mrfd+MzAw==\r\nFrom: a@ample.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "OTHER field"
@@ -2004,11 +2032,11 @@
   },
   {
     "name": "sibling",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=two.host.example; i=@two.host.example; q=dns/txt; s=ed;\r\n t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=e5LqFHJk1NIlwvPO4onv3MARQ7DNTOWZ4uShnP7hfisIYGaKBQ96a0w50fON/d2gySrSk\r\n pokkj8q550V4gJICg==\r\nFrom: a@one.host.example\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=two.host.example; i=@two.host.example; q=dns/txt; s=ed;\r\n t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=rrwS+fO90PB9Prdsdf8vilI6pud84sG/fNzE6jUF9mWmoXDErqGiF9cyXrf+GkKbWBxjG\r\n yICx2wWaYukOE54DQ==\r\nFrom: a@one.host.example\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.two.host.example": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.two.host.example": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "OTHER field"
@@ -2018,11 +2046,11 @@
   },
   {
     "name": "case",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=Example.Org;\r\n i=@Example.Org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=4vidwnnFLvcUz7uohUJtoxYrZZxTkO/F5yaNnmqY/FLpxCVOPIX+ONxn74tV2H/Uf4Sy3\r\n MUzQkmrpMtInKt2Dw==\r\nFrom: Ac.C+tag@EXAMPLE.ORG\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=Example.Org;\r\n i=@Example.Org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=TnLI7MVMycRLNBZMAoUSmXbetMdtO2dG3+Bp0bql4LzFgDZug9PnmTRFt0EoecRToJcqN\r\n s+LipcSFZtMg8gBAQ==\r\nFrom: Ac.C+tag@EXAMPLE.ORG\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "WHOLE field"
@@ -2032,11 +2060,11 @@
   },
   {
     "name": "quoted-name",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=gkXYgTqSnz8KWuNRt5bEQNSzGpIICM68M1UElqUORXhIY/A8BvJzeNBMi3vH9JWSdLC2Y\r\n 3/wnnocQgjmAs+PCw==\r\nFrom: \"Sales Team\" <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=A+EMeG5wEN9nw/k/RERCjfoS7TmQPNxvJEPiBePnQk3579vAgRGYaj/fld4X9JcixCL5s\r\n VyThfqbZHg8Ilm5Aw==\r\nFrom: \"Sales Team\" <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "WHOLE field"
@@ -2046,11 +2074,11 @@
   },
   {
     "name": "folded",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=simple/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sHXsIcQMwN64HjMRooO4DxqtPPdOqlhFmSjbhWZzYRKydt3KLQ2mUa0HITeMbDIZYJdOT\r\n l9ni9jVi2pOkO4iCw==\r\nFrom: Sales\r\n Team <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=simple/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=VzxiZcckYi5wROPrwuhJ2LBu+JPhepSYE1Nkv4K2iX2FABAjYt0MdVU7TAxOhi94YWT2d\r\n K1l55CTvNTB84NeAw==\r\nFrom: Sales\r\n Team <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "WHOLE field"
@@ -2060,11 +2088,11 @@
   },
   {
     "name": "angle",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=5chBYZ82ZrPlz/AbvFIvCkoVDHD9Mv7Q3ri73v4u5xrs93j0DADPtHM9xJTArfp6ptJFI\r\n zKiXQhJ1HQaukwuBQ==\r\nFrom: <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=YS0WJS0stuP40dbmzqQvKpCrMANGKH4GusMZmgOtITF09SnZ+Hyf2YP9qMnifO79NAzQs\r\n wgSVC7hspRCGtLNDQ==\r\nFrom: <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "WHOLE field"
@@ -2074,11 +2102,11 @@
   },
   {
     "name": "ascii-idn",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=XN--BCHER-KVA.example; i=@XN--BCHER-KVA.example; q=dns/txt; s=ed;\r\n t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=DWIUiQw8Ot+SBhidXQ+WxvqIwXteYBgxbZLzPMrgJJqvBvY+Nvc+BvCHQGc5sxOVjd19H\r\n +Fp+AG+Q7RvYjB0Bw==\r\nFrom: a@xn--bcher-kva.example\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=XN--BCHER-KVA.example; i=@XN--BCHER-KVA.example; q=dns/txt; s=ed;\r\n t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=hMSFJr5w2UOAevOoH3k6KGn/eKPIR6ZzSIL4xNXZiaHq7JoqHVT9ye1GFGf3gWJL3/ptR\r\n EQcHS8SSMt5gKsFBg==\r\nFrom: a@xn--bcher-kva.example\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.xn--bcher-kva.example": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.xn--bcher-kva.example": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "WHOLE field",
@@ -2089,11 +2117,11 @@
   },
   {
     "name": "unicode-idn",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=xn--bcher-kva.example; i=@xn--bcher-kva.example; q=dns/txt; s=ed;\r\n t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=MirSZadxT2GBSX5wH1SBGLBsi1ce6f3IB0gbvRlaBUxrgj7RT/xt8nijkP5EBgvgG2Zkg\r\n tQnW5SLtxFHYgU3AA==\r\nFrom: a@b\u00c3\u00bccher.example\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=xn--bcher-kva.example; i=@xn--bcher-kva.example; q=dns/txt; s=ed;\r\n t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=FnH0FSFTemfw239qI0t72stYKPXwV7atJTVmXXNy0/an3JPpTJGmM6ZPjeT45oVvdoyPE\r\n 0GeK/pdFj4XjWhPDA==\r\nFrom: a@b\u00c3\u00bccher.example\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.xn--bcher-kva.example": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.xn--bcher-kva.example": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2103,11 +2131,11 @@
   },
   {
     "name": "cyrillic-a",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=zy3I+ZX/91gRfUhpmAl1thftZpQ5z+fWXpK+buPbYNrQGGU5+7+UNF8hdhLbdw4anaZSz\r\n qSG1K5eIHa00qU/CA==\r\nFrom: a@ex\u00d0\u00b0mple.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=ytqYz2tFsRtgQKrz51CwfBaUEibExCa7vz+Iiw6qn0w/nT1uwceymbolTkgyJM4RNnzY3\r\n psqjnaVQ1U+uF4rDQ==\r\nFrom: a@ex\u00d0\u00b0mple.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field",
@@ -2118,11 +2146,11 @@
   },
   {
     "name": "direction",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=PXSysrfI5ZJFKQhyMFZJ1ObNo+SFsw/P7LBIL3I/N+0mRdUQvzQzTvIbEmRVU2RKCedTh\r\n jrMaPz6NMsS7twRAQ==\r\nFrom: Sales\u00e2\u0080\u00ae <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=WswWvd42VvQOdIvoq0Bt1x7JnkCjYGrqPRTmhdI0taKsLj23NTcOtJY/v8uSpDXNqV228\r\n Hf9r0M3Sv7pEHGMDw==\r\nFrom: Sales\u00e2\u0080\u00ae <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field",
@@ -2133,11 +2161,11 @@
   },
   {
     "name": "two-signed",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from :\r\n from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=tuWjbBOyrDVWGR44g8cjjj+mH/yB07xyxicXXT8PYlCrpa6xNlv+EXug8berLx9gtPJ+G\r\n Be6vqJVJXFKC/zVAQ==\r\nFrom: b@else.example\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from :\r\n from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=h5apeVei+41XWOi9NpY4uM1M2UDgj9O5US1NtV23e3G55i0Vhm3DRCQB4skzp0EyUMH07\r\n QN1LEa7JSZXu3xpCg==\r\nFrom: b@else.example\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2147,11 +2175,11 @@
   },
   {
     "name": "twice-same",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from :\r\n from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=8/w5O0G2655DUd6bUqNU+DpLfSppHyDVtDgHD5SuV0tcfcc+ZhG1smMEgQO8dgd3wnBMd\r\n vp5NhSV7ZZYH2I0CA==\r\nFrom: a@example.org\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from :\r\n from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=6+e/NuOHxtCxAC+Y/DVduY4cj2V1Tq39ea+68v34uc3JU5pYo1ICafnwI7SCIXRhUsQDz\r\n PCOAdNdteo0PWhXAw==\r\nFrom: a@example.org\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2161,11 +2189,11 @@
   },
   {
     "name": "hidden-fold",
-    "wire": "X-Note: x\r\n From: b@else.example\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=PAizECc6hiLY8eaR65a4QE15UoMUngKKB2E4p5Bkl3JSLk7Eqyc/1LFUxzx+5ZSITwPeo\r\n XbM6frObS/dqtriCw==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "X-Note: x\r\n From: b@else.example\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=bEm6pyKXnmrMAD3+QVFp9wfQPKoM1xHi7bNO0UaHS7Iop36FXW7EgCLI8+jmOcftxlFeG\r\n YAVCNJbXm6w8xpaDw==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2174,12 +2202,40 @@
     "oracle": false
   },
   {
-    "name": "two-mailboxes",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=M3gV0JrItT7aXOvSgQxpSw5sX2zeUyF/n6JeTTIoiqyCMKLJJ+10Qe74ORPOeU7UgIsk8\r\n fNLwdzBkBQyYjlDAA==\r\nFrom: a@example.org, b@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "name": "hidden-later",
+    "wire": "X-Note: x\r\n From:\r\n b@else.example\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=bEm6pyKXnmrMAD3+QVFp9wfQPKoM1xHi7bNO0UaHS7Iop36FXW7EgCLI8+jmOcftxlFeG\r\n YAVCNJbXm6w8xpaDw==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "names-fold",
+    "wire": "X-Copy: h=to:\r\n from:to; i=@else.example\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=bEm6pyKXnmrMAD3+QVFp9wfQPKoM1xHi7bNO0UaHS7Iop36FXW7EgCLI8+jmOcftxlFeG\r\n YAVCNJbXm6w8xpaDw==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "WHOLE field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "two-mailboxes",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=gVpPIfDrCPikIt+bcPGqpLoNBtBf2AsQjs0Lqm91MR9cbbyZ4QQPiRcALVOLGmMTo0B4Z\r\n QJgGlB0WewNIDDOBw==\r\nFrom: a@example.org, b@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2189,11 +2245,11 @@
   },
   {
     "name": "two-domains",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=jnLLuuh5U/CE14OQ3eKA88kKmz1lZQILuJTX4qWESgHTY/yuiS8/VIZ4tL1uYG1eIpeHV\r\n Hu0OtbPFUwzC6vnBg==\r\nFrom: a@example.org, b@else.example\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=6YBVOy7kIpw333zUnNagpnE/jnhZsNK/DIsig6lz6K6UcyKvwyq+i4EM7eB6Fps5A/Pgn\r\n HcLjnJgIc2eZRysBQ==\r\nFrom: a@example.org, b@else.example\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2203,11 +2259,11 @@
   },
   {
     "name": "display-address",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=FrMUAJoysqf1jlDG63gMbxarF0NjpPIwPeRVunykY4XSHLgj6x3YOSPt0Bbn06vMRQnqU\r\n NXDlu7WvOAyZ5SvAg==\r\nFrom: \"a@bank.example\" <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=r+XBQd3+J2sHpJtfyz44PFKE6FYVSpop9dq5BfgmnKdwz+2xd+Ssgz/6tD6qS0OCe6LY1\r\n jO2K4zPd6VMASuuBw==\r\nFrom: \"a@bank.example\" <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2217,11 +2273,207 @@
   },
   {
     "name": "encoded-word",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=mrlM59ITPO0aOw1ymrHDUBlueB8aCt4gWJQQ8wCAisMeNjeD3Xu9PERg3c7xEpcnEJGOl\r\n 8p5Odf5154t76x+Ag==\r\nFrom: =?UTF-8?Q?Sales?= <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sfsrPNBHSNTwdHr1k5DzDxaowNnbxi1cnYwI8D0w0lbGxF44IjT6lVlY6vTvn22DB7sP0\r\n MyvgtAbxFhQnaRZAw==\r\nFrom: =?UTF-8?Q?B=C3=BCro?= =?utf-8?b?0J7RgtC00LXQuw==?=\r\n <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "WHOLE field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "punctuation",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sgh00y1nBoqtbDvLylhHTCOiHLHBvTj6TISuKLT8qMH6bsLi/sOob6pfKyA+IK2MT1YuL\r\n Pn+oTU5RQrZl3D4Dw==\r\nFrom: \"Shop, Inc. (sales) [EU]; tea & more\" <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "WHOLE field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "bare-punctuation",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=NJKhkIHHY3e963Jv1uz1BNILaFj+SR2D6HkN/XumQHDO9hnzUfNqdPku9D9Kq207avrBQ\r\n wrTzXMzwFDdzppACg==\r\nFrom: Ann's 5 Teas/Example.org! <o'neil=40else.example@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "WHOLE field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "bare-comma",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=OoOAOl7Z1K2GiIbGQiyi0ypGCNw2jQUrNM5zJai3WoBxksTo9s5TRncPVEye619eAlQ9J\r\n Oj1aDzkcRhvishoAA==\r\nFrom: Shop, Inc. <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "own-address-as-name",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=W4uQ3GkGRUQ0CknXKyIX5mebaDPc8qQ8t39bH7rZEbh8wzql1yWfA/+KNPMFff+gyVFYv\r\n MOllgPd4jn9fF+tCw==\r\nFrom: \"a@example.org\" <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "WHOLE field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "other-case-as-name",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=3vrNrYnpCS5/IfGOVB6UwFV8aCWpzTBPu//HTTIvwnD8Fhe9XD0DrK7wPGimfDqS87EdM\r\n XHx3M8rBDsuCLoXCg==\r\nFrom: \"A@example.org\" <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "name-of-a-bank",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=Jquo4K8ZqJbUlmUzgVTEpxgRmB7tiJ/Zk4HGMUd/TBKWBVmTZy+yNEh12//V6NXLdiNNj\r\n JqGyDquP51SI847Bw==\r\nFrom: \"bank.example\" <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "WHOLE field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "word-angle",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=tJxVB/u4ePC+ZBbPGL5rJKU1gVw4gGxLBea+q7P9At5mzKBnjWK5Lwr165v9eOqEEZFf9\r\n d+XevRcUWwZ3XX3Cw==\r\nFrom: =?utf-8?B?PGFAYmFuay5leGFtcGxlPg==?= <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "word-quoted",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=q2REq4iqbAAILdTXum/QuNDkWle9xvAIyo9G/QM3d8tFQYgrzLYYNvxtCC5bxX2BN+KNJ\r\n Oa4Njb3HbFY9CgyDg==\r\nFrom: \"=?utf-8?Q?a=40bank.example?=\" <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "word-cut",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=snUAZYzuGIJ0UmCGsg01d1SnCyeENIjECK7NeU4nZy4w2JtcV23ISe1WCJ1J4i00ahcBd\r\n hBJ3J06JwnIQUT7AQ==\r\nFrom: =?utf-8?Q?a=40bank\r\n .example?= <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "word-control",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=PwB/crKQ2N7AU3Niyo9ClmdwrVTcw+PC7g0ubVlWzHPGmGuYff41kaTM3KhmpV+WD/cWJ\r\n f6K6s34bl+Us/oLCw==\r\nFrom: =?utf-8?Q?Shop=00?= <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "word-charset",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=drDOd376o4dLnk5RcDzOh35Z7Hh8ckTZ/p/mHDs+vadpfhcWBsWu88uB5v6808SGnkFUx\r\n yOxlDRvV2AM1tkUCA==\r\nFrom: =?utf-16be?B?AEA=?= <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "word-utf-7",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=lkrGKLyh2yukZKd2rboo5IJu8/8qXZMiaXmA7mjHLKrdR6Xo+5uKdCAXjnFoPRB9SESb5\r\n 2JoWjbJED8Yek7ZBA==\r\nFrom: =?utf-7?Q?a+AEA-bank.example?= <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "word-bad-escape",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=nbxTLptPRAPRODURMPE1URf81i10xN7QmWK37tPh7b3fwOZ9R2YfC2lrixd3pvuQKCGEH\r\n rK7rb6Yp+MSx+/8CA==\r\nFrom: =?utf-8?Q?Shop=4?= <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "word-end-alone",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=/w78vuXS8R6ibgTV94/riEjL74dQqQu4zEDJgGEPpeVyI6kA+jd1OcD6ym66lNfS/Efqh\r\n JTe25clgnjfA3BXDg==\r\nFrom: Shop ?= <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2231,11 +2483,11 @@
   },
   {
     "name": "comment",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=t2jowtxkVD3lF6AH5y/rvpOQURdn0ApXe56mGIBYOGHnJphwHaGpOcYHjYHkrHrIZvrX5\r\n Ib1yxQrcEsgNqFSAA==\r\nFrom: a@example.org (sales)\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=8wnQ10HKnaMZAzDJMKMXCWt8fOR/UoqTdv8OuDqHG979TZjDxiQvO+ggF/K2ONclupLEi\r\n eD8S9WmvIrEs1zlDg==\r\nFrom: a@example.org (sales)\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2245,11 +2497,11 @@
   },
   {
     "name": "nested",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=XqYD4esaYfIXz7MHGMMutCZJm7Bsd/hIOEuYqFaq+nxGhVQRsMdKjKnzhEEyLpQzFoGME\r\n ft18ql8U3tv+H+wDg==\r\nFrom: Team (sales (office)) <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=p++k1l8d6aOeRt+tCc66jx/D8DTDzbp9zgzXr8Th+hzalJ+SGfU+e/asD5LBqThboh1oj\r\n ryZNwqx9xnD7B34Dg==\r\nFrom: Team (sales (office)) <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2259,11 +2511,11 @@
   },
   {
     "name": "quoted-local",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=lXOObPSEZhxkycDQ9/u0S///RONZJbtzqHf7q10sJTNsaHi9QLR3DsvlWj5SmUSYiAzEC\r\n j5+rQGdcVWkSulXAw==\r\nFrom: \"a\"@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=UEpUgbudme141yQyD9rW3Dbz/gvJB8W4DaAoe94ESGb3aJHgOMdhLgrHjN9Qa5RtvdmWY\r\n 9E/+IMSJzj0shY1BQ==\r\nFrom: \"a\"@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2273,11 +2525,11 @@
   },
   {
     "name": "brackets",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=yo7b4aDkCxiVfjJPhtm0u/cIdoxl9DPAAiCToLVUuNZ8wdx2z4DsiHMMp75nrkV1jK063\r\n EOdoESutTFYfffCBQ==\r\nFrom: a@[192.0.2.1]\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=5VdiZ0FJPiP9w38wQDkLhcDxObKPIIVXrHKyy4XlzmO4uXLNyug2kba7QOoxS8jD2mIHU\r\n W0eSKqM36ivjqZFCQ==\r\nFrom: a@[192.0.2.1]\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2287,11 +2539,11 @@
   },
   {
     "name": "dot",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=aDOmdZxgW/UkuptIwel7Mn1nMjWnZKsLLwdvS/NPRAHwi9p1d7jH7SFDKZOJE1nGrVgID\r\n xvSTYMjN/CZl2yaBQ==\r\nFrom: a@example.org.\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=WFJOFJF6zvfwsKe9rPbdwJsA92IdX5mPnygS/8cw1h631EDh25dfwdppROl2cnzvJMZry\r\n VqHvIuyyHyob5lSBA==\r\nFrom: a@example.org.\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2301,11 +2553,11 @@
   },
   {
     "name": "double-dot",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=r/FlEtuw6opoPQwX6Qloq4FbraIapJIWBPeaN399z4mRQLnfpwAhQ6ISHnnUJ7jgqpded\r\n 6/ClCeMKqx2fTCHCg==\r\nFrom: a..b@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=u90ttLN4Zql9LJXhVPIZP41yIwbogHfHqYF3a7wqpTi6X4ZhazOoh8g/gMiVzdgCoeq1/\r\n wLjC8hIk6nq+kjABw==\r\nFrom: a..b@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2315,11 +2567,11 @@
   },
   {
     "name": "bad-label",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=REYPw7xI77yXF8iYQY0KqeNTtWpqgEpnkpSsyvlWfdfu2fvYsR+9LNy+qlI0TXX4VJlJ6\r\n 9ah6b9f1GwhzsQHCw==\r\nFrom: a@-example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=EBsdozTjvkPhlmIp2ky8I4K1cfXqRsEUyt+0XeBoidDZQOGPveSZ5/dspRIN4dZTnMfVN\r\n H8cqbkOIODMHS4RAQ==\r\nFrom: a@-example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2329,11 +2581,11 @@
   },
   {
     "name": "no-domain",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=32kZeQ7j4SXfvmFgR2OmWzUewKlnlJDbzolvbOMJEj+KhEbsVnZfjHIyEB4VbjKWrTiAd\r\n LWgo0POZhHS84jmDg==\r\nFrom: a\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sRbyPm7JC97cEXKP2hpRlJ++ec9uMZD5fc9X+gDi+HkkFMWxYnT961RzBq7AAX2gTBlxY\r\n s5J3RApvoNHhbndAw==\r\nFrom: a\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2343,11 +2595,11 @@
   },
   {
     "name": "two-at",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=8nBK6+l6Rr3QwqdgFNgtCe90X2d3acTRj4BstaTIMhwFa6Z0mFWd7Lv5vNND0BSA+VACx\r\n 4Ot/aadjuweFmLECw==\r\nFrom: a@b@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=gdvNVY5jnUb1lPWKoVsU+iQ5hy8vE44dz+GHEE4f1y5n/qfyuIpRXlNN6yZbu8yjvj+x7\r\n YH0psouojWFmidnDA==\r\nFrom: a@b@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2357,11 +2609,11 @@
   },
   {
     "name": "group",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=68dNe752xOiLUwy86nlz1JEtcEd0z+2j+B3rrukY+pAQxdVKtEAbpSWnw7Y7fXZAKKRGD\r\n MG1Ldo9eNoRa2GxCg==\r\nFrom: Team: a@example.org;\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=J14VzVZD6+fyXq1eBv0eCFrf2LOpwe3DpW2h2wO49tUfVHX9otUu9jdEdstYYfDcM28Wn\r\n Pn/AF+koBmUJcJjAw==\r\nFrom: Team: a@example.org;\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2371,11 +2623,11 @@
   },
   {
     "name": "route",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=IRmQodpypgsMnS/v4JK+hatM3+1XvYv8BqdB+XU6qwN2cWY8r8XqoPZpzEIzC66S1wD4R\r\n NEA0kxJFWE4MSgZAA==\r\nFrom: <@else.example:a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=9EAmQwR4RLW+shiqCQxSx5/GxFwz/FMD0vi9kkrTdGLmxKNZ1C0YBdE/qndBMmLI+6mTX\r\n ChhsHL5t1QJrlAxCg==\r\nFrom: <@else.example:a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2385,11 +2637,11 @@
   },
   {
     "name": "long-local",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=JM+nARYfrUsafNg+/TEtX7OtmUoe/GKDdvdofxPJVUVh2lQbLqrkJNQBbOnjIaH16f8mE\r\n KyIdC5XGccWXoiSBg==\r\nFrom: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=Ldlge1vff0vLwp2dbJ40g3mxyF2ICmcD0XgmSxi7nf0EQ3YrHojlj/xLcENo9GSf99IxI\r\n Kbut6cGp0zQ85JWDQ==\r\nFrom: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2399,25 +2651,11 @@
   },
   {
     "name": "long-label",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=xgVUplet5oYh0EZPWKnLElOdpXShoA9UWeAW27gizF0eAGIspopqsyw8eiVFXTc3ISUWS\r\n nPBbyiY1d0ZU8i0CQ==\r\nFrom: a@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=7CBtLGACMMQ7GWywUfc2SXu4bebYeyexBAxVLZAYVGM8r7JJlD0iFArRLrPXjL2msPTNQ\r\n 1ZLLUvoS9PPC+wZDg==\r\nFrom: a@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798258768,
-    "passes": 1,
-    "expected": [
-      "UNCLEAR field"
-    ],
-    "hidden": [],
-    "oracle": false
-  },
-  {
-    "name": "long-field",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798258708; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=0/N5R/X5ZElNz01fyrP5yfSSUZKTTfea1ME6ZdAKBj8VHasC754shJKAwBkXrgmR3ifY2\r\n Hz0bODIAG22nOVqBg==\r\nFrom: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
-    "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=IRUPjvs0lNYc3RuIBf6990GCeoW0s/ZaIGxJhROUOAE="
-    },
-    "now": 1798258768,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2427,11 +2665,11 @@
   },
   {
     "name": "greek-omicron",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=8u2t4xNo42uwi+HD7NIxyf86QQTOxvQnx8B4Fp1oxt7je+reo6fay+tTJThiAfecUNDPD\r\n 9xmWKny78Q2LWMkDQ==\r\nFrom: a@example.\u00ce\u00bfrg\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=j9Z8i0dTIC0lhnbHLzBQzcRyIQ2DRuPn8u/I2HhzYwuK27SgeE2i15rRI33zNPGdeNbgk\r\n idEO4wMWYhp3AsLCQ==\r\nFrom: a@example.\u00ce\u00bfrg\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field",
@@ -2442,11 +2680,11 @@
   },
   {
     "name": "ascii-lookalike",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=ROlnUxHY5G2313Uu0UHIuNzaU9YMZqG2E1tMftg5o+sibJNoTht1OpIgbJNmkfA4x2hWS\r\n PwDogSfQZm7WmeICg==\r\nFrom: a@examp1e.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sFXYnGLpvo34JkABKuRtA4TEQ3lPRi6IohykkEaPXNcqkNcN2NYrP5d5X2wYkJBjHmtEo\r\n W8QTGqfBB4rWwMyBA==\r\nFrom: a@examp1e.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "OTHER field"
@@ -2456,11 +2694,11 @@
   },
   {
     "name": "invisible",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=homfHZZ8da1nuXDvzWlgjFdJezRVgdKo5UIAgr1DnGLHeVgDQH7JVxcsetfDKfxeFa8uG\r\n zxguAK2g4zqsfu9AA==\r\nFrom: a@exam\u00e2\u0080\u008bple.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=56HlWb3rmfTBhe6YnbONsFCCkKBmVjcoSBkPRWEuU0HoCsDI0C2igilYBtfT07DMfqnIK\r\n 20HboZWMre8vtVVDg==\r\nFrom: a@exam\u00e2\u0080\u008bple.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field",
@@ -2471,11 +2709,11 @@
   },
   {
     "name": "comment-inside",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=wcH1Yi1osyy1iWaILZc+EstUpih2RdRCSEYkFV3qcewbc8IjpMFBDDjgASAFdA55UCRV2\r\n qNHCAzFNbs5OaZ+AA==\r\nFrom: a(team)@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=VEglvYc5NDFvbJBXg1Fe2Xfeu4BauFos5nRbLodJ7eKq35PPzikMm/y5wouOy53sKyfBH\r\n 5e9z5Tfhycxg4iHCg==\r\nFrom: a(team)@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2485,11 +2723,11 @@
   },
   {
     "name": "encoded-address",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=0ObXXIk0X36WMvYkoaE6JqzpeWHhSqWe7dp8CMJugOfd5W5vxwpH1okTlseCz6tnsWPpe\r\n tapLeSSENK3rlnrCQ==\r\nFrom: =?UTF-8?Q?news=40bank.example?= <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=NEJDoQ1hqZmcqbjaGpjqFmm/XmwRnxFIsnAtT07ufLDaLKEQuMIs6zuj8DkrYC85S5M1p\r\n J4oF50YHte0J60XBA==\r\nFrom: =?UTF-8?Q?news=40bank.example?= <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2499,11 +2737,11 @@
   },
   {
     "name": "null-member",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=AF/Wus/mCHinva/CN387me668I8Ss1x/ThkqVw64jq/vDOcBnuvp1aIKvkEgkqmuU/Vqr\r\n ZqWmWQzldgca33rDQ==\r\nFrom: <a@example.org>, , <b@bank.example>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=hemc8Z0iMEs6Zuhl9WRy8qlJZw5Xvp+r/JZeFFCZS1GYHuQD8xWRmCTBK5JeJ87+R0D+0\r\n cfbKEKTgwXa/sG/CA==\r\nFrom: <a@example.org>, , <b@bank.example>\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2513,11 +2751,11 @@
   },
   {
     "name": "nul-byte",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=IL8PlJfbniqVC6QRwbCdo3YXiy/WDD90JGgU11/iQnUsBZcLs8byyLeGVay1NPpVqptO7\r\n bxm4gwuiorTAybCBw==\r\nFrom: a@example.org\u0000\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=bi+/Nvhj0sJWhp7PYW5zMRlSRK74SHdkp0yP7ew3AFGOb03mW1cZd9XYEyG3Tpl5SKvgP\r\n Wmm8wmSd/WoH2zhBA==\r\nFrom: a@example.org\u0000\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 0,
     "expected": [
       "UNREADABLE header"
@@ -2527,11 +2765,11 @@
   },
   {
     "name": "blank-fold",
-    "wire": "X-Note: x\r\n \t\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=lvpJJfLWe/RUIAiikn91/KZf14ABTvZ8jMkWXoPduMLbuYk7MsiDJ/vhIA06I15fDDEFW\r\n +JGHJ96mWPq7K3HDg==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "X-Note: x\r\n \t\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=bEm6pyKXnmrMAD3+QVFp9wfQPKoM1xHi7bNO0UaHS7Iop36FXW7EgCLI8+jmOcftxlFeG\r\n YAVCNJbXm6w8xpaDw==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2541,11 +2779,11 @@
   },
   {
     "name": "spaced-name",
-    "wire": "X-Note : x\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=lvpJJfLWe/RUIAiikn91/KZf14ABTvZ8jMkWXoPduMLbuYk7MsiDJ/vhIA06I15fDDEFW\r\n +JGHJ96mWPq7K3HDg==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "X-Note : x\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=bEm6pyKXnmrMAD3+QVFp9wfQPKoM1xHi7bNO0UaHS7Iop36FXW7EgCLI8+jmOcftxlFeG\r\n YAVCNJbXm6w8xpaDw==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2555,11 +2793,11 @@
   },
   {
     "name": "hyphen",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=a-shop.example; i=@a-shop.example; q=dns/txt; s=ed; t=1798259191;\r\n h=subject : from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=9DNBgsCI60La1R4nWjRjtF7gxO8gF2rRm2em5oslZ+CunOvstJyqE8pEI3Gw9KA4exQnN\r\n Fxoz2ceJQCDmzPmCw==\r\nFrom: a@a-shop.example\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=a-shop.example; i=@a-shop.example; q=dns/txt; s=ed; t=1798261873;\r\n h=subject : from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=zJWVoZIOEnMdBDxfIe80PKp1ir/m0mRPRuIboq8DoV5XhiM1bOHAZWmyFCPRgjKITDu3v\r\n gBkMwFVvwvx8xXUAA==\r\nFrom: a@a-shop.example\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.a-shop.example": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.a-shop.example": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "WHOLE field"
@@ -2569,11 +2807,11 @@
   },
   {
     "name": "max-local",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=nVUhcGWGkG3pTl3FajgK2CKWrunNQDmI++oT4oPVUptolsUG9tviJf9ChjlOFAh96My4r\r\n WowzSRlz6LI3NeRCQ==\r\nFrom: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=lTQNjHMt4e5u/sbydwoy8rqMZx9NnM6Bz/rKyabI6ojaI2yoq0nIxKQwouR+ShtfS2I9k\r\n fpDmp3Lla/NWAdcCw==\r\nFrom: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "WHOLE field"
@@ -2583,11 +2821,11 @@
   },
   {
     "name": "max-label",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=LTmltuJivg/TnLtIXNQCheD8xlsNKtrWexJNRblKhuO/Hv8KNL7vITXQp8YD3YTQDSx2+\r\n BIAsrMYYvs8bZAYBQ==\r\nFrom: a@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=l/x4YOxajdcXrxV9uIODBWFKv5FOyoy5aEjKvs2u9mwS8XgRRE7/Uk5XBWRSOZrVSe6an\r\n RuYnmQpp0/OL+k9BQ==\r\nFrom: a@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "OTHER field"
@@ -2597,11 +2835,11 @@
   },
   {
     "name": "max-field",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259191; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=poYd2EYMENf3/aHpsXwQ7eb31Cte+HIFRLP95dCMqN4EVLsOslJU8vMKqC5dsRPi9nrgp\r\n Tm13RmjKivM7JlTAQ==\r\nFrom: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=thC738Yz1MzpbfRwsNCvor4HKm6/EdUYeOvcjQxyg3nv2Hxr50SYi3UoZrKwKUxqtX17G\r\n qxHUUGkX5vtu6FXBw==\r\nFrom: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=KaEnrlVkzPDjeSloGA0fd3+At865erzkPcIaEpBtO5g="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259251,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "WHOLE field"
@@ -2611,11 +2849,11 @@
   },
   {
     "name": "folded-addr",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259442; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=isKqoq2On4iuxhYAAT1VSGXXaH8lTGQcslnu0qFc647dGUZoYegBW2J1lPWE/02Et0L59\r\n JIE/ZZMqoZH6Jq9CQ==\r\nFrom: a@\r\n example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=WXCUTaMjpH79+OCGDIOXtQTdbS/RS+xHD88rsFpVFWAqBrmamuD5zm9oDQnlo/mMpSQKu\r\n rSgT8LqQYSbhICGDA==\r\nFrom: a@\r\n example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=04j7kigPRLnHUSp8sTO7a5phLZZnDj4UFti5Eg7TD2Y="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259502,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2625,11 +2863,11 @@
   },
   {
     "name": "case-duplicate",
-    "wire": "fRoM: a@bank.example\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259442; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=B69/VQovLsKrk7fHUR6Jqm6IwAmQfHkNBPHXXyPNmRAIx+yPEmaJeG4MttJDyzxEPHmG0\r\n VNdV3s04r+LLLofDA==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "fRoM: a@bank.example\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=bEm6pyKXnmrMAD3+QVFp9wfQPKoM1xHi7bNO0UaHS7Iop36FXW7EgCLI8+jmOcftxlFeG\r\n YAVCNJbXm6w8xpaDw==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=04j7kigPRLnHUSp8sTO7a5phLZZnDj4UFti5Eg7TD2Y="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259502,
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "PART field"
@@ -2639,11 +2877,25 @@
   },
   {
     "name": "long-raw",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259442; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=B69/VQovLsKrk7fHUR6Jqm6IwAmQfHkNBPHXXyPNmRAIx+yPEmaJeG4MttJDyzxEPHmG0\r\n VNdV3s04r+LLLofDA==\r\nFrom:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=bEm6pyKXnmrMAD3+QVFp9wfQPKoM1xHi7bNO0UaHS7Iop36FXW7EgCLI8+jmOcftxlFeG\r\n YAVCNJbXm6w8xpaDw==\r\nFrom:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=04j7kigPRLnHUSp8sTO7a5phLZZnDj4UFti5Eg7TD2Y="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
     },
-    "now": 1798259502,
+    "now": 1798261933,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "long-field",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=jMfre0PxWD0ncYzbyz+V8fD0xgA4Jg9wuIM0qjb6QS0lyZbCt3oxYMj9EhzSrxDjID06B\r\n fZl1pr02bPEphK1Dw==\r\nFrom: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA <a@example.org>\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g="
+    },
+    "now": 1798261933,
     "passes": 1,
     "expected": [
       "UNCLEAR field"
@@ -2653,12 +2905,12 @@
   },
   {
     "name": "separate-signers",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=service.example; i=@service.example; q=dns/txt; s=ed; t=1798259442;\r\n h=subject : from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=1AYBatpjoxk/dpQEhXPKHekaKWNhqZsgxXxn2l1XbvVMg1mw40xZmnhGiu6quAW13oW+5\r\n A2vopPHBvwSYhBJDw==\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259442; h=from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=SfJzW3x0Jw4ZpGlCQgzHNW/xvf1qBjnWQt5btvRaAHYR5WKEPDtxxJTtj/DwVXi3eSnqq\r\n /1P+1+zF4AEEqQqDg==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=service.example; i=@service.example; q=dns/txt; s=ed; t=1798261873;\r\n h=subject : from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=zbtoWFQvWgoRqEAANjf+o58dIoi0gxsTOfPTPN5uH7yAiy1/AIybrop8bJqWWULM7A6rH\r\n pudoiLMW62YLIGzAw==\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798261873; h=from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=teJ6vpr/UFQpak88QpQ3rtlQsVbTjyo6JYzSEOJMDnC/cocxT8d+uUfVpGvJqcQoxyczC\r\n tWvoSK5oBvvEba+Bg==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=04j7kigPRLnHUSp8sTO7a5phLZZnDj4UFti5Eg7TD2Y=",
-      "ed._domainkey.service.example": "v=DKIM1; k=ed25519; p=IlQ3DRkcIJuF8xL+PPdiT9cfnojPwdJtbTwD5B47mtU="
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=ssLyaarK74tUzFvzNr2K2Hb0XuUyLb8gg0aRe5Fti0g=",
+      "ed._domainkey.service.example": "v=DKIM1; k=ed25519; p=iqIEMou9STW+G3LKNde5J6ix1o3rKEQLOrwXSP5F3jo="
     },
-    "now": 1798259502,
+    "now": 1798261933,
     "passes": 2,
     "expected": [
       "OTHER field 0",

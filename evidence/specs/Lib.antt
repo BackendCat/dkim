@@ -87,7 +87,7 @@ alnum b = (leb 48 b && leb b 57) || (leb 65 b && leb b 90) || (leb 97 b && leb b
 abbrev pub atom_byte : Bool × Bool → ℕ → Bool × Bool
 atom_byte s b =
   let dot = eqb b 46 in
-  let plain = alnum b || eqb b 45 || eqb b 95 || eqb b 43 || eqb b 39 in
+  let plain = alnum b || eqb b 45 || eqb b 95 || eqb b 43 || eqb b 39 || eqb b 61 in
   (dot, s.1 && (plain || (dot && not s.0)))
 
 abbrev pub local_part : Bytes → Bool

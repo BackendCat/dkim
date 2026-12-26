@@ -24,14 +24,15 @@ def examples(rng, number):
         ("quoted", "WHOLE", f'"Paper Shop" <{addr}>', {}),
         ("fold", "WHOLE", f"Paper\r\n Shop <{addr}>", {}),
         ("unrelated", "OTHER", local + "@bank.example", {}),
-        ("child", "OTHER", local + "@shop." + host, {}),
+        ("child", "NEAR", local + "@shop." + host, {}),
         ("tenant", "OTHER", local + "@two.host.example", {}),
         ("duplicate", "UNCLEAR", addr, {"before": f"From: {addr}\r\n"}),
         ("multi", "UNCLEAR", f"{addr}, sales@{host}", {}),
         ("different", "UNCLEAR", f"{addr}, sales@bank.example", {}),
         ("comment", "UNCLEAR", addr + " (orders)", {}),
         ("quoted-local", "UNCLEAR", f'"{local}"@{host}', {}),
-        ("encoded", "UNCLEAR", f"=?UTF-8?Q?Shop?= <{addr}>", {}),
+        ("encoded", "WHOLE", f"=?UTF-8?Q?Caf=C3=A9?= <{addr}>", {}),
+        ("punctuation", "WHOLE", f'"Paper & Shop, Inc. (sales)" <{addr}>', {}),
         ("display", "UNCLEAR", f'"sales@bank.example" <{addr}>', {}),
         ("dot", "UNCLEAR", addr + ".", {}),
         ("unicode", "UNCLEAR", local + "@b\u00fccher.example", {}),
@@ -63,7 +64,7 @@ def compare(program, path, count):
             wire, keys = signer.sign(value, host, rng.choice(["simple", "relaxed"]), **options)
             path.write_text("".join(f"{owner} {txt}\n" for owner, txt in keys.items()))
             run = subprocess.run([program, path, "-"], input=wire, timeout=10, capture_output=True)
-            assert run.returncode == (0 if word == "WHOLE" else 6), (n, kind, run)
+            assert run.returncode == {"WHOLE": 0, "NEAR": 4}.get(word, 6), (n, kind, run)
             assert run.stdout.startswith(word.encode() + b" field"), (n, kind, run)
             batch.append(dict(wire=base64.b64encode(wire).decode(), keys=keys))
             expected.append((kind, word, host, *python_judge(wire, keys)))

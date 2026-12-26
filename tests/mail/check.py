@@ -40,7 +40,7 @@ def canonical_body(body, mode):
 
 SHOWN = [b"from", b"sender", b"reply-to", b"to", b"cc", b"subject", b"date"]
 FORM = [b"content-type", b"content-transfer-encoding", b"mime-version"]
-STATUS = {"WHOLE": 0, "WEAK": 4, "PART": 3, "OTHER": 6, "UNCLEAR": 6}
+STATUS = {"WHOLE": 0, "WEAK": 4, "NEAR": 4, "PART": 3, "OTHER": 6, "UNCLEAR": 6}
 
 
 def modulus_bits(txt):
@@ -66,6 +66,25 @@ def text_after(lines, title):
     return out
 
 
+# Character sets where a byte below 128 is never half of another character.
+CHARSETS = r"us-ascii|utf-8|iso-8859-(?:[1-9]|1[35])|windows-125[0-7]|koi8-[ru]|gb2312|euc-kr"
+
+
+def address_in_words(value):
+    """Whether an encoded word can give an address to a program that decodes before it looks for one."""
+    def shown(match):
+        charset, kind, text = match.groups()
+        try:
+            text = base64.b64decode(text, validate=True) if kind in b"Bb" else re.sub(
+                rb"=(..?)?", lambda m: bytes([int(m[1], 16)]), text)
+        except (ValueError, TypeError):
+            return match[0]
+        return match[0] if re.search(rb"[\0-\x1f\x7f<>@]", text) else b""
+    word = rb"=\?(" + CHARSETS.encode() + rb")\?([BbQq])\?([^?]*)\?="
+    rest = re.sub(word, shown, value, flags=re.IGNORECASE)
+    return b"=?" in rest or b"?=" in rest
+
+
 def mailbox(raw, names):
     """An independent grammar over wire bytes, with no repair by a mail library."""
     if names.count(b"from") != 1:
@@ -74,16 +93,19 @@ def mailbox(raw, names):
         key, value = header.split(b":", 1)
         if re.search(rb"[ \t]", key) or re.search(rb"[\0-\x08\x0b\x0c\x0e-\x1f\x7f]", value):
             return None
-        if any(not line.strip() or re.match(rb"(?i)[ \t]+from[ \t]*:", line)
-               for line in value.split(b"\r\n")[1:]):
+        if re.search(rb"\r\n[ \t]*(?:\r\n|\Z)", value) or re.search(rb"(?i)\r\n[ \t]+from[ \t]*:[^;]*@", value):
             return None
     field = raw[names.index(b"from")]
     if len(field) > 998:
         return None
     value = field.partition(b":")[2].replace(b"\r\n", b"").strip()
-    angled = re.fullmatch(rb'(?:[a-zA-Z0-9_ \t-]*|"[a-zA-Z0-9_ \t-]*")[ \t]*<([^<>]+)>', value)
-    local, _, domain = (angled[1] if angled else value).partition(b"@")
-    if len(local) > 64 or not re.fullmatch(rb"[a-zA-Z0-9_+-]+(?:\.[a-zA-Z0-9_+-]+)*", local):
+    if b":" in value or address_in_words(value):
+        return None
+    angled = re.fullmatch(rb"""(?:[^][\x80-\xff()<>:;@\\,"]*|"[^\x80-\xff<>@\\"]*"|"(?P<same>[^"]*)")[ \t]*<([^<>]+)>""", value)
+    if angled and angled["same"] not in (None, angled[2]):
+        return None
+    local, _, domain = (angled[2] if angled else value).partition(b"@")
+    if len(local) > 64 or not re.fullmatch(rb"[a-zA-Z0-9_+'=-]+(?:\.[a-zA-Z0-9_+'=-]+)*", local):
         return None
     label = rb"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
     if len(domain) > 253 or not re.fullmatch(label + rb"(?:\." + label + rb")+", domain.lower()):
@@ -157,11 +179,13 @@ def coverage(wire, text, keys):
             assert any(line.startswith("  From:") for line in lines), lines
         else:
             local, host = addr
-            relation = "same domain" if domain == host else "different domain"
+            above, below = host.endswith("." + domain), domain.endswith("." + host)
+            relation = ("same domain" if domain == host else "signed by a domain above it" if above else
+                        "signed by a domain below it" if below else "another domain")
             assert f"  From ({names.index(b'from')}): {local}@{host} - {relation}" in lines, lines
             right = "WEAK" if "ed25519" not in txt and size < 2048 else "WHOLE"
             if domain != host:
-                right = "OTHER"
+                right = "NEAR" if above or below else "OTHER"
         if seen:
             right = "PART"
         assert word == right, (word, right)

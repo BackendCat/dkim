@@ -201,7 +201,7 @@ fn local_part(bytes: &[u8]) -> bool
     let mut dot = true;
     let mut valid = true;
     for &b in bytes {
-        let plain = alnum(b) || b == 45 || b == 95 || b == 43 || b == 39;
+        let plain = alnum(b) || b == 45 || b == 95 || b == 43 || b == 39 || b == 61;
         valid = valid && (plain || (b == 46 && !dot));
         dot = b == 46;
     }

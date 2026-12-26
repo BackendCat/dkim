@@ -1,6 +1,6 @@
 //! Prints the covered body for an aligned signing domain. Usage is signed_text KEYS MAIL DOMAIN.
 
-use dkim::Verdict;
+use dkim::{Signer, Verdict};
 use std::io::Write;
 
 /// Require full coverage, a strong key and the expected From domain.
@@ -11,7 +11,7 @@ fn signed_text(mail: &[u8], keys: &str, domain: &str, now: u64) -> Result<Vec<u8
         Verdict::Holds(view) if view.domain() == domain && text.is_err() => {
             text = if !view.whole() {
                 Err("a part that readers see is not signed".to_string())
-            } else if !view.author().is_some_and(|author| author.aligned) {
+            } else if !view.author().is_some_and(|author| author.signer == Signer::Same) {
                 Err("no clear match with From".to_string())
             } else if view.weak() {
                 Err("the key is weak".to_string())

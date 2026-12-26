@@ -34,7 +34,9 @@ def fixtures():
     signer = Signer()
     rows = [
         ("unrelated", "a@bank.example", "OTHER"),
-        ("child", "a@news.example.org", "OTHER"),
+        ("above", "a@news.example.org", "NEAR"),
+        ("below", "a@example.org", "NEAR", {"signer": "mail.example.org"}),
+        ("end-of-a-label", "a@ample.org", "OTHER"),
         ("sibling", "a@one.host.example", "OTHER", {"signer": "two.host.example"}),
         ("case", "Ac.C+tag@EXAMPLE.ORG", "WHOLE", {"signer": "Example.Org"}),
         ("quoted-name", '"Sales Team" <a@example.org>', "WHOLE"),
@@ -47,10 +49,26 @@ def fixtures():
         ("two-signed", "a@example.org", "UNCLEAR", {"before": "From: b@else.example\r\n"}),
         ("twice-same", "a@example.org", "UNCLEAR", {"before": "From: a@example.org\r\n"}),
         ("hidden-fold", "a@example.org", "UNCLEAR", {"unsigned": "X-Note: x\r\n From: b@else.example\r\n"}),
+        ("hidden-later", "a@example.org", "UNCLEAR", {"unsigned": "X-Note: x\r\n From:\r\n b@else.example\r\n"}),
+        ("names-fold", "a@example.org", "WHOLE", {"unsigned": "X-Copy: h=to:\r\n from:to; i=@else.example\r\n"}),
         ("two-mailboxes", "a@example.org, b@example.org", "UNCLEAR"),
         ("two-domains", "a@example.org, b@else.example", "UNCLEAR"),
         ("display-address", '"a@bank.example" <a@example.org>', "UNCLEAR"),
-        ("encoded-word", "=?UTF-8?Q?Sales?= <a@example.org>", "UNCLEAR"),
+        ("encoded-word", "=?UTF-8?Q?B=C3=BCro?= =?utf-8?b?0J7RgtC00LXQuw==?=\r\n <a@example.org>", "WHOLE"),
+        ("punctuation", '"Shop, Inc. (sales) [EU]; tea & more" <a@example.org>', "WHOLE"),
+        ("bare-punctuation", "Ann's 5 Teas/Example.org! <o'neil=40else.example@example.org>", "WHOLE"),
+        ("bare-comma", "Shop, Inc. <a@example.org>", "UNCLEAR"),
+        ("own-address-as-name", '"a@example.org" <a@example.org>', "WHOLE"),
+        ("other-case-as-name", '"A@example.org" <a@example.org>', "UNCLEAR"),
+        ("name-of-a-bank", '"bank.example" <a@example.org>', "WHOLE"),
+        ("word-angle", "=?utf-8?B?PGFAYmFuay5leGFtcGxlPg==?= <a@example.org>", "UNCLEAR"),
+        ("word-quoted", '"=?utf-8?Q?a=40bank.example?=" <a@example.org>', "UNCLEAR"),
+        ("word-cut", "=?utf-8?Q?a=40bank\r\n .example?= <a@example.org>", "UNCLEAR"),
+        ("word-control", "=?utf-8?Q?Shop=00?= <a@example.org>", "UNCLEAR"),
+        ("word-charset", "=?utf-16be?B?AEA=?= <a@example.org>", "UNCLEAR"),
+        ("word-utf-7", "=?utf-7?Q?a+AEA-bank.example?= <a@example.org>", "UNCLEAR"),
+        ("word-bad-escape", "=?utf-8?Q?Shop=4?= <a@example.org>", "UNCLEAR"),
+        ("word-end-alone", "Shop ?= <a@example.org>", "UNCLEAR"),
         ("comment", "a@example.org (sales)", "UNCLEAR"),
         ("nested", "Team (sales (office)) <a@example.org>", "UNCLEAR"),
         ("quoted-local", '"a"@example.org', "UNCLEAR"),
@@ -124,7 +142,8 @@ def opendmarc(program, root):
         for addr, domain, rule, outcome in rows:
             run = check("a@" + addr, domain)
             print(rule, outcome, run.returncode, run.stdout.split()[0].decode())
-            assert run.returncode == (0 if addr == domain else 1 if domain.startswith(".") else 6)
+            near = addr.endswith("." + domain) or domain.endswith("." + addr)
+            assert run.returncode == (0 if addr == domain else 1 if domain.startswith(".") else 4 if near else 6)
         for kind in ("malformed", "reject"):
             lua = (root / f"opendmarc/tests/t-verify-multi-from-{kind}.lua").read_text()
             value = re.search(r'mt.header\(conn, "From", "([^"]+)"', lua)[1]

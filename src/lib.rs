@@ -6,6 +6,7 @@
 mod key;
 mod parse;
 mod records;
+mod words;
 
 use key::Key;
 use parse::Tags;
@@ -130,12 +131,26 @@ pub enum Verdict {
     Fails(Failure),
 }
 
+/// How the domain that signed stands to the domain in From. Two names above each other often have one
+/// owner. That isn't certain: some hosts let anybody have a name below theirs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Signer {
+    /// The same domain.
+    Same,
+    /// `shop.example` signed for `mail.shop.example`.
+    Above,
+    /// `mail.shop.example` signed for `shop.example`.
+    Below,
+    /// Any other domain, also `a.shop.example` for `b.shop.example`.
+    Other,
+}
+
 /// One mailbox in the signed From. The domain is in lower case ASCII.
 pub struct Author {
     pub field: usize,
     pub local: String,
     pub domain: String,
-    pub aligned: bool,
+    pub signer: Signer,
 }
 
 /// What one signature covers. Positions count whole fields from the top of the mail, from zero.
@@ -385,14 +400,23 @@ fn check(
     let author = view.4.iter().position(|name| name.as_slice() == b"from").and_then(|field| {
         let slot = view.0.iter().position(|(i, _)| *i == field)?;
         let (addr, aligned) = evidence::from_address(&view, fields, field, slot)?;
-        if !clear_headers(fields) {
+        if !clear_headers(fields) || !words::harmless(&fields[field].1) {
             return None;
         }
+        let signer = if aligned {
+            Signer::Same
+        } else if evidence::below(&addr.1, claim.domain.as_bytes()) {
+            Signer::Above
+        } else if evidence::below(claim.domain.as_bytes(), &addr.1) {
+            Signer::Below
+        } else {
+            Signer::Other
+        };
         Some(Author {
             field,
             local: String::from_utf8(addr.0).ok()?,
             domain: String::from_utf8(addr.1).ok()?,
-            aligned,
+            signer,
         })
     });
     let (selected, tag, body, total, names, signed_domain, signed_selector) = view;
@@ -420,8 +444,8 @@ fn check(
     })
 }
 
-// A continuation that looks like another From can belong to an unrelated
-// unsigned field. Check the framing before relying on the canonical view.
+// A continuation that looks like another From with an address can stand in any field, and some mail
+// programs take it for a field. The list of names in h= can go on with `from:` too, but has no address.
 fn clear_headers(raw: &Fields) -> bool {
     for (key, value) in raw {
         if key.iter().any(|&b| b == 32 || b == 9) {
@@ -430,13 +454,16 @@ fn clear_headers(raw: &Fields) -> bool {
         if value.iter().any(|&b| (b < 32 && !matches!(b, 9 | 10 | 13)) || b == 127) {
             return false;
         }
-        for line in value.split(|&b| b == 10).skip(1) {
-            let text = line.trim_ascii_start();
-            if text.is_empty() {
+        for (at, _) in value.iter().enumerate().filter(|(_, b)| **b == 10) {
+            let rest = &value[at + 1..];
+            let line = rest.split(|&b| b == 10).next().unwrap_or(rest);
+            if line.trim_ascii().is_empty() {
                 return false;
             }
+            let text = line.trim_ascii_start();
             if text.len() >= 4 && text[..4].eq_ignore_ascii_case(b"from")
                 && text[4..].trim_ascii_start().starts_with(b":")
+                && rest.split(|&b| b == b';').next().is_some_and(|part| part.contains(&b'@'))
             {
                 return false;
             }
