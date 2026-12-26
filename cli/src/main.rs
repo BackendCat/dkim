@@ -449,12 +449,12 @@ fn main() {
             if print(&mut text) {
                 status
             } else {
-                eprintln!("dkim-check: {}", UNWRITTEN);
+                let _ = writeln!(std::io::stderr(), "dkim-check: {}", UNWRITTEN);
                 2
             }
         }
         Err(why) => {
-            eprintln!("dkim-check: {}", why);
+            let _ = writeln!(std::io::stderr(), "dkim-check: {}", why);
             2
         }
     };
