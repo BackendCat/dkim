@@ -68,6 +68,9 @@ pub enum Reason {
     BodyChanged,
     /// The body is as signed, but a signed field was changed, or the key is another one.
     HeaderChanged,
+    /// It holds, but the key says `t=y`: the domain only tries DKIM. RFC 6376 section 3.6.1: treat
+    /// the mail as unsigned.
+    Testing,
     /// Over `MOST_SIGNATURES`, `MOST_TAGS` or `MOST_SEARCH`. Nothing is known.
     TooMuch,
 }
@@ -96,6 +99,7 @@ impl std::fmt::Display for Reason {
             Reason::HeaderChanged => {
                 "header-changed: the body is as signed, but a signed field or the key is not"
             }
+            Reason::Testing => "testing: it holds, but the domain only tries DKIM. Treat it as unsigned",
             Reason::TooMuch => "too-much: over the limits, so nothing is known",
         })
     }
@@ -135,7 +139,6 @@ pub struct View {
     algorithm: &'static str,
     bits: usize,
     weak: bool,
-    testing: bool,
     names: Vec<Vec<u8>>,
     fields: Vec<(usize, Vec<u8>)>,
     tag: Vec<u8>,
@@ -164,10 +167,6 @@ impl View {
     /// An RSA key below 2048 bits. RFC 8301 wants it verified, and signers to stop using it.
     pub fn weak(&self) -> bool {
         self.weak
-    }
-    /// The domain is only trying DKIM. RFC 6376 section 3.6.1: treat the mail as unsigned.
-    pub fn testing(&self) -> bool {
-        self.testing
     }
     /// Whether the signature covers the whole canonical body and each From, Sender, Reply-To,
     /// To, Cc, Subject and Date of the mail.
@@ -374,6 +373,9 @@ fn check(
     if dns_name(&signed_domain)? != claim.domain || dns_name(&signed_selector)? != claim.selector {
         return Err(Reason::Malformed("owner"));
     }
+    if testing {
+        return Err(Reason::Testing);
+    }
     Ok(View {
         index,
         domain: claim.domain.clone(),
@@ -381,7 +383,6 @@ fn check(
         algorithm,
         bits,
         weak,
-        testing,
         fields: selected,
         names,
         tag,

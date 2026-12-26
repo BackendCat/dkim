@@ -117,7 +117,7 @@ def generated():
     case("duplicate-public", signed, {OWNER: keys[OWNER] + "; p=abcd"}, 0, oracle=False)
     case("extra-hash-star", signed, {OWNER: keys[OWNER] + "; h=*:sha256"}, 0, oracle=False)
     case("bad-key-flags", signed, {OWNER: keys[OWNER] + "; t=*"}, 0, oracle=False)
-    case("testing", signed, {OWNER: keys[OWNER] + "; t=y"}, 1, "TEST field 0", oracle=False)
+    case("testing", signed, {OWNER: keys[OWNER] + "; t=y"}, 0, "testing", oracle=False)
     case("mixed-errors", b"DKIM-Signature: bad\r\n" + signed, keys, 1, "FAILS field 0", "WHOLE field 1", oracle=False)
     case("bare-lf", signed.replace(b"\r\n", b"\n"), keys, 1, "WHOLE", oracle=False)
     case("mixed-lines", signed + b"end\n", keys, 0, "UNREADABLE line-ends", oracle=False)

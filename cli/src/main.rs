@@ -22,7 +22,6 @@ The first word of a line is the verdict on one signature:
             Subject and Date
   WEAK      the same, but with an RSA key below 2048 bits
   PART      it holds, but a part that readers see is NOT SIGNED
-  TEST      the domain only tries DKIM: treat the mail as unsigned
   FAILS     it doesn't count
   NONE      no signature is by the DOMAIN of --by
   UNSIGNED  the mail has no signature
@@ -65,9 +64,7 @@ fn lines(out: &mut String, bytes: &[u8], last: char) {
 }
 
 fn word(view: &View) -> &'static str {
-    if view.testing() {
-        "TEST"
-    } else if !view.whole() {
+    if !view.whole() {
         "PART"
     } else if view.weak() {
         "WEAK"
@@ -132,9 +129,6 @@ fn holds(out: &mut String, view: &View, show: bool) {
     }
     if view.weak() {
         out.push_str("  weak key: below 2048 bits. RFC 8301 tells signers not to use it\n");
-    }
-    if view.testing() {
-        out.push_str("  the key says t=y, only a test: treat the mail as unsigned\n");
     }
     if show {
         out.push_str("  text of the signature field:\n");
@@ -265,8 +259,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
                 match word(&view) {
                     "WHOLE" => whole = true,
                     "WEAK" => weak = true,
-                    "PART" => part = true,
-                    _ => {}
+                    _ => part = true,
                 }
             }
             holds(&mut out, &view, show);

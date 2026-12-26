@@ -74,7 +74,7 @@ def coverage(wire, text, keys):
     words = []
     for block in re.split(r"(?m)^(?=[A-Z]+ )", text):
         lines = block.splitlines()
-        if not lines or lines[0].split()[0] not in ("WHOLE", "WEAK", "PART", "TEST"):
+        if not lines or lines[0].split()[0] not in STATUS:
             continue
         word, index, domain, selector, bits = re.fullmatch(
             r"(\w+) field (\d+): signed by (\S+) \(key (\S+), \w+ (\d+) bits\)", lines[0]).groups()
@@ -123,8 +123,8 @@ def coverage(wire, text, keys):
         txt = {k.lower().rstrip("."): v for k, v in keys.items()}[f"{selector}._domainkey.{domain}"]
         size = 256 if "ed25519" in txt else modulus_bits(txt)
         assert size == int(bits), (size, bits)
-        test = re.search(r"\bt=[^;]*\by\b", txt)
-        right = "TEST" if test else "PART" if seen else "WEAK" if "ed25519" not in txt and size < 2048 else "WHOLE"
+        assert not re.search(r"\bt=[^;]*\by\b", txt), "a key with t=y counts for nothing"
+        right = "PART" if seen else "WEAK" if "ed25519" not in txt and size < 2048 else "WHOLE"
         assert word == right, (word, right)
         words.append(word)
     for word, status in STATUS.items():
