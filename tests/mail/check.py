@@ -40,7 +40,7 @@ def canonical_body(body, mode):
 
 SHOWN = [b"from", b"sender", b"reply-to", b"to", b"cc", b"subject", b"date"]
 FORM = [b"content-type", b"content-transfer-encoding", b"mime-version"]
-STATUS = {"WHOLE": 0, "WEAK": 4, "PART": 3}
+STATUS = {"WHOLE": 0, "WEAK": 4, "PART": 3, "OTHER": 6, "UNCLEAR": 6}
 
 
 def modulus_bits(txt):
@@ -64,6 +64,31 @@ def text_after(lines, title):
         out.append((lines[at][2], unescape(lines[at][4:])))
         at += 1
     return out
+
+
+def mailbox(raw, names):
+    """An independent grammar over wire bytes, with no repair by a mail library."""
+    if names.count(b"from") != 1:
+        return None
+    for header in raw:
+        key, value = header.split(b":", 1)
+        if re.search(rb"[ \t]", key) or re.search(rb"[\0-\x08\x0b\x0c\x0e-\x1f\x7f]", value):
+            return None
+        if any(not line.strip() or re.match(rb"(?i)[ \t]+from[ \t]*:", line)
+               for line in value.split(b"\r\n")[1:]):
+            return None
+    field = raw[names.index(b"from")]
+    if len(field) > 998:
+        return None
+    value = field.partition(b":")[2].replace(b"\r\n", b"").strip()
+    angled = re.fullmatch(rb'(?:[a-zA-Z0-9_ \t-]*|"[a-zA-Z0-9_ \t-]*")[ \t]*<([^<>]+)>', value)
+    local, _, domain = (angled[1] if angled else value).partition(b"@")
+    if len(local) > 64 or not re.fullmatch(rb"[a-zA-Z0-9_+-]+(?:\.[a-zA-Z0-9_+-]+)*", local):
+        return None
+    label = rb"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+    if len(domain) > 253 or not re.fullmatch(label + rb"(?:\." + label + rb")+", domain.lower()):
+        return None
+    return local.decode(), domain.decode().lower()
 
 
 def coverage(wire, text, keys):
@@ -126,7 +151,19 @@ def coverage(wire, text, keys):
         size = 256 if "ed25519" in txt else modulus_bits(txt)
         assert size == int(bits), (size, bits)
         assert not re.search(r"\bt=[^;]*\by\b", txt), "a key with t=y counts for nothing"
-        right = "PART" if seen else "WEAK" if "ed25519" not in txt and size < 2048 else "WHOLE"
+        addr = mailbox(raw, names)
+        if addr is None:
+            right = "UNCLEAR"
+            assert any(line.startswith("  From:") for line in lines), lines
+        else:
+            local, host = addr
+            relation = "same domain" if domain == host else "different domain"
+            assert f"  From ({names.index(b'from')}): {local}@{host} - {relation}" in lines, lines
+            right = "WEAK" if "ed25519" not in txt and size < 2048 else "WHOLE"
+            if domain != host:
+                right = "OTHER"
+        if seen:
+            right = "PART"
         assert word == right, (word, right)
         words.append(word)
     for word, status in STATUS.items():
@@ -153,6 +190,9 @@ def check(binary, item, folder):
         assert term in text, (term, text)
     for term in item["hidden"]:
         assert term not in text, (term, text)
+    if item["name"] == "unrelated":
+        by = subprocess.run([*args, "--by", "example.org"], capture_output=True, timeout=15)
+        assert by.returncode == 6 and by.stdout.startswith(b"OTHER"), by
     if item["name"] == "both":
         assert "subject (3), subject (2)" in text
     if item["name"] == "base":

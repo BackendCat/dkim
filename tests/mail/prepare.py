@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 import dkim
+from from_cases import fixtures
 import nacl.signing
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization as encoding
@@ -287,4 +288,5 @@ if __name__ == "__main__":
     generated()
     encodings()
     compare()
+    CASES.extend(fixtures())
     (HERE / "cases.json").write_text(json.dumps(CASES, indent=2) + "\n")

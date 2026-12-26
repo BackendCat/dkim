@@ -416,7 +416,7 @@ fn check(
 // reading of the original field before exposing the signed address.
 fn author(raw: &Fields, field: usize, addr: (Vec<u8>, Vec<u8>), aligned: bool) -> Option<Author> {
     let (key, value) = raw.get(field)?;
-    if value.len() > 998 || evidence::read_from(&wire::field(key, value, false))? != addr {
+    if !clear_headers(raw) || value.len() > 998 || evidence::read_from(&wire::field(key, value, false))? != addr {
         return None;
     }
     Some(Author {
@@ -425,6 +425,31 @@ fn author(raw: &Fields, field: usize, addr: (Vec<u8>, Vec<u8>), aligned: bool) -
         domain: String::from_utf8(addr.1).ok()?,
         aligned,
     })
+}
+
+// A continuation that looks like another From can belong to an unrelated
+// unsigned field. Check the framing before relying on the canonical view.
+fn clear_headers(raw: &Fields) -> bool {
+    for (key, value) in raw {
+        if key.iter().any(|&b| b == 32 || b == 9) {
+            return false;
+        }
+        if value.iter().any(|&b| (b < 32 && !matches!(b, 9 | 10 | 13)) || b == 127) {
+            return false;
+        }
+        for line in value.split(|&b| b == 10).skip(1) {
+            let text = line.trim_ascii_start();
+            if text.is_empty() {
+                return false;
+            }
+            if text.len() >= 4 && text[..4].eq_ignore_ascii_case(b"from")
+                && text[4..].trim_ascii_start().starts_with(b":")
+            {
+                return false;
+            }
+        }
+    }
+    true
 }
 
 /// A name of letters, digits and `-`, and `_`, which some domains use though RFC 6376 has none.
