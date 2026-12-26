@@ -190,6 +190,11 @@ def check(binary, item, folder):
         assert term in text, (term, text)
     for term in item["hidden"]:
         assert term not in text, (term, text)
+    if item["name"] == "separate-signers":
+        assert run.returncode == 3
+        for domain, code in [("example.org", 3), ("service.example", 6)]:
+            pinned = subprocess.run([*args, "--by", domain], capture_output=True, timeout=15)
+            assert pinned.returncode == code and pinned.stdout == run.stdout, pinned
     if item["name"] == "unrelated":
         by = subprocess.run([*args, "--by", "example.org"], capture_output=True, timeout=15)
         assert by.returncode == 6 and by.stdout.startswith(b"OTHER"), by

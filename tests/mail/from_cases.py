@@ -19,10 +19,10 @@ class Signer:
         self.key = base64.b64encode(bytes(seed))
         self.txt = "v=DKIM1; k=ed25519; p=" + base64.b64encode(bytes(seed.verify_key)).decode()
 
-    def sign(self, value, signer="example.org", mode="relaxed", before="", unsigned=""):
+    def sign(self, value, signer="example.org", mode="relaxed", before="", unsigned="", subject=True):
         headers = f"{before}From: {value}\r\nSubject: notice\r\n"
         message = (headers + "\r\nhello\r\n").encode()
-        wanted = [b"subject"] + [b"from"] * headers.count("From:")
+        wanted = [b"subject"] * subject + [b"from"] * headers.count("From:")
         signature = dkim.sign(message, b"ed", signer.encode(), self.key,
                               canonicalize=(mode.encode(), b"simple"), include_headers=wanted,
                               signature_algorithm=b"ed25519-sha256")
@@ -77,6 +77,9 @@ def fixtures():
         ("max-local", "a" * 64 + "@example.org", "WHOLE"),
         ("max-label", "a@" + "a" * 63 + ".org", "OTHER"),
         ("max-field", "A" * 976 + " <a@example.org>", "WHOLE"),
+        ("folded-addr", "a@\r\n example.org", "UNCLEAR"),
+        ("case-duplicate", "a@example.org", "PART", {"unsigned": "fRoM: a@bank.example\r\n"}),
+        ("long-raw", " " * 990 + "a@example.org", "UNCLEAR"),
         ("long-field", "A" * 980 + " <a@example.org>", "UNCLEAR"),
     ]
     symbols = {
@@ -93,6 +96,17 @@ def fixtures():
             expected.append(symbols[name])
         yield dict(name=name, wire=wire.decode("latin1"), keys=keys, now=int(time.time()) + 60,
                    passes=int(word != "UNREADABLE"), expected=expected, hidden=[], oracle=False)
+
+    # Both signatures hold. One signs the author but misses Subject.
+    # The signature covering Subject belongs to another domain.
+    partial, keys = signer.sign("a@example.org", subject=False)
+    complete, other_keys = Signer().sign("a@example.org", signer="service.example")
+    offset = complete.index(b"\r\nFrom:") + 2
+    assert partial.endswith(complete[offset:])
+    wire = complete[:offset] + partial
+    yield dict(name="separate-signers", wire=wire.decode("latin1"), keys={**keys, **other_keys},
+               now=int(time.time()) + 60, passes=2, expected=["OTHER field 0", "PART field 1"],
+               hidden=[], oracle=False)
 
 
 def opendmarc(program, root):

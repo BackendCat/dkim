@@ -2608,5 +2608,63 @@
     ],
     "hidden": [],
     "oracle": false
+  },
+  {
+    "name": "folded-addr",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259442; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=isKqoq2On4iuxhYAAT1VSGXXaH8lTGQcslnu0qFc647dGUZoYegBW2J1lPWE/02Et0L59\r\n JIE/ZZMqoZH6Jq9CQ==\r\nFrom: a@\r\n example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=04j7kigPRLnHUSp8sTO7a5phLZZnDj4UFti5Eg7TD2Y="
+    },
+    "now": 1798259502,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "case-duplicate",
+    "wire": "fRoM: a@bank.example\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259442; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=B69/VQovLsKrk7fHUR6Jqm6IwAmQfHkNBPHXXyPNmRAIx+yPEmaJeG4MttJDyzxEPHmG0\r\n VNdV3s04r+LLLofDA==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=04j7kigPRLnHUSp8sTO7a5phLZZnDj4UFti5Eg7TD2Y="
+    },
+    "now": 1798259502,
+    "passes": 1,
+    "expected": [
+      "PART field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "long-raw",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259442; h=subject : from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=B69/VQovLsKrk7fHUR6Jqm6IwAmQfHkNBPHXXyPNmRAIx+yPEmaJeG4MttJDyzxEPHmG0\r\n VNdV3s04r+LLLofDA==\r\nFrom:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=04j7kigPRLnHUSp8sTO7a5phLZZnDj4UFti5Eg7TD2Y="
+    },
+    "now": 1798259502,
+    "passes": 1,
+    "expected": [
+      "UNCLEAR field"
+    ],
+    "hidden": [],
+    "oracle": false
+  },
+  {
+    "name": "separate-signers",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple;\r\n d=service.example; i=@service.example; q=dns/txt; s=ed; t=1798259442;\r\n h=subject : from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=1AYBatpjoxk/dpQEhXPKHekaKWNhqZsgxXxn2l1XbvVMg1mw40xZmnhGiu6quAW13oW+5\r\n A2vopPHBvwSYhBJDw==\r\nDKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798259442; h=from;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=SfJzW3x0Jw4ZpGlCQgzHNW/xvf1qBjnWQt5btvRaAHYR5WKEPDtxxJTtj/DwVXi3eSnqq\r\n /1P+1+zF4AEEqQqDg==\r\nFrom: a@example.org\r\nSubject: notice\r\n\r\nhello\r\n",
+    "keys": {
+      "ed._domainkey.example.org": "v=DKIM1; k=ed25519; p=04j7kigPRLnHUSp8sTO7a5phLZZnDj4UFti5Eg7TD2Y=",
+      "ed._domainkey.service.example": "v=DKIM1; k=ed25519; p=IlQ3DRkcIJuF8xL+PPdiT9cfnojPwdJtbTwD5B47mtU="
+    },
+    "now": 1798259502,
+    "passes": 2,
+    "expected": [
+      "OTHER field 0",
+      "PART field 1"
+    ],
+    "hidden": [],
+    "oracle": false
   }
 ]
