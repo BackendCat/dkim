@@ -38,6 +38,11 @@ def known(wire, first, ours, theirs, node):
         return "a broken line, which the others skip or repair"
     if not ours and not theirs and "(tag-value)" in first:
         return "mailauth reads damaged base64"
+    if not ours and theirs and node and "(tag-value)" in first:
+        values = re.findall(rb"(?:;|:)\s*bh?\s*=([^;]*?)(?=;|\r\n(?![ \t]))", head + b"\r\n")
+        texts = [re.sub(rb"\s", b"", value) for value in values]
+        if any(base64.b64encode(base64.b64decode(text)) != text for text in texts):
+            return "the last letter of a base64 value has bits that mean nothing, and the others skip them"
     return None
 
 
