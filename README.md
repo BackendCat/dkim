@@ -47,10 +47,9 @@ dkimpy 1.1.8 says `True` for it, and mailauth 8.2.3 says `pass`, with the number
 
 ## Install
 
-The proved build is for x86-64 Linux with AVX2.
-[Mac, ARM Linux and older PCs](docs/portable.md) have optional `-unproved` downloads.
-Unproved means this build lacks Rattle's compiler proof.
-For these files set `file` as in [Download and check](docs/portable.md#download-and-check), then run
+The proved build needs x86-64 Linux with AVX2. Sign in to GitHub CLI before either attestation check.
+[Mac, ARM Linux and older PCs](docs/portable.md) have optional `-unproved` downloads without Rattle's compiler proof.
+For these, set `file` as in [Download and check](docs/portable.md#download-and-check), then run
 `gh attestation verify "$file" --repo BackendCat/dkim --source-ref refs/tags/v0.4.0 --signer-workflow BackendCat/dkim/.github/workflows/unproved.yml`.
 
 ### Proved build
@@ -67,7 +66,7 @@ curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.4.0/dkim-chec
 ```
 <!-- status 3 -->
 
-`sudo install ../dkim-check /usr/local/bin/` puts it on your path. Whether GitHub built the archive from this repository: `gh attestation verify dkim-check-0.4.0-linux-x86_64.tar.gz --repo BackendCat/dkim`, in the folder where you began. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build and prove it yourself.
+`sudo install ../dkim-check /usr/local/bin/` puts it on your path. In the download folder, check the origin with `gh attestation verify dkim-check-0.4.0-linux-x86_64.tar.gz --repo BackendCat/dkim`. [CONTRIBUTING.md](CONTRIBUTING.md) covers building and proving it.
 
 ## Use
 
