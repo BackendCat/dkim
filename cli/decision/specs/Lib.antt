@@ -1,0 +1,24 @@
+from RattleGenerated.Prelude use ℕ, List, Bool, true, false, cond, eqb, ◌||◌, [], ◌∷◌
+from Rattle.decision.types use Finding, Holds, Fails, Same, Near, Other, Unclear
+
+-- One signature, considered alone. The second column is the ASCII word.
+abbrev pub grade : Finding → ℕ × List ℕ
+grade (Holds false _ _) = (3, [ 80, 65, 82, 84 ])                       -- PART
+grade (Holds true Same false) = (0, [ 87, 72, 79, 76, 69 ])             -- WHOLE
+grade (Holds true Same true) = (4, [ 87, 69, 65, 75 ])                  -- WEAK
+grade (Holds true Near _) = (4, [ 78, 69, 65, 82 ])                     -- NEAR
+grade (Holds true Other _) = (6, [ 79, 84, 72, 69, 82 ])                -- OTHER
+grade (Holds true Unclear _) = (6, [ 85, 78, 67, 76, 69, 65, 82 ])      -- UNCLEAR
+grade (Fails missing) = (cond missing 5 1, [ 70, 65, 73, 76, 83 ])       -- FAILS
+
+-- Order of preference in check mode, starting at 1.
+abbrev pub best : ℕ → ℕ → ℕ
+best a b =
+  cond (eqb a 0 || eqb b 0) 0
+  (cond (eqb a 4 || eqb b 4) 4
+  (cond (eqb a 3 || eqb b 3) 3
+  (cond (eqb a 6 || eqb b 6) 6
+  (cond (eqb a 5 || eqb b 5) 5 1))))
+
+abbrev pub next : ℕ → Bool → Finding → ℕ
+next previous counts finding = cond counts (best previous (grade finding).0) previous

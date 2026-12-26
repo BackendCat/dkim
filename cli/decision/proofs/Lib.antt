@@ -1,0 +1,2 @@
+from Rattle.core.specs.Lemmas.Auto use auto, with_lists
+pub ruleset default_tactic = (auto, with_lists)

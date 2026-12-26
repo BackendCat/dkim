@@ -1,0 +1,49 @@
+//! One callback changes one status. The printed word describes this
+//! signature even when --by excludes it from the status.
+#![targets("x86_64-linux")]
+#![total]
+
+#[derive(Clone, Copy)]
+pub enum Alignment {
+    Same,
+    Near,
+    Other,
+    Unclear,
+}
+
+#[derive(Clone, Copy)]
+pub enum Finding {
+    /// Whole coverage, relation to From, weak key.
+    Holds(bool, Alignment, bool),
+    /// Was the key missing?
+    Fails(bool),
+}
+
+/// Start with 1. Only a whole, strong, matching signature can introduce 0.
+/// Both domains are normalized upstream. An empty pin means no --by,
+/// and an empty domain stands for a failure without a known signer.
+pub fn consider(previous: u8, pin: &[u8], domain: &[u8], finding: Finding) -> (u8, &'static str, bool)
+    ensures counted { (result.2 ≡ true) ↔ ((pin.now ≡ []) ⊎ (pin.now ≡ domain.now)) }
+    ensures word { result.1.now ≡ (specs.grade finding).1 }
+    ensures status { result.0 ≡ specs.next previous result.2 finding }
+    ensures success { (result.0 ≡ 0) ↔ ((previous ≡ 0) ⊎ ((result.2 ≡ true) × (finding ≡ types.Holds true types.Same false))) }
+{
+    let (code, word) = match finding {
+        Finding::Fails(missing) => (if missing { 5u8 } else { 1u8 }, "FAILS"),
+        Finding::Holds(false, _, _) => (3, "PART"),
+        Finding::Holds(true, Alignment::Unclear, _) => (6, "UNCLEAR"),
+        Finding::Holds(true, Alignment::Other, _) => (6, "OTHER"),
+        Finding::Holds(true, Alignment::Near, _) => (4, "NEAR"),
+        Finding::Holds(true, Alignment::Same, true) => (4, "WEAK"),
+        Finding::Holds(true, Alignment::Same, false) => (0, "WHOLE"),
+    };
+    let counts = pin.is_empty() || pin == domain;
+    if !counts { return (previous, word, false); }
+    let best = if previous == 0 || code == 0 { 0 }
+        else if previous == 4 || code == 4 { 4 }
+        else if previous == 3 || code == 3 { 3 }
+        else if previous == 6 || code == 6 { 6 }
+        else if previous == 5 || code == 5 { 5 }
+        else { 1 };
+    (best, word, true)
+}
