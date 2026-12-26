@@ -1,0 +1,7 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "rsa",
+    visibility = ["//visibility:public"],
+    deps = ["//third_party/hognose:crypto", "@passhash//hashing/sha256", "@rattle//library/std"],
+)

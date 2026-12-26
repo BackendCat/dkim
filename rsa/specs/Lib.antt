@@ -1,0 +1,11 @@
+from Prim.Native.Nat use ℕ
+from Rattle.crypto.specs.Rsa use Verifies
+from Rattle.sha256.specs use sha256
+from std.List use List, [], ◌++◌, ◌∷◌
+
+-- RFC 8017 section 9.2. Include the AlgorithmIdentifier NULL.
+abbrev pub info : List ℕ → List ℕ
+info digest = [ 48, 49, 48, 13, 6, 9, 96, 134, 72, 1, 101, 3, 4, 2, 1, 5, 0, 4, 32 ] ++ digest
+
+abbrev pub Valid : List ℕ → List ℕ → List ℕ → List ℕ → Type 0
+Valid n e signature message = Verifies n e signature (info (sha256 message))

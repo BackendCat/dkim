@@ -1,0 +1,17 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+rattle_binary(
+    name = "vectors",
+    o3 = True,
+    deps = ["//rsa", "//third_party/hognose:crypto", "@rattle//library/std"],
+)
+
+sh_test(
+    name = "wycheproof",
+    size = "large",
+    srcs = ["check.sh"],
+    args = ["$(rootpath :vectors)", "$(rootpath vectors.txt)"],
+    data = [":vectors", "vectors.txt"],
+    tags = ["manual"],
+)
