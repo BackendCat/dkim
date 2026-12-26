@@ -1,7 +1,8 @@
 from Prim.Native.Nat use ℕ, ◌+◌
-from Rattle.wire.specs use Bytes, lines, wsp
+from Rattle.core.specs.Traits.Cmp use list_eq, is_eq, nat_cmp
+from Rattle.wire.specs use Bytes, lines, wsp, tag_name
 from native.Bool use eqb, leb
-from native.List use length
+from native.List use length, take
 from std.Bool use Bool, cond, false, true, not, ◌&&◌, ◌||◌
 from std.List use List, foldl, [], ◌++◌, ◌∷◌
 from std.Option use Option, none, some
@@ -49,3 +50,61 @@ finish s = cond s.5
 
 abbrev pub message : Bytes → Option (Headers × Bytes)
 message raw = cond (lines raw) (finish (foldl step empty raw)) none
+
+-- Section 3.2. The enclosing field has already checked CRLF folding.
+abbrev pub space : ℕ → Bool
+space b = wsp b || eqb b 13 || eqb b 10
+
+abbrev pub trim_byte : Bytes × ℕ → ℕ → Bytes × ℕ
+trim_byte s b =
+  let more = s.0 ++ [ b ] in
+  cond (space b) (cond (eqb s.1 0) s (more, s.1)) (more, length more)
+
+abbrev pub trim : Bytes → Bytes
+trim raw = let s = foldl trim_byte ([], 0) raw in take s.1 s.0
+
+abbrev pub split_at : ℕ → List Bytes × Bytes → ℕ → List Bytes × Bytes
+split_at sep s b = cond (eqb b sep) (s.0 ++ [ s.1 ], []) (s.0, s.1 ++ [ b ])
+
+abbrev pub split : ℕ → Bytes → List Bytes × Bytes
+split sep = foldl (split_at sep) ([], [])
+
+-- Name, value, equals seen, alphabet valid. Further equals signs are data.
+abbrev pub Pair : Type 0
+Pair = Bytes × Bytes × Bool × Bool
+
+abbrev pub pair_byte : Pair → ℕ → Pair
+pair_byte s b =
+  let ok = s.3 && (space b || (leb 33 b && leb b 126 && not (eqb b 59))) in
+  cond s.2 (s.0, s.1 ++ [ b ], true, ok)
+    (cond (eqb b 61) (s.0, s.1, true, ok) (s.0 ++ [ b ], s.1, false, ok))
+
+abbrev pub pair : Bytes → Pair
+pair = foldl pair_byte ([], [], false, true)
+
+abbrev pub equal : Bytes → Bytes → Bool
+equal = list_eq (λ x y. is_eq (nat_cmp x y))
+
+abbrev pub seen : Bytes → Headers → Bool
+seen name [] = false
+seen name (tag ∷ rest) = equal name tag.0 || seen name rest
+
+-- The second component retains the spelling of every byte except the
+-- value of the lowercase b tag, including whitespace inside its span.
+abbrev pub Catalog : Type 0
+Catalog = Headers × Bytes × Bool
+
+abbrev pub insert : Bool → Catalog → Bytes → Catalog
+insert terminated s raw =
+  let p = pair raw in
+  let name = trim p.0 in
+  let valid = s.2 && p.2 && p.3 && tag_name name && not (seen name s.0) in
+  let keep = cond (equal name [ 98 ]) (p.0 ++ [ 61 ]) raw in
+  (s.0 ++ [ (name, trim p.1) ], s.1 ++ keep ++ cond terminated [ 59 ] [], valid)
+
+abbrev pub tags : Bytes → Option (Headers × Bytes)
+tags raw =
+  let parts = split 59 raw in
+  let s = foldl (insert true) ([], [], true) parts.0 in
+  let t = cond (eqb (length (trim parts.1)) 0) (s.0, s.1 ++ parts.1, s.2) (insert false s parts.1) in
+  cond (t.2 && not (eqb (length t.0) 0)) (some (t.0, t.1)) none

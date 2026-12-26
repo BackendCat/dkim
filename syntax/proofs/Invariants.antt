@@ -1,13 +1,42 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.syntax.crate.given use message-given
-from Rattle.syntax.specs use empty, step
-from std.List use foldl
+from Rattle.syntax.crate.given use tags-given, message-given, trim-given, split-given, pair-given, seen-given
+from Rattle.syntax.specs use insert, empty, step, trim_byte, split_at, pair_byte, seen as has
+from std.List use foldl, []
+from std.Bool use false, true
 from std.Path use ◌≡◌
 
 abbrev pub message {𝓁} : message-given {𝓁, _}
 message = record {
   loop-b = λ now. foldl step (now.fields, now.key, now.value, now.body, now.mode, now.valid) now.b-iterator
     ≡ foldl step empty now.raw.now;
+}
+
+abbrev pub trim {𝓁} : trim-given {𝓁, _}
+trim = record {
+  loop-b = λ now. foldl trim_byte (now.out, now.end) now.b-iterator ≡ foldl trim_byte ([], 0) now.raw.now;
+}
+
+abbrev pub split {𝓁} : split-given {𝓁, _}
+split = record {
+  loop-b = λ now. foldl (split_at now.sep) (now.parts, now.tail) now.b-iterator
+    ≡ foldl (split_at now.sep) ([], []) now.raw.now;
+}
+
+abbrev pub pair {𝓁} : pair-given {𝓁, _}
+pair = record {
+  loop-b = λ now. foldl pair_byte (now.key, now.value, now.found, now.valid) now.b-iterator
+    ≡ foldl pair_byte ([], [], false, true) now.raw.now;
+}
+
+abbrev pub seen {𝓁} : seen-given {𝓁, _}
+seen = record {
+  loop-tag = λ now. has now.name.now now.tag-iterator ≡ has now.name.now now.tags.now;
+}
+
+abbrev pub tags {𝓁} : tags-given {𝓁, _}
+tags = record {
+  loop-part = λ now. foldl (insert true) now.state now.part-iterator
+    ≡ foldl (insert true) ([], [], true) now.parts;
 }

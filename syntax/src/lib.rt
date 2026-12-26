@@ -68,3 +68,117 @@ pub fn message(raw: &[u8]) -> Option<(Vec<(Vec<u8>, Vec<u8>)>, Vec<u8>)>
     }
     Some((fields, body))
 }
+
+fn space(b: u8) -> bool
+    ensures { result ≡ specs.space b }
+{
+    b == 32 || b == 9 || b == 13 || b == 10
+}
+
+pub fn trim(raw: &[u8]) -> Vec<u8>
+    ensures { result ≡ specs.trim raw.now }
+{
+    let mut out = Vec::new();
+    let mut end = 0;
+    for &b in raw {
+        if space(b) {
+            if end != 0 {
+                out.push(b);
+            }
+        } else {
+            out.push(b);
+            end = out.len();
+        }
+    }
+    out.truncate(end);
+    out
+}
+
+fn split(raw: &[u8], sep: u8) -> (Vec<Vec<u8>>, Vec<u8>)
+    ensures { result ≡ specs.split sep raw.now }
+{
+    let mut parts = Vec::new();
+    let mut tail = Vec::new();
+    for &b in raw {
+        if b == sep {
+            parts.push(tail);
+            tail = Vec::new();
+        } else {
+            tail.push(b);
+        }
+    }
+    (parts, tail)
+}
+
+fn pair(raw: &[u8]) -> (Vec<u8>, Vec<u8>, bool, bool)
+    ensures { result ≡ specs.pair raw.now }
+{
+    let mut key = Vec::new();
+    let mut value = Vec::new();
+    let mut found = false;
+    let mut valid = true;
+    for &b in raw {
+        valid = valid && (space(b) || (b >= 33 && b <= 126 && b != 59));
+        if found {
+            value.push(b);
+        } else if b == 61 {
+            found = true;
+        } else {
+            key.push(b);
+        }
+    }
+    (key, value, found, valid)
+}
+
+fn seen(name: &[u8], tags: &[(Vec<u8>, Vec<u8>)]) -> bool
+    ensures { result ≡ specs.seen name.now tags.now }
+{
+    for tag in tags {
+        if name == tag.0.as_slice() {
+            return true;
+        }
+    }
+    false
+}
+
+type Catalog = (Vec<(Vec<u8>, Vec<u8>)>, Vec<u8>, bool);
+
+fn insert(terminated: bool, state: Catalog, raw: &[u8]) -> Catalog
+    ensures { result ≡ specs.insert terminated state raw.now }
+{
+    let (mut tags, mut blank, valid) = state;
+    let (key, value, found, alphabet) = pair(raw);
+    let name = trim(&key);
+    let ok = valid && found && alphabet && wire::tag_name(&name) && !seen(&name, &tags);
+    if name.as_slice() == b"b" {
+        blank.extend_from_slice(&key);
+        blank.push(61);
+    } else {
+        blank.extend_from_slice(raw);
+    }
+    if terminated {
+        blank.push(59);
+    }
+    tags.push((name, trim(&value)));
+    (tags, blank, ok)
+}
+
+pub fn tags(raw: &[u8]) -> Option<(Vec<(Vec<u8>, Vec<u8>)>, Vec<u8>)>
+    ensures { result ≡ specs.tags raw.now }
+{
+    let (parts, tail) = split(raw, 59);
+    let mut state = (Vec::new(), Vec::new(), true);
+    for part in &parts {
+        state = insert(true, state, part);
+    }
+    if trim(&tail).len() == 0 {
+        state.1.extend_from_slice(&tail);
+    } else {
+        state = insert(false, state, &tail);
+    }
+    if state.2 && state.0.len() != 0 {
+        Some((state.0, state.1))
+    } else {
+        None
+    }
+}
