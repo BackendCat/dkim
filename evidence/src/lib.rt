@@ -307,7 +307,7 @@ fn unique_from(names: &[Vec<u8>], i: usize) -> bool
     true
 }
 
-pub fn from_address(names: &[Vec<u8>], fields: &[(usize, Vec<u8>)], i: usize, k: usize,
+fn compare_from(names: &[Vec<u8>], fields: &[(usize, Vec<u8>)], i: usize, k: usize,
                     signer: &[u8]) -> Option<(Address, bool)>
     ensures {
         (addr : specs.Address) (fits : Bool) → result ≡ Some (addr, fits) →
@@ -339,4 +339,14 @@ fn unique_slot(fields: &[(usize, Vec<u8>)], i: usize, k: usize) -> bool
         j += 1;
     }
     true
+}
+
+/// Bind the checked positions and signing domain to one verification result.
+pub fn from_address(view: &View, i: usize, k: usize) -> Option<(Address, bool)>
+    ensures {
+        (addr : specs.Address) (fits : Bool) → result ≡ Some (addr, fits) →
+        specs.Reading view.now.4 view.now.0 i k addr × (fits ≡ true → specs.Fits view.now.5 addr)
+    }
+{
+    compare_from(&view.4, &view.0, i, k, &view.5)
 }

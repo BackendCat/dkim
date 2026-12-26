@@ -130,6 +130,14 @@ pub enum Verdict {
     Fails(Failure),
 }
 
+/// One mailbox in the signed From. The domain is in lower case ASCII.
+pub struct Author {
+    pub field: usize,
+    pub local: String,
+    pub domain: String,
+    pub aligned: bool,
+}
+
 /// What one signature covers. Positions count whole fields from the top of the mail, from zero.
 /// All text in here is in the canonical form that was signed.
 pub struct View {
@@ -139,6 +147,7 @@ pub struct View {
     algorithm: &'static str,
     bits: usize,
     weak: bool,
+    author: Option<Author>,
     names: Vec<Vec<u8>>,
     fields: Vec<(usize, Vec<u8>)>,
     tag: Vec<u8>,
@@ -151,7 +160,11 @@ impl View {
     pub fn signature(&self) -> usize {
         self.index
     }
-    /// Who signed. Compare it with the address in From, or it says nothing about the sender.
+    /// Absent for duplicate or unsupported From fields. Independent of coverage and key size.
+    pub fn author(&self) -> Option<&Author> {
+        self.author.as_ref()
+    }
+    /// Who signed. See author() for the comparison with From.
     pub fn domain(&self) -> &str {
         &self.domain
     }
@@ -281,7 +294,7 @@ pub fn verify(
         let (domain, selector, result) = match Claim::read(value) {
             Err(reason) => (None, None, Err(reason)),
             Ok(claim) => {
-                let result = check(mail, i, fields.len(), &claim, records, now, &mut budget);
+                let result = check(mail, i, &fields, &claim, records, now, &mut budget);
                 (Some(claim.domain), Some(claim.selector), result)
             }
         };
@@ -320,7 +333,7 @@ impl Claim {
 fn check(
     mail: &[u8],
     index: usize,
-    fields: usize,
+    fields: &Fields,
     claim: &Claim,
     records: &[(String, String)],
     now: u64,
@@ -342,7 +355,7 @@ fn check(
     let (key, testing) = key::record(txt, algorithm.as_bytes(), child)?;
 
     let wanted = tags.require(b"h")?.iter().filter(|&&b| b == b':').count() + 1;
-    if *budget == 0 || wanted.saturating_mul(fields) > MOST_SEARCH {
+    if *budget == 0 || wanted.saturating_mul(fields.len()) > MOST_SEARCH {
         return Err(Reason::TooMuch);
     }
     *budget -= 1;
@@ -354,7 +367,7 @@ fn check(
         }
         Key::Ed(k) => (evidence::ed_view(mail, index, now, txt, k), 256, false),
     };
-    let (selected, tag, body, total, names, signed_domain, signed_selector) = match result {
+    let view = match result {
         Ok(view) => view,
         Err(refusal) => {
             return Err(match refusal {
@@ -369,6 +382,13 @@ fn check(
             })
         }
     };
+    let author = view.4.iter().position(|name| name.as_slice() == b"from").and_then(|field| {
+        let slot = view.0.iter().position(|(i, _)| *i == field)?;
+        let (addr, aligned) = evidence::from_address(&view, field, slot)?;
+        author(fields, field, addr, aligned)
+    });
+    let (selected, tag, body, total, names, signed_domain, signed_selector) = view;
+
     // The names behind the proof are those that chose the record.
     if dns_name(&signed_domain)? != claim.domain || dns_name(&signed_selector)? != claim.selector {
         return Err(Reason::Malformed("owner"));
@@ -383,11 +403,27 @@ fn check(
         algorithm,
         bits,
         weak,
+        author,
         fields: selected,
         names,
         tag,
         body,
         total,
+    })
+}
+
+// Relaxed canonicalization can erase obsolete spacing. Require the same
+// reading of the original field before exposing the signed address.
+fn author(raw: &Fields, field: usize, addr: (Vec<u8>, Vec<u8>), aligned: bool) -> Option<Author> {
+    let (key, value) = raw.get(field)?;
+    if value.len() > 998 || evidence::read_from(&wire::field(key, value, false))? != addr {
+        return None;
+    }
+    Some(Author {
+        field,
+        local: String::from_utf8(addr.0).ok()?,
+        domain: String::from_utf8(addr.1).ok()?,
+        aligned,
     })
 }
 
