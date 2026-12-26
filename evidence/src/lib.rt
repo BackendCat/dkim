@@ -317,10 +317,26 @@ pub fn from_address(names: &[Vec<u8>], fields: &[(usize, Vec<u8>)], i: usize, k:
     if i >= names.len() || names[i].as_slice() != b"from" || !unique_from(names, i) {
         return None;
     }
-    if k >= fields.len() || fields[k].0 != i {
+    if k >= fields.len() || fields[k].0 != i || !unique_slot(fields, i, k) {
         return None;
     }
     let addr = read_from(&fields[k].1)?;
     let fits = host(signer) && same(&addr.1, &wire::name(signer));
     Some((addr, fits))
+}
+
+fn unique_slot(fields: &[(usize, Vec<u8>)], i: usize, k: usize) -> bool
+    ensures {
+        result ≡ true → (p : ℕ) (xs : specs.Bytes) →
+        get_elem? fields.now p ≡ Some (i, xs) → p ≡ k
+    }
+{
+    let mut j = 0;
+    while j < fields.len() {
+        if j != k && fields[j].0 == i {
+            return false;
+        }
+        j += 1;
+    }
+    true
 }

@@ -10,7 +10,7 @@ from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌, ◌-◌
 from native.List use get_elem?, length
 from std.Option use some
 
-from Rattle.evidence.crate.given use unique_from-given, local_part-given, label-given, host-given, plain_name-given
+from Rattle.evidence.crate.given use unique_slot-given, unique_from-given, local_part-given, label-given, host-given, plain_name-given
 from Rattle.evidence.specs use from_name, atom_byte, label_byte, label as check_label, display_byte
 from std.Bool use false
 
@@ -65,4 +65,11 @@ unique_from = record {
   loop-j = λ now. (now.j ≤ length now.names.now) ×
     ((p : ℕ) → p < now.j → get_elem? now.names.now p ≡ some from_name → p ≡ now.i);
   loop-j-measure = λ now. length now.names - now.j;
+}
+
+abbrev pub unique_slot {𝓁} : unique_slot-given {𝓁, _}
+unique_slot = record {
+  loop-j = λ now. (now.j ≤ length now.fields.now) ×
+    ((p : ℕ) (xs : Bytes) → p < now.j → get_elem? now.fields.now p ≡ some (now.i, xs) → p ≡ now.k);
+  loop-j-measure = λ now. length now.fields - now.j;
 }

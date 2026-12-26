@@ -5,14 +5,14 @@ from Rattle.core.specs.Lemmas.Auto use with_lists
 from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound
 from std.List use append_assoc, append-nil
 from Rattle.evidence.crate.needs use rsa_view-returns-goal, ed_view-returns-goal, prepare-returns-goal, whole-returns-goal
-from Rattle.evidence.crate.needs use unique_from-returns-goal
+from Rattle.evidence.crate.needs use unique_from-returns-goal, unique_slot-returns-goal
 from native.List use get_elem?-eq-get_or
 from std.List use List, []
 from Prim.Native.Nat use ℕ, ◌<◌
 from std.Option use some
 from std.Path use ◌≡◌
 from native.List use get_elem?, get_or
-from Rattle.evidence.specs use Bytes
+from Rattle.evidence.specs use Bytes, Address, Field, Reading, read_from
 
 pub element : (xs : List Bytes) (n : ℕ) (x : Bytes) → get_elem? xs n ≡ some x → get_or xs n [] ≡ x
 element xs n x found = grind (get_elem?-eq-get_or xs [] (at_bound xs n found))
@@ -41,3 +41,17 @@ pub unique_from-returns {𝓁} : unique_from-returns-goal {𝓁}
 unique_from-returns known _ j found =
   known.loop-j.invariant.1 j
     (omega (at_bound known.args.names.now j found, known.len.ensures.value, known.loop-j-test.is)) found
+
+pub unique_slot-returns {𝓁} : unique_slot-returns-goal {𝓁}
+unique_slot-returns known _ p xs found =
+  known.loop-j.invariant.1 p xs
+    (omega (at_bound known.args.fields.now p found, known.len.ensures.value, known.loop-j-test.is)) found
+
+-- Even if the caller proposes different positions, the view determines the address.
+pub same_reading : (names : List Bytes) (fields : List Field) (i k j p : ℕ) (a b : Address) →
+  Reading names fields i k a → Reading names fields j p b → (i ≡ j) × (k ≡ p) × (a ≡ b)
+same_reading names fields i k j p a b left right =
+  let position : i ≡ j = right.1 i left.0 in
+  let slot : k ≡ p = right.2 k left.3 (grind (left.4)) in
+  let bytes : left.3 ≡ right.3 = grind (left.4, right.4) in
+  (position, slot, grind (left.5, right.5))

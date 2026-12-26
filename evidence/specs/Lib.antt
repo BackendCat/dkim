@@ -156,6 +156,7 @@ abbrev pub Reading : List Bytes → List Field → ℕ → ℕ → Address → T
 Reading names fields i k addr =
   (get_elem? names i ≡ some from_name) ×
   ((j : ℕ) → get_elem? names j ≡ some from_name → j ≡ i) ×
+  ((p : ℕ) (xs : Bytes) → get_elem? fields p ≡ some (i, xs) → p ≡ k) ×
   (bytes : Bytes) × (get_elem? fields k ≡ some (i, bytes)) × (read_from bytes ≡ some addr)
 
 abbrev pub Fits : Bytes → Address → Type 0
