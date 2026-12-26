@@ -53,18 +53,32 @@ fn escaped(bytes: &[u8]) -> String {
     text
 }
 
+// Keep at most a block of escaped text, even for an unbroken line.
+// A CRLF completes a whole line. Only the last fragment gets the other mark.
+fn shown_line(out: &mut String, bytes: &[u8], mark: char) -> bool {
+    let _ = write!(out, "  {} ", mark);
+    for part in bytes.chunks(8192) {
+        out.push_str(&escaped(part));
+        if out.len() >= 65536 && !print(out) {
+            return false;
+        }
+    }
+    out.push('\n');
+    true
+}
+
 /// Signed text, a line for each of its lines. `last` stands before a last one without CRLF.
-fn lines(out: &mut String, bytes: &[u8], last: char) {
+fn lines(out: &mut String, bytes: &[u8], last: char) -> bool {
     let mut start = 0;
     for i in 1..bytes.len() {
         if bytes[i] == 10 && bytes[i - 1] == 13 && i > start {
-            let _ = writeln!(out, "  | {}", escaped(&bytes[start..i - 1]));
+            if !shown_line(out, &bytes[start..i - 1], '|') {
+                return false;
+            }
             start = i + 1;
         }
     }
-    if start < bytes.len() {
-        let _ = writeln!(out, "  {} {}", last, escaped(&bytes[start..]));
-    }
+    start == bytes.len() || shown_line(out, &bytes[start..], last)
 }
 
 fn word(view: &View) -> &'static str {
@@ -141,7 +155,7 @@ fn from_line(out: &mut String, view: &View) {
     }
 }
 
-fn holds(out: &mut String, view: &View, show: bool) {
+fn holds(out: &mut String, view: &View, show: bool) -> bool {
     let kind = if view.algorithm() == "ed25519-sha256" { "Ed25519" } else { "RSA" };
     let _ = writeln!(
         out,
@@ -203,14 +217,15 @@ fn holds(out: &mut String, view: &View, show: bool) {
     }
     if show {
         out.push_str("  text of the signature field:\n");
-        lines(out, view.signed_signature(), '|');
+        if !lines(out, view.signed_signature(), '|') { return false; }
         for (i, bytes) in view.fields() {
             let _ = writeln!(out, "  text of field {}:", i);
-            lines(out, bytes, '|');
+            if !lines(out, bytes, '|') { return false; }
         }
         out.push_str("  signed text of the body:\n");
-        lines(out, view.body(), '+');
+        if !lines(out, view.body(), '+') { return false; }
     }
+    true
 }
 
 fn fails(out: &mut String, failure: &Failure) {
@@ -250,7 +265,11 @@ fn mail(name: &str) -> Result<Vec<u8>, String> {
 /// Prints what is there, so that the texts of several signatures don't pile up. False if it can't.
 fn print(out: &mut String) -> bool {
     let mut to = std::io::stdout();
-    let done = to.write_all(out.as_bytes()).and_then(|_| to.flush()).is_ok();
+    let done = match to.write_all(out.as_bytes()).and_then(|_| to.flush()) {
+        Ok(()) => true,
+        Err(error) if error.kind() == std::io::ErrorKind::BrokenPipe => std::process::exit(2),
+        Err(_) => false,
+    };
     out.clear();
     done
 }
@@ -333,8 +352,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
                     _ => unmatched = true,
                 }
             }
-            holds(&mut out, &view, show);
-            written = print(&mut out) && written;
+            written = written && holds(&mut out, &view, show) && print(&mut out);
         }
         Verdict::Fails(failure) => {
             if by.is_none() || by == failure.domain {
