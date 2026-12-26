@@ -155,7 +155,7 @@ This is true *if* a signature holds. That a good one holds is tested, with 30,00
 - On one Linux builder a 50 MB message with one signature took 0.19 seconds and 97 MiB. The 0.2.0 command took 21 seconds to check 10,000 short messages in separate calls with local keys.
 - **SHA-1 is refused,** as RFC 8301 has demanded since 2018, so older mail often fails.
 - **Broken mails** are refused as a whole: a header line that isn't a field, or line ends of two kinds. A file with only LF is read.
-- **At most** 100 MB, 200,000 lines of header, 100 tags and 20 signatures that are checked in full. Such a mail took 12 seconds and 290 MB.
+- **At most** 100 MB, 200,000 header lines, 20 full checks and 99 semicolons per signature or key record, including any final one. Checking 99 MB took 12 seconds and 290 MB.
 - **An unsigned Content-Type** doesn't change the status, since many senders don't sign it. It gets its own line.
 
 ## Compared to

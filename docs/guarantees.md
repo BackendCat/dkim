@@ -78,7 +78,7 @@ starts after them.
 |---|---|---|
 | The checking code doesn't panic or loop for ever, short of too little memory | proof for `syntax`, `wire`, `rsa` and `evidence`; tests for `src/` and `cli/` | `#![total]` |
 | A mail of at most 100 MB ends in seconds: 12 s and 290 MB for 99 MB with 1,000 signatures, on a laptop. `--show` can take more memory, up to four times the signed text | tests | `hostile.py` |
-| Over 200,000 header lines, the checker rejects the message. The other limits (100 tags, 10 million `h=` names times fields, 20 full checks) affect individual signatures. Earlier results count | tests | `hostile.py` |
+| Mail over 200,000 header lines is rejected. Other limits affect individual signatures (99 semicolons per signature or key record including any final one, 10 million `h=` names times fields, 20 full checks). Earlier results count | tests | `hostile.py` |
 | A line rejected by `records()` gives 2. Bad TXT can give `FAILS`. A signature holds only with the key in the record | proof for the key, tests with 20,000 damaged records | `Encodes`, `records.py` |
 | Text of the mail can't send commands to the terminal: all but printable ASCII is escaped | tests | `non-ascii` |
 | A name for `dig` has only letters, digits, `-`, `_` and `.`, and there are at most 20 | tests | `check.py: names` |
