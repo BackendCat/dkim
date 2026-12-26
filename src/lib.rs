@@ -266,7 +266,7 @@ fn read(mail: &[u8]) -> Result<Fields, Unreadable> {
     if lines > MOST_LINES {
         return Err(Unreadable::TooLong);
     }
-    match syntax::message(mail) {
+    match syntax::borrowed(mail) {
         Some((fields, _)) => Ok(fields),
         None if mail.starts_with(b"From ") => Err(Unreadable::Mailbox),
         None if !wire::lines(mail) => Err(Unreadable::LineEnds),

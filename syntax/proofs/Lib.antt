@@ -4,4 +4,16 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 from Rattle.core.specs.Lemmas.Auto use with_lists
 from std.List use append_assoc, append-nil
 
-pub ruleset default_tactic = (with_lists, append_assoc, append-nil)
+from std.List use List, foldl, [], ◌++◌, ◌∷◌
+from std.Bool use Bool
+from Prim.Native.Nat use ℕ
+from std.Path use ◌≡◌
+from Rattle.syntax.specs use Headers, step
+
+-- From the blank line on, the framing fold just appends each remaining byte.
+pub body_tail : (fields : Headers) (key value prefix : List ℕ) (ok : Bool) (rest : List ℕ)
+  → foldl step (fields, key, value, prefix, 4, ok) rest ≡ (fields, key, value, prefix ++ rest, 4, ok)
+body_tail f k v p ok [] = grind only (append-nil)
+body_tail f k v p ok (b ∷ bs) = grind only (body_tail f k v (p ++ [ b ]) ok bs, append_assoc)
+
+pub ruleset default_tactic = (with_lists, append_assoc, append-nil, body_tail)
