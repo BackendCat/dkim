@@ -28,6 +28,7 @@ PLEASE NOTE: our account is now 99-88-77. Do not use
 the old one.
 ```
 
+<!-- output of the next script -->
 ```text
 $ dkim-check keys invoice.eml
 PART field 1: signed by shop.example (key mail, RSA 2048 bits)
@@ -38,6 +39,22 @@ PART field 1: signed by shop.example (key mail, RSA 2048 bits)
 ```
 
 dkimpy 1.1.8 says `True` for it, and mailauth 8.2.3 says `pass`, with the number of signed bytes beside it. The mail is [in the repository](examples/invoice.eml), a bit shortened above. The numbers count its fields from 0.
+
+## Install
+
+For x86-64 Linux. The last line checks the mail from above and gives the same answer:
+
+<!-- script -->
+```sh
+curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.2.0/dkim-check-0.2.0-linux-x86_64.tar.gz{,.sha256}" &&
+  sha256sum -c dkim-check-0.2.0-linux-x86_64.tar.gz.sha256 &&
+  tar -xf dkim-check-0.2.0-linux-x86_64.tar.gz &&
+  cd dkim-check-0.2.0-linux-x86_64/examples &&
+  ../dkim-check keys invoice.eml
+```
+<!-- status 3 -->
+
+`sudo install ../dkim-check /usr/local/bin/` puts it on your path. Whether GitHub built the archive from this repository: `gh attestation verify dkim-check-0.2.0-linux-x86_64.tar.gz --repo BackendCat/dkim`, in the folder where you began. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build and prove it yourself.
 
 ## Use
 
@@ -79,18 +96,6 @@ Honest mail gives all of these. A post to a mailing list that adds a footer has 
 ## The library
 
 `dkim::verify` hands you a `Verdict` for each signature. If it holds, its `View` has the text that was verified, the fields that weren't, and the address in From with how the signer stands to it. [An example, and the lines for `MODULE.bazel`](docs/library.md).
-
-## Install
-
-For x86-64 Linux:
-
-```sh
-curl -LO https://github.com/BackendCat/dkim/releases/download/v0.2.0/dkim-check-0.2.0-linux-x86_64.tar.gz
-curl -LO https://github.com/BackendCat/dkim/releases/download/v0.2.0/dkim-check-0.2.0-linux-x86_64.tar.gz.sha256
-sha256sum -c dkim-check-0.2.0-linux-x86_64.tar.gz.sha256 && tar -xf dkim-check-0.2.0-linux-x86_64.tar.gz
-```
-
-Whether GitHub built it from this repository: `gh attestation verify dkim-check-0.2.0-linux-x86_64.tar.gz --repo BackendCat/dkim`. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build and prove it yourself.
 
 ## Guarantees
 
