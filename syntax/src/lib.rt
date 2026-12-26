@@ -294,3 +294,57 @@ pub fn decode(raw: &[u8]) -> Option<Vec<u8>>
     let padding = pad == 0 || (phase == 2 && pad == 2) || (phase == 3 && pad == 1);
     if ok && padding && pending == 0 && phase != 1 { Some(out) } else { None }
 }
+
+fn modes(c: Option<Vec<u8>>) -> Option<(bool, bool)>
+    ensures { result ≡ specs.modes c }
+{
+    let Some(text) = c else {
+        return Some((false, false));
+    };
+    let value = text.as_slice();
+    if value == b"simple" || value == b"simple/simple" {
+        Some((false, false))
+    } else if value == b"relaxed" || value == b"relaxed/simple" {
+        Some((true, false))
+    } else if value == b"simple/relaxed" {
+        Some((false, true))
+    } else if value == b"relaxed/relaxed" {
+        Some((true, true))
+    } else {
+        None
+    }
+}
+
+fn limit(l: Option<Vec<u8>>) -> Option<Option<usize>>
+    ensures { result ≡ specs.limit l }
+{
+    match l {
+        None => Some(None),
+        Some(text) => Some(Some(decimal(&text, 76)?)),
+    }
+}
+
+type Params = (Vec<Vec<u8>>, bool, bool, Option<usize>, Vec<u8>, Vec<u8>, Vec<u8>);
+
+pub fn parameters(raw: &[u8], ed: bool) -> Option<Params>
+    ensures { (p : _) → result ≡ Some p → specs.Parsed raw.now ed p }
+{
+    let (ts, blank) = tags(raw)?;
+    if lookup(b"v", &ts)?.as_slice() != b"1" {
+        return None;
+    }
+    let algorithm = lookup(b"a", &ts)?;
+    if ed {
+        if algorithm.as_slice() != b"ed25519-sha256" {
+            return None;
+        }
+    } else if algorithm.as_slice() != b"rsa-sha256" {
+        return None;
+    }
+    let names = wanted(&lookup(b"h", &ts)?)?;
+    let (hc, bc) = modes(lookup(b"c", &ts))?;
+    let count = limit(lookup(b"l", &ts))?;
+    let digest = decode(&lookup(b"bh", &ts)?)?;
+    let signature = decode(&lookup(b"b", &ts)?)?;
+    Some((names, hc, bc, count, blank, digest, signature))
+}
