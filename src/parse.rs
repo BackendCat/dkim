@@ -48,3 +48,100 @@ impl Tags {
 pub fn decode(bytes: &[u8]) -> Checked<Vec<u8>> {
     syntax::decode(bytes).ok_or("base64")
 }
+
+pub fn word(value: &[u8]) -> bool {
+    !value.is_empty()
+        && value[0].is_ascii_alphabetic()
+        && value[value.len() - 1] != b'-'
+        && value.iter().all(|b| b.is_ascii_alphanumeric() || *b == b'-')
+}
+
+// RFC 6376 section 2.11. Whitespace may split a hex escape.
+fn quoted(raw: &[u8]) -> Checked<Vec<u8>> {
+    let mut bytes = raw.iter().copied().filter(|&b| !whitespace(b));
+    let mut out = Vec::new();
+    while let Some(b) = bytes.next() {
+        if b == b'=' {
+            let high = nibble(bytes.next())?;
+            let low = nibble(bytes.next())?;
+            out.push(high * 16 + low);
+        } else {
+            out.push(b);
+        }
+    }
+    Ok(out)
+}
+
+fn nibble(b: Option<u8>) -> Checked<u8> {
+    match b {
+        Some(c @ b'0'..=b'9') => Ok(c - 48),
+        Some(c @ b'A'..=b'F') => Ok(c - 65 + 10),
+        _ => Err("quoted-printable"),
+    }
+}
+
+pub fn identity(value: &[u8]) -> Checked<Vec<u8>> {
+    let address = quoted(value)?;
+    let at = address.iter().rposition(|&b| b == b'@').ok_or("identity")?;
+    let local = &address[..at];
+    if local.starts_with(b"\"") {
+        if local.len() < 2 || !local.ends_with(b"\"") {
+            return Err("quoted-local");
+        }
+        let mut escaped = false;
+        for &b in &local[1..local.len() - 1] {
+            if !(32..=126).contains(&b) || (!escaped && b == b'"') {
+                return Err("quoted-local");
+            }
+            escaped = !escaped && b == b'\\';
+        }
+        if escaped {
+            return Err("quoted-local");
+        }
+    } else if !local.is_empty() {
+        for atom in local.split(|&b| b == b'.') {
+            if atom.is_empty()
+                || atom
+                    .iter()
+                    .any(|b| !b.is_ascii_alphanumeric() && !b"!#$%&'*+-/=?^_`{|}~".contains(b))
+            {
+                return Err("local-part");
+            }
+        }
+    }
+    Ok(address[at + 1..].to_vec())
+}
+
+pub fn optional(tags: &Tags) -> Checked<()> {
+    if let Some(query) = tags.get(b"q") {
+        let mut found = false;
+        for method in query.split(|&b| b == b':') {
+            let method = trim(method);
+            if method == b"dns/txt" {
+                found = true;
+            } else if let Some(slash) = position(method, b'/') {
+                if !word(&method[..slash]) || method[slash + 1..].contains(&b'|') {
+                    return Err("query-method");
+                }
+                quoted(&method[slash + 1..])?;
+            } else if !word(method) {
+                return Err("query-method");
+            }
+        }
+        if !found {
+            return Err("query");
+        }
+    }
+    // Diagnostic copies never participate in h selection.
+    if let Some(copies) = tags.get(b"z") {
+        for copy in copies.split(|&b| b == b'|') {
+            let colon = position(copy, b':').ok_or("copy-colon")?;
+            let name = trim(&copy[..colon]);
+            if name.is_empty() || name.iter().any(|&b| b < 33 || b > 126) {
+                return Err("copy-name");
+            }
+            quoted(&copy[colon + 1..])?;
+        }
+    }
+    Ok(())
+}

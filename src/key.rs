@@ -1,4 +1,4 @@
-use crate::parse::{decode, trim, Tags};
+use crate::parse::{decode, trim, word, Tags};
 use crate::Checked;
 
 pub enum Key {
@@ -50,16 +50,12 @@ pub fn record(txt: &[u8], algorithm: &[u8], subdomain: bool) -> Checked<(Key, bo
 fn listed(list: &[u8], wanted: &[u8]) -> Checked<bool> {
     let mut found = false;
     for part in list.split(|&b| b == b':') {
-        let word = trim(part);
-        if word.is_empty()
-            || (word != b"*"
-                && (!word[0].is_ascii_alphabetic()
-                    || word[word.len() - 1] == b'-'
-                    || word.iter().any(|&b| !b.is_ascii_alphanumeric() && b != b'-')))
-        {
+        let item = trim(part);
+        let service_star = item == b"*" && (wanted == b"email" || wanted == b"*");
+        if !service_star && !word(item) {
             return Err("key-list");
         }
-        if word == wanted {
+        if item == wanted {
             found = true;
         }
     }

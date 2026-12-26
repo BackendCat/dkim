@@ -4,7 +4,7 @@ mod key;
 mod parse;
 
 use key::Key;
-use parse::{position, trim, Tags};
+use parse::Tags;
 
 type Checked<T> = Result<T, &'static str>;
 
@@ -109,11 +109,7 @@ fn check(
     if owner.len() > 253 {
         return Err("owner-length");
     }
-    if let Some(query) = tags.get(b"q") {
-        if !query.split(|&b| b == b':').any(|q| trim(q) == b"dns/txt") {
-            return Err("query");
-        }
-    }
+    parse::optional(&tags)?;
     let child = subdomain(tags.get(b"i"), &domain)?;
     let (key, testing) = key::record(lookup(records, &owner)?, algorithm, child)?;
     let (selected, tag, body, total, names) = match key {
@@ -155,8 +151,7 @@ fn dns_name(bytes: &[u8]) -> Checked<String> {
 
 fn subdomain(identity: Option<&[u8]>, domain: &str) -> Checked<bool> {
     if let Some(value) = identity {
-        let at = position(value, b'@').ok_or("identity")?;
-        let host = dns_name(&value[at + 1..])?;
+        let host = dns_name(&parse::identity(value)?)?;
         if host != domain {
             if !host.ends_with(&format!(".{}", domain)) {
                 return Err("identity-domain");
