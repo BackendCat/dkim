@@ -1,7 +1,7 @@
 # What dkim promises
 
-The rows are about version 0.1.0. *Proof*: AnTT checked the theorem that is named, for every input. [proof.md](proof.md) says what the
-theorems say. Tests are in `tests/`; `cases.json` holds 146 mails by name, and `check.py` works out from the mail alone what may be said of each.
+The rows are about version 0.2.0-dev. *Proof*: AnTT checked the theorem that is named, for every input. [proof.md](proof.md) says what the
+theorems say. Tests are in `tests/`; `cases.json` holds 191 mails by name, and `check.py` works out from the mail alone what may be said of each.
 
 Every proof has the form "if a signature holds, then ...". A program that refuses everything would keep them all. That good mail is taken is
 a row of its own, held by tests.
@@ -18,6 +18,8 @@ a row of its own, held by tests.
 | A signature by an RSA key holds only with the full PKCS #1 v1.5 encoding, and with an odd modulus of 1024 to 4096 bits | proof; 6202 cases of Wycheproof; 10 or 11 wrong encodings each at 1024, 1536 and 2048 bits, judged by OpenSSL | `Valid` in `rsa/specs`; `cases.json: rsa-1024-tail` and others |
 | An RSA key below 2048 bits is named as weak | proof for `rsa::weak`; tests for the word and the status | `rsa/src/lib.rt`; `rsa-2047-e65537` |
 | No signature holds without a signed From field | proof | `Covers`; `no-from` |
+| A reported address belongs to the unique signed From and the reported match uses that signature's d= | proof for the signed view, tests for raw checks and display | [Reading, Fits and same_reading](proof.md#a-matching-from) |
+| Status 0 needs full coverage, a strong key and an exact [From match](from.md) in one signature | tests for the conjunction and exit status | `check.py`, `from_judges.py`, `readme.py` |
 
 **Notice what is missing**
 
@@ -25,7 +27,7 @@ a row of its own, held by tests.
 |---|---|---|
 | Each field of the mail is in the view as signed, or named as not signed, or is the signature itself. A second Subject or From is a field of its own, also if both are equal | proof for `unsigned`; tests that the program prints each | `evidence::unsigned`; `subject, identical, from` |
 | If bytes were added behind `l=`, the length of the whole body says so | proof; tests for the program | `Covers`; `tail` |
-| `whole`, and so status 0, is only given if the body and each From, Sender, Reply-To, To, Cc, Subject and Date is covered | proof for `whole`; tests for the word and the status | `evidence::whole`, `check.py: coverage` |
+| `whole` requires that the body and each From, Sender, Reply-To, To, Cc, Subject and Date is covered | proof for `whole`; tests for the word and the status | `evidence::whole`, `check.py: coverage` |
 | With `--by DOMAIN`, a signature by somebody else never counts | tests | `check.py: files` |
 | A reason tells apart: the body was changed, a signed field was changed, expired, from the future, no key, key taken back, key only for tests | tests. No proof covers the reasons | `changed-body, changed-header, expired, not-yet, revoked, testing` |
 
@@ -33,7 +35,7 @@ a row of its own, held by tests.
 
 | Promise | Held by | Where |
 |---|---|---|
-| A mail that dkimpy and mailauth take is taken here, except for broken lines | tests on 30,000 made-up mails, most of them damaged at random | `judges.py`. Its `known` lists each kind of difference |
+| The signature check is compared with dkimpy and mailauth independently of From alignment | tests on 30,000 made-up mails, most of them damaged at random | `judges.py`. Its `known` lists each kind of difference |
 | The signed mails in the test suite of stalwart's mail-auth hold | tests: 6 mails, 8 signatures | `corpora.py` |
 | Mails with LF, with keys in the form of `dig`, in several strings, and behind a CNAME are read | tests | `check.py: files` |
 | The clocks of signer and receiver can differ by 300 seconds, as in OpenDKIM | proof that no more is given; tests that this much is | `current` in `syntax/specs`; `early, late` |
@@ -67,8 +69,10 @@ a row of its own, held by tests.
 
 ## What we do not promise
 
-- **That the mail is from the person or the domain in From.** Anybody can sign a mail with any From by a domain of their own. Compare the
-  domain, or use `--by`. DMARC is the rule for this, and needs a reader of addresses that this library doesn't have.
+- **Who used the signing domain.** Status 0 compares the signed From domain.
+  It cannot authenticate the local account or display name. Someone can sign
+  with their own domain and put a bank's name beside their own address.
+  Use `--by` to require an expected domain. There is no DMARC policy evaluation.
 - **That the mail was meant for you, or is new.** A signed mail can be sent again to anybody. Look at To and Date.
 - **That a key fetched today says something about an old mail.** `revoked` and `no-key` don't mean forged. A signature that holds with a key whose
   secret was published later proves nothing. Keep the record that you got with the mail.
@@ -76,4 +80,4 @@ a row of its own, held by tests.
   The program names it, without another status.
 - **The mail byte for byte.** Relaxed signatures ignore folds, runs of spaces and empty lines at the end. The view shows the signed form.
 - **That a refused mail is forged.** Mailing lists and some servers change mails.
-- **Internationalised names (RFC 8616)** in `d=` and `s=` only as `xn--`.
+- **Internationalised names (RFC 8616)** in Unicode. See [the ASCII rule](from.md#letters).
