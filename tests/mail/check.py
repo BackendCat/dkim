@@ -121,7 +121,8 @@ def coverage(wire, text, keys):
         assert [line for line in lines if "seldom shown" in line] == [
             "  not signed, and seldom shown: " + ", ".join(rest)] * bool(rest), block
 
-        txt = {k.lower().rstrip("."): v for k, v in keys.items()}[f"{selector}._domainkey.{domain}"]
+        txt = {k.lower().rstrip("."): v for k, v in keys.items()}.get(f"{selector}._domainkey.{domain}")
+        assert txt, "it holds without a key of its name"
         size = 256 if "ed25519" in txt else modulus_bits(txt)
         assert size == int(bits), (size, bits)
         assert not re.search(r"\bt=[^;]*\by\b", txt), "a key with t=y counts for nothing"
