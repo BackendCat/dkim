@@ -12,6 +12,7 @@ rattle_library(
     deps = [
         "//evidence",
         "//wire",
+        "//syntax",
         "@rattle//library/std",
     ],
 )

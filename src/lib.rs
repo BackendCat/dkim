@@ -4,7 +4,7 @@ mod key;
 mod parse;
 
 use key::Key;
-use parse::{decode, number, position, trim, Field, Tags};
+use parse::{number, position, trim, Tags};
 
 type Checked<T> = Result<T, &'static str>;
 
@@ -29,32 +29,56 @@ pub struct View {
 }
 
 impl View {
-    pub fn signature(&self) -> usize { self.index }
-    pub fn domain(&self) -> &str { &self.domain }
-    pub fn selector(&self) -> &str { &self.selector }
-    pub fn algorithm(&self) -> &str { &self.algorithm }
-    pub fn testing(&self) -> bool { self.testing }
-    pub fn names(&self) -> &[Vec<u8>] { &self.names }
-    pub fn fields(&self) -> &[(usize, Vec<u8>)] { &self.fields }
+    pub fn signature(&self) -> usize {
+        self.index
+    }
+    pub fn domain(&self) -> &str {
+        &self.domain
+    }
+    pub fn selector(&self) -> &str {
+        &self.selector
+    }
+    pub fn algorithm(&self) -> &str {
+        &self.algorithm
+    }
+    pub fn testing(&self) -> bool {
+        self.testing
+    }
+    pub fn names(&self) -> &[Vec<u8>] {
+        &self.names
+    }
+    pub fn fields(&self) -> &[(usize, Vec<u8>)] {
+        &self.fields
+    }
     pub fn unsigned(&self, i: usize) -> bool {
         evidence::unsigned(&self.fields, self.index, self.names.len(), i)
     }
-    pub fn signed_signature(&self) -> &[u8] { &self.tag }
-    pub fn body(&self) -> &[u8] { &self.body }
-    pub fn canonical_length(&self) -> usize { self.total }
+    pub fn signed_signature(&self) -> &[u8] {
+        &self.tag
+    }
+    pub fn body(&self) -> &[u8] {
+        &self.body
+    }
+    pub fn canonical_length(&self) -> usize {
+        self.total
+    }
 }
 
 /// Records are (full DNS owner, joined TXT). Time is in Unix seconds.
 /// Deliver each result immediately so that views need not accumulate.
-pub fn verify(raw: &[u8], records: &[(String, String)], now: u64,
-              mut emit: impl FnMut(Verdict)) -> Checked<usize> {
-    let (fields, body) = parse::message(raw)?;
+pub fn verify(
+    raw: &[u8],
+    records: &[(String, String)],
+    now: u64,
+    mut emit: impl FnMut(Verdict),
+) -> Checked<usize> {
+    let (fields, _) = syntax::message(raw).ok_or("message-syntax")?;
     let mut count = 0;
     let names = wire::names(&fields);
     for (i, name) in names.iter().enumerate() {
         if name == b"dkim-signature" {
             count += 1;
-            match check(&fields, &names, i, body, records, now) {
+            match check(raw, i, &fields[i].1, records, now) {
                 Ok(view) => emit(Verdict::Pass(view)),
                 Err(reason) => emit(Verdict::Fail(i, reason)),
             }
@@ -63,24 +87,18 @@ pub fn verify(raw: &[u8], records: &[(String, String)], now: u64,
     Ok(count)
 }
 
-fn check(fields: &[Field], names: &[Vec<u8>], index: usize, raw: &[u8], records: &[(String, String)],
-         now: u64) -> Checked<View> {
-    let active = &fields[index];
-    let tags = Tags::parse(&active.1)?;
-    if tags.require(b"v")? != b"1" {
-        return Err("version");
-    }
+fn check(
+    raw: &[u8],
+    index: usize,
+    value: &[u8],
+    records: &[(String, String)],
+    now: u64,
+) -> Checked<View> {
+    let tags = Tags::parse(value)?;
     let algorithm = tags.require(b"a")?;
     if algorithm != b"rsa-sha256" && algorithm != b"ed25519-sha256" {
         return Err("algorithm");
     }
-    let (header_relaxed, body_relaxed) = match tags.get(b"c").unwrap_or(b"simple") {
-        b"simple" | b"simple/simple" => (false, false),
-        b"relaxed" | b"relaxed/simple" => (true, false),
-        b"simple/relaxed" => (false, true),
-        b"relaxed/relaxed" => (true, true),
-        _ => return Err("canonicalization"),
-    };
     check_time(&tags, now)?;
     let domain = dns_name(tags.require(b"d")?)?;
     let selector = dns_name(tags.require(b"s")?)?;
@@ -98,31 +116,26 @@ fn check(fields: &[Field], names: &[Vec<u8>], index: usize, raw: &[u8], records:
     }
     let child = subdomain(tags.get(b"i"), &domain)?;
     let (key, testing) = key::record(lookup(records, &owner)?, algorithm, child)?;
-    let digest = decode(tags.require(b"bh")?)?;
-    let signature = decode(tags.require(b"b")?)?;
-    let limit = match tags.get(b"l") {
-        Some(bytes) => Some(usize::try_from(number(bytes, 76)?).map_err(|_| "length")?),
-        None => None,
-    };
-    let mut wanted = Vec::new();
-    for item in tags.require(b"h")?.split(|&b| b == b':') {
-        wanted.push(parse::field_name(trim(item))?);
+    let (selected, tag, body, total, names) = match key {
+        Key::Rsa(n, e) => evidence::rsa_view(raw, index, &n, &e),
+        Key::Ed(k) => evidence::ed_view(raw, index, &k),
     }
-    let (begin, end) = tags.signature_span()?;
-    let (selected, tag, body, total) = match key {
-        Key::Rsa(n, e) => evidence::rsa_view(fields, index, &wanted, header_relaxed,
-            body_relaxed, begin, end, raw, limit, &digest, &n, &e, &signature),
-        Key::Ed(k) => {
-            let sig = signature.as_slice().try_into().map_err(|_| "ed25519-length")?;
-            evidence::ed_view(fields, index, &wanted, header_relaxed, body_relaxed,
-                begin, end, raw, limit, &digest, &k, sig)
-        }
-    }.ok_or("signature-or-body")?;
+    .ok_or("signature-or-body")?;
     if !selected.iter().any(|(i, _)| names[*i] == b"from") {
         return Err("unsigned-from");
     }
-    Ok(View { index, domain, selector, algorithm: ascii(algorithm)?, testing,
-              fields: selected, names: names.to_vec(), tag, body, total })
+    Ok(View {
+        index,
+        domain,
+        selector,
+        algorithm: ascii(algorithm)?,
+        testing,
+        fields: selected,
+        names,
+        tag,
+        body,
+        total,
+    })
 }
 
 fn check_time(tags: &Tags, now: u64) -> Checked<()> {
@@ -145,8 +158,12 @@ fn ascii(bytes: &[u8]) -> Checked<String> {
 
 fn dns_name(bytes: &[u8]) -> Checked<String> {
     for label in bytes.split(|&b| b == b'.') {
-        if label.is_empty() || label.len() > 63 || label[0] == b'-' || label[label.len()-1] == b'-'
-            || label.iter().any(|&b| !b.is_ascii_alphanumeric() && b != b'-') {
+        if label.is_empty()
+            || label.len() > 63
+            || label[0] == b'-'
+            || label[label.len() - 1] == b'-'
+            || label.iter().any(|&b| !b.is_ascii_alphanumeric() && b != b'-')
+        {
             return Err("dns-name");
         }
     }

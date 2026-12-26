@@ -51,9 +51,12 @@ fn listed(list: &[u8], wanted: &[u8]) -> Checked<bool> {
     let mut found = false;
     for part in list.split(|&b| b == b':') {
         let word = trim(part);
-        if word.is_empty() || (word != b"*" && (!word[0].is_ascii_alphabetic()
-            || word[word.len() - 1] == b'-'
-            || word.iter().any(|&b| !b.is_ascii_alphanumeric() && b != b'-'))) {
+        if word.is_empty()
+            || (word != b"*"
+                && (!word[0].is_ascii_alphabetic()
+                    || word[word.len() - 1] == b'-'
+                    || word.iter().any(|&b| !b.is_ascii_alphanumeric() && b != b'-')))
+        {
             return Err("key-list");
         }
         if word == wanted {
@@ -84,8 +87,12 @@ fn rsa_key(bytes: &[u8]) -> Checked<(&[u8], &[u8])> {
     if n.len() < 256 || n.len() > 512 || (n.len() == 256 && n[0] < 128) {
         return Err("rsa-policy");
     }
-    if n[n.len() - 1] % 2 == 0 || e[e.len() - 1] % 2 == 0 || (e.len() == 1 && e[0] < 3)
-        || e.len() > n.len() || (e.len() == n.len() && e >= n) {
+    if n[n.len() - 1] % 2 == 0
+        || e[e.len() - 1] % 2 == 0
+        || (e.len() == 1 && e[0] < 3)
+        || e.len() > n.len()
+        || (e.len() == n.len() && e >= n)
+    {
         return Err("rsa-key");
     }
     Ok((n, e))
@@ -119,7 +126,9 @@ fn element(bytes: &[u8], tag: u8) -> Checked<(&[u8], &[u8])> {
     let (start, size) = match bytes[1] {
         n if n < 128 => (2, n as usize),
         129 if bytes.len() >= 3 && bytes[2] >= 128 => (3, bytes[2] as usize),
-        130 if bytes.len() >= 4 && bytes[2] != 0 => (4, bytes[2] as usize * 256 + bytes[3] as usize),
+        130 if bytes.len() >= 4 && bytes[2] != 0 => {
+            (4, bytes[2] as usize * 256 + bytes[3] as usize)
+        }
         _ => return Err("der-length"),
     };
     let end = start + size;

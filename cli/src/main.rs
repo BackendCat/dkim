@@ -16,9 +16,18 @@ fn escaped(bytes: &[u8]) -> String {
 fn display(view: &View, show: bool) {
     let count = view.body().len();
     let total = view.canonical_length();
-    println!("pass #{} d={} s={} a={} body={}/{} unsigned-body=[{},{}) testing={}",
-        view.signature(), view.domain(), view.selector(), view.algorithm(),
-        count, total, count, total, view.testing());
+    println!(
+        "pass #{} d={} s={} a={} body={}/{} unsigned-body=[{},{}) testing={}",
+        view.signature(),
+        view.domain(),
+        view.selector(),
+        view.algorithm(),
+        count,
+        total,
+        count,
+        total,
+        view.testing()
+    );
     println!("signature #{} b=excluded", view.signature());
     if show {
         println!("  signature-field {}", escaped(view.signed_signature()));

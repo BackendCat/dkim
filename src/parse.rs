@@ -1,55 +1,5 @@
 use crate::Checked;
 
-pub type Field = (Vec<u8>, Vec<u8>);
-
-pub fn message(raw: &[u8]) -> Checked<(Vec<Field>, &[u8])> {
-    if !wire::lines(raw) {
-        return Err("line-ending");
-    }
-    let mut fields = Vec::new();
-    let mut start = 0;
-    while start < raw.len() {
-        if raw[start] == 13 {
-            return Ok((fields, &raw[start + 2..]));
-        }
-        if wsp(raw[start]) {
-            return Err("orphan-fold");
-        }
-
-        let mut end = start;
-        while end < raw.len() {
-            if raw[end] == 13 {
-                if end + 2 == raw.len() || !wsp(raw[end + 2]) {
-                    break;
-                }
-                end += 2;
-            } else {
-                end += 1;
-            }
-        }
-        if end == raw.len() {
-            return Err("unfinished-field");
-        }
-        let field = &raw[start..end];
-        let colon = position(field, b':').ok_or("field-colon")?;
-        let key = &field[..colon];
-        if key.contains(&13) || field.contains(&0) {
-            return Err("field-syntax");
-        }
-        field_name(trim(key))?;
-        fields.push((key.to_vec(), field[colon + 1..].to_vec()));
-        start = end + 2;
-    }
-    Ok((fields, &[]))
-}
-
-pub fn field_name(bytes: &[u8]) -> Checked<Vec<u8>> {
-    if bytes.is_empty() || bytes.iter().any(|&b| b < 33 || b > 126 || b == b':') {
-        return Err("field-name");
-    }
-    Ok(wire::name(bytes))
-}
-
 fn wsp(b: u8) -> bool {
     b == b' ' || b == b'\t'
 }
@@ -72,116 +22,33 @@ pub fn position(bytes: &[u8], needle: u8) -> Option<usize> {
     bytes.iter().position(|&b| b == needle)
 }
 
-struct Tag<'a> {
-    name: &'a [u8],
-    value: &'a [u8],
-    begin: usize,
-    end: usize,
+pub struct Tags {
+    pairs: Vec<(Vec<u8>, Vec<u8>)>,
 }
 
-pub struct Tags<'a> {
-    pairs: Vec<Tag<'a>>,
-}
-
-impl<'a> Tags<'a> {
-    pub fn parse(raw: &'a [u8]) -> Checked<Self> {
-        let mut pairs: Vec<Tag<'a>> = Vec::new();
-        let mut offset = 0;
-        while offset < raw.len() {
-            let rest = &raw[offset..];
-            let end = offset + position(rest, b';').unwrap_or(rest.len());
-            let pair = &raw[offset..end];
-            if end == raw.len() && trim(pair).is_empty() {
-                break;
-            }
-            let equal = position(pair, b'=').ok_or("tag-equals")?;
-            let name = trim(&pair[..equal]);
-            if !wire::tag_name(name) || pairs.iter().any(|pair| pair.name == name) {
-                return Err("tag-name");
-            }
-            let begin = offset + equal + 1;
-            let value = trim(&raw[begin..end]);
-            if value.iter().any(|&b| !whitespace(b) && (b < 33 || b > 126)) {
-                return Err("tag-character");
-            }
-            pairs.push(Tag { name, value, begin, end });
-            offset = end + 1;
-        }
-        if pairs.is_empty() {
-            return Err("empty-tags");
-        }
+impl Tags {
+    pub fn parse(raw: &[u8]) -> Checked<Self> {
+        let (pairs, _) = syntax::tags(raw).ok_or("tag-list")?;
         Ok(Self { pairs })
     }
 
-    pub fn get(&self, name: &[u8]) -> Option<&'a [u8]> {
-        self.pairs.iter().find(|pair| pair.name == name).map(|pair| pair.value)
+    pub fn get(&self, name: &[u8]) -> Option<&[u8]> {
+        self.pairs.iter().find(|pair| pair.0 == name).map(|pair| pair.1.as_slice())
     }
 
-    pub fn require(&self, name: &[u8]) -> Checked<&'a [u8]> {
+    pub fn require(&self, name: &[u8]) -> Checked<&[u8]> {
         self.get(name).ok_or("missing-tag")
     }
 
     pub fn begins_with(&self, name: &[u8]) -> bool {
-        self.pairs[0].name == name
-    }
-
-    pub fn signature_span(&self) -> Checked<(usize, usize)> {
-        let b = self.pairs.iter().find(|pair| pair.name == b"b").ok_or("missing-b")?;
-        Ok((b.begin, b.end))
+        self.pairs[0].0 == name
     }
 }
 
 pub fn number(bytes: &[u8], digits: usize) -> Checked<u64> {
-    if bytes.is_empty() || bytes.len() > digits {
-        return Err("decimal-length");
-    }
-    let mut value = 0u64;
-    for &b in bytes {
-        if !b.is_ascii_digit() {
-            return Err("decimal-digit");
-        }
-        value = value.checked_mul(10).and_then(|v| v.checked_add((b - 48) as u64)).ok_or("decimal-range")?;
-    }
-    Ok(value)
+    syntax::decimal(bytes, digits).map(|n| n as u64).ok_or("decimal")
 }
 
 pub fn decode(bytes: &[u8]) -> Checked<Vec<u8>> {
-    let mut out = Vec::new();
-    let mut bits = 0;
-    let mut pending = 0u32;
-    let mut pad = 0;
-    for &b in bytes {
-        if whitespace(b) {
-            continue;
-        }
-        if b == b'=' {
-            pad += 1;
-            if pad > 2 {
-                return Err("base64-padding");
-            }
-            continue;
-        }
-        if pad != 0 {
-            return Err("base64-trailing");
-        }
-        let digit = match b {
-            b'A'..=b'Z' => b - 65,
-            b'a'..=b'z' => b - 97 + 26,
-            b'0'..=b'9' => b - 48 + 52,
-            b'+' => 62,
-            b'/' => 63,
-            _ => return Err("base64-digit"),
-        };
-        pending = pending * 64 + digit as u32;
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((pending >> bits) as u8);
-            pending &= (1 << bits) - 1;
-        }
-    }
-    if bits == 6 || pending != 0 || (pad != 0 && bits != 2 * pad) {
-        return Err("base64-end");
-    }
-    Ok(out)
+    syntax::decode(bytes).ok_or("base64")
 }
