@@ -1,18 +1,67 @@
 """Exercise the compiled CLI, including the bytes visible through a passing view."""
 
+import base64
+import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 
 
+def unescape(line):
+    return re.sub(rb"\\(\\|x[0-9a-f]{2})",
+                  lambda m: b"\\" if m[1] == b"\\" else bytes.fromhex(m[1][1:].decode()),
+                  line.encode("ascii"))
+
+
+def coverage(wire, text):
+    headers = wire.split(b"\r\n\r\n", 1)[0]
+    raw = re.split(b"\r\n(?![ \t])", headers.rstrip(b"\r\n"))
+    names = [line.split(b":", 1)[0].rstrip().lower() for line in raw]
+    for block in re.split(r"(?m)^(?=pass #|fail #)", text):
+        if not block.startswith("pass #"):
+            continue
+        lines = block.splitlines()
+        index = int(lines[0].split("#")[1].split()[0])
+        assert names[index] == b"dkim-signature"
+        assert lines[1] == f"signature #{index} b=excluded"
+        assert lines[2].startswith("  signature-field ")
+        sig = unescape(lines[2][18:])
+        tags = dict(part.strip().split(b"=", 1) for part in
+                    sig.split(b":", 1)[1].split(b";") if part.strip())
+        tags = {k.strip(): v.strip() for k, v in tags.items()}
+        assert tags[b"b"] == b""
+        slots = dict(enumerate(names))
+        del slots[index]
+        chosen = []
+        for name in tags[b"h"].lower().split(b":"):
+            matches = [i for i, key in slots.items() if key == name.strip()]
+            if matches:
+                i = max(matches)
+                chosen.append((i, slots.pop(i)))
+        shown = 0
+        for i, name in chosen:
+            assert lines[3 + shown] == f"signed #{i} {name.decode()}", block
+            field = unescape(lines[4 + shown][8:])
+            assert field.split(b":", 1)[0].rstrip().lower() == name, block
+            shown += 2
+        assert lines[3 + shown:-1] == [f"unsigned #{i} {name.decode()}" for i, name in slots.items()], block
+        assert lines[-1].startswith("  body ")
+        body = unescape(lines[-1][7:])
+        assert hashlib.sha256(body).digest() == base64.b64decode(tags[b"bh"])
+        length, total = map(int, re.search(r"body=(\d+)/(\d+)", lines[0]).groups())
+        assert len(body) == length == int(tags.get(b"l", total)) <= total
+        assert f"unsigned-body=[{length},{total})" in lines[0]
+
+
 def check(binary, item, folder):
     path = folder / "records"
     path.write_text("".join(f"{owner}\t{txt}\n" for owner, txt in item["keys"].items()))
     args = [binary, path, str(item["now"]), "--show"]
-    run = subprocess.run(args, input=item["wire"].encode(), capture_output=True, timeout=15)
+    run = subprocess.run(args, input=item["wire"].encode("latin1"), capture_output=True, timeout=15)
     text = run.stdout.decode("ascii")
     passed = sum(line.startswith("pass #") for line in text.splitlines())
     assert run.returncode == (0 if item["passes"] else 1), (run.returncode, run.stderr, text)
@@ -21,10 +70,11 @@ def check(binary, item, folder):
         assert term in text, (term, text)
     for term in item["hidden"]:
         assert term not in text, (term, text)
+    coverage(item["wire"].encode("latin1"), text)
     if item["name"] == "both":
         assert text.index("signed #3 subject") < text.index("signed #2 subject")
     if item["name"] == "base":
-        quiet = subprocess.check_output(args[:-1], input=item["wire"].encode(), timeout=15)
+        quiet = subprocess.check_output(args[:-1], input=item["wire"].encode("latin1"), timeout=15)
         assert b"hello" not in quiet and b"event" not in quiet
         assert "hello" in text and "event" in text
 
