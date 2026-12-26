@@ -18,7 +18,8 @@ name=value pairs with optional terminal semicolon. A name starts with an
 ASCII letter then letters, digits or underscore. Values use visible ASCII
 except semicolon, with folding whitespace. Trim outer whitespace. Names
 are case sensitive. Reject repeats including unknown tags. Keep unknown
-tags in the signed input. Require v=1 at the start and a,b,bh,d,h,s.
+tags in the signed input. Require v=1 and a,b,bh,d,h,s.
+A key record with a version must begin with v=DKIM1.
 
 * Sections 3.4.1-2. Simple preserves a field. Relaxed lowercases its name,
   unfolds by deleting CRLF, reduces space/tab runs to a space and trims
