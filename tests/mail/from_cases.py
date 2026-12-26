@@ -116,15 +116,16 @@ def fixtures():
                    passes=int(word != "UNREADABLE"), expected=expected, hidden=[], oracle=False)
 
     # Both signatures hold. One signs the author but misses Subject.
-    # The signature covering Subject belongs to another domain.
+    # The signature covering Subject belongs to another domain, or to one below.
     partial, keys = signer.sign("a@example.org", subject=False)
-    complete, other_keys = Signer().sign("a@example.org", signer="service.example")
-    offset = complete.index(b"\r\nFrom:") + 2
-    assert partial.endswith(complete[offset:])
-    wire = complete[:offset] + partial
-    yield dict(name="separate-signers", wire=wire.decode("latin1"), keys={**keys, **other_keys},
-               now=int(time.time()) + 60, passes=2, expected=["OTHER field 0", "PART field 1"],
-               hidden=[], oracle=False)
+    for name, domain, word in [("separate-signers", "service.example", "OTHER"), ("near-and-part", "mail.example.org", "NEAR")]:
+        complete, other_keys = Signer().sign("a@example.org", signer=domain)
+        offset = complete.index(b"\r\nFrom:") + 2
+        assert partial.endswith(complete[offset:])
+        wire = complete[:offset] + partial
+        yield dict(name=name, wire=wire.decode("latin1"), keys={**keys, **other_keys},
+                   now=int(time.time()) + 60, passes=2, expected=[f"{word} field 0", "PART field 1"],
+                   hidden=[], oracle=False)
 
 
 def opendmarc(program, root):

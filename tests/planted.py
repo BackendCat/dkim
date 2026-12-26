@@ -28,7 +28,7 @@ FROM_FAULTS = [
     ("trust a list signature", "cli/src/main.rs", 'Some(Signer::Other) => "OTHER"', 'Some(Signer::Other) => "WHOLE"', "unrelated"),
     ("trust an unreadable name", "cli/src/main.rs", 'None => "UNCLEAR"', 'None => "WHOLE"', "comment"),
     ("an address in an encoded word", "src/words.rs", "b'<' | b'>' | b'@' | 127", "127", "word-angle"),
-    ("any character set", "src/words.rs", "if !PLAIN.iter()", "if charset.is_empty() && !PLAIN.iter()", "word-charset"),
+    ("any character set", "src/words.rs", "if !PLAIN.iter()", "if charset.is_empty() && !PLAIN.iter()", "word-utf-7"),
     ("above is below", "src/lib.rs", "evidence::below(&addr.1, claim.domain.as_bytes())", "evidence::below(claim.domain.as_bytes(), &addr.1)", "above"),
     ("NEAR counts as another domain", "cli/src/main.rs", '"WEAK" | "NEAR" =>', '"WEAK" =>', "below"),
     ("names in h= taken for From", "src/lib.rs", "if address && text.len()", "if text.len()", "names-fold"),
