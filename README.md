@@ -79,7 +79,7 @@ curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.3.2/dkim-chec
 ## Use
 
 You need the mail as it arrived, with all its header fields: most mail programs have "Save as" or "Show original" for it. Save it as `mail.eml` in a new folder. Use `dig` with a trusted DNS resolver.
-In Bash, this checks the message only if the lookup succeeds and prints an answer. It keeps existing keys and leaves no new `mail.keys` if the lookup fails or prints nothing.
+In Bash with GNU ln, this checks the message only if the lookup succeeds and prints an answer. It keeps existing keys and leaves no new `mail.keys` if the lookup fails or prints nothing.
 
 ```sh
 (

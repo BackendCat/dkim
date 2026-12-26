@@ -6,11 +6,11 @@ use std::io::{Read, Write as _};
 const USAGE: &str = "\
 Says what the DKIM signatures of a mail cover, and what they don't.
 
-  dkim-check --names MAIL | dig +noall +answer -f - > KEYS
+  dkim-check --names MAIL | dig +noall +answer -f -
   dkim-check KEYS MAIL [--by DOMAIN] [--show] [--time SECONDS] [--compare FIRST]
 
 --names MAIL    the DNS names of the keys that the mail needs
-KEYS            what dig printed, or lines of NAME, a space, and the TXT record
+KEYS            saved output of dig (see README), or lines of NAME, a space, and the TXT record
 MAIL            the mail with all its fields, as a file, or - for the input
 --by DOMAIN     require this signing domain too. It must still match From
 --show          prints the signed text too. + stands before a line of the body
