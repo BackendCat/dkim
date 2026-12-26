@@ -2,7 +2,7 @@
 
 This caller uses the public dkim tag `v0.4.0`. When upgrading, change the tag in the dkim override and both fixture URLs. Leave the passhash override alone. The fixture has partial coverage. The final message in the test is unsigned. A false flag says nothing about authenticity. Check the From match, domain and strength on the same view before trusting a signer. The helper is unconfined because these calls allow effects. A malformed key line is an error. Supply arrival time in Unix seconds.
 
-Start in an empty directory on x86-64 Linux with AVX2. Use Bash, Git, GCC, Python 3, curl,
+Start in an empty directory on x86-64-v3 Linux. Use Bash, Git, GCC, Python 3, curl,
 GNU tar, zstd, sha256sum and Bazelisk installed as `bazel`. The compiler
 archive is the unofficial Rattle build used in CI. The root module supplies
 all overrides, including those needed by dependencies.

@@ -47,14 +47,14 @@ dkimpy 1.1.8 says `True` for it, and mailauth 8.2.3 says `pass`, with the number
 
 ## Install
 
-The proved build needs x86-64 Linux with AVX2. Sign in to GitHub CLI before either attestation check.
+The proved build needs x86-64-v3 Linux. Sign in to GitHub CLI before either attestation check.
 [Mac, ARM Linux and older PCs](docs/portable.md) have optional `-unproved` downloads without Rattle's compiler proof.
 For these, set `file` as in [Download and check](docs/portable.md#download-and-check), then run
 `gh attestation verify "$file" --repo BackendCat/dkim --source-ref refs/tags/v0.4.0 --signer-workflow BackendCat/dkim/.github/workflows/unproved.yml`.
 
 ### Proved build
 
-For x86-64 Linux. The last line checks the mail from above and gives the same answer. Expect status 3 for the unsigned text.
+On x86-64-v3 Linux the last line checks the mail above and gives the same answer. Expect status 3 for the unsigned text.
 
 <!-- script -->
 ```sh

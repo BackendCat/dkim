@@ -6,11 +6,11 @@ A release may have only the proved archive.
 
 | System | File |
 | --- | --- |
-| Linux x86-64 with AVX2 (proved) | `dkim-check-0.4.0-linux-x86_64.tar.gz` |
+| x86-64-v3 Linux (proved) | `dkim-check-0.4.0-linux-x86_64.tar.gz` |
 | Apple silicon | `dkim-check-0.4.0-macos-arm64-unproved.tar.gz` |
 | Intel Mac | `dkim-check-0.4.0-macos-x86_64-unproved.tar.gz` |
 | Linux ARM64 | `dkim-check-0.4.0-linux-arm64-unproved.tar.gz` |
-| Linux x86-64 without AVX2 | `dkim-check-0.4.0-linux-x86_64-old-unproved.tar.gz` |
+| Older x86-64 Linux | `dkim-check-0.4.0-linux-x86_64-old-unproved.tar.gz` |
 
 ## Download and check
 
