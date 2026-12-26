@@ -18,6 +18,11 @@ MAIL            the mail with all its fields, as a file, or - for the input
 --compare FIRST compare with an earlier copy on standard error. Only MAIL is checked
 --time SECONDS  when the mail arrived, in Unix time. Without it: now
 
+Conflicting --by or --time values give status 2 before any file is read.
+Repeats must name the same domain (ignore ASCII case and one final dot)
+or the same Unix second. If a script used the last value, pass only that one.
+--names only lists names. Using it with --by, --time or --show gives status 2.
+
 Each signature gets a verdict. From must have one clear ASCII mailbox.
   WHOLE     it covers the whole body and each From, Sender, Reply-To, To, Cc,
             Subject and Date. Its domain matches the signed From exactly
@@ -353,7 +358,11 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
             "--time" => {
                 at += 1;
                 let text = args.get(at).ok_or("--time needs a number of seconds")?;
-                now = Some(text.parse::<u64>().map_err(|_| "--time needs a number of seconds")?);
+                let seconds = text.parse::<u64>().map_err(|_| "--time needs a number of seconds")?;
+                if now.is_some_and(|old| old != seconds) {
+                    return Err("conflicting --time values".to_string());
+                }
+                now = Some(seconds);
             }
             "--by" => {
                 at += 1;
@@ -361,6 +370,9 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
                 let domain = text.strip_suffix('.').unwrap_or(text).to_ascii_lowercase();
                 if !domain.contains('.') || domain.contains('@') {
                     return Err("--by needs a domain, such as example.org".to_string());
+                }
+                if by.as_ref().is_some_and(|old| old != &domain) {
+                    return Err("conflicting --by values".to_string());
                 }
                 by = Some(domain);
             }
@@ -371,6 +383,9 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     }
 
     if names {
+        if by.is_some() || now.is_some() || show {
+            return Err("--names cannot be used with --by, --time or --show".to_string());
+        }
         if files.len() != 1 || first.is_some() {
             return Err("--names needs one MAIL".to_string());
         }

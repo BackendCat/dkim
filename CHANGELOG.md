@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+Conflicting `--by` or `--time` values give status 2 before any file is read.
+Repeats still work for the same domain (ignoring ASCII case and one final
+dot) or the same Unix second. If a script relied on the last value winning,
+pass only that value for each option.
+
+`--names` now gives status 2 with `--by`, `--time` or `--show`. Use these
+options when checking the message with saved keys. A successful `--names`
+call only means that it found names.
+
 ## 0.3.1 - 2026-12-26
 
 - Add optional unproved archives for Apple silicon, Intel Macs, ARM64 Linux

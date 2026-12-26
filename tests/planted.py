@@ -38,6 +38,11 @@ FROM_FAULTS = [
 ]
 
 FAULTS = FROM_FAULTS + [
+    ("last domain wins", "cli/src/main.rs", "by.as_ref().is_some_and(|old| old != &domain)", "false", "base"),
+    ("last time wins", "cli/src/main.rs", "now.is_some_and(|old| old != seconds)", "false", "base"),
+    ("lookup ignores domain", "cli/src/main.rs", "by.is_some() || now.is_some() || show", "now.is_some() || show", "base"),
+    ("drop argument error", "cli/src/main.rs", "std::process::exit(status);", "std::process::exit(if status == 2 { 0 } else { status });", "base"),
+    ("drop other domain status", "cli/src/main.rs", "std::process::exit(status);", "std::process::exit(if status == 6 { 0 } else { status });", "unrelated"),
     ("skip duplicates", "cli/src/main.rs", 'entry[side].push((name, value));', 'if entry[side].is_empty() { entry[side].push((name, value)); }', "copies"),
     ("reversed comparison", "cli/src/main.rs", 'compare(&mail(name)?, &received)?', 'compare(&received, &mail(name)?)?', "copies"),
     ("late difference", "cli/src/main.rs", 'take_while(|(a, b)| a == b).count()', 'take_while(|(a, b)| a == b).count() + 1', "copies"),

@@ -246,6 +246,24 @@ def files(args, wire, keys, mail):
     # The status is for one domain. A forger's own signature must not count for somebody else.
     mine = run(keys, mail, *time, "--by", "Example.ORG.")
     assert mine.returncode == 0 and b"Compare" not in mine.stdout
+    # A wrapper supplies a default before the files, the caller adds an option after them.
+    for flag, default, other in (("--by", "example.org", "example.com"), ("--time", time[1], "0")):
+        for left, right in ((default, other), (other, default)):
+            for inputs in ((keys, mail), ("missing-keys", "missing-mail")):
+                bad = run(flag, left, *inputs, flag, right)
+                assert bad.returncode == 2 and not bad.stdout and flag.encode() in bad.stderr, bad
+        missing = run(flag, default, keys, mail, flag)
+        assert missing.returncode == 2 and not missing.stdout and flag.encode() in missing.stderr, missing
+    for domain, seconds in (("example.org", time[1]), ("EXAMPLE.Org.", "0" + time[1])):
+        same = run("--by", domain, *time, keys, "--by", "example.org", mail, "--time", seconds)
+        assert (same.returncode, same.stdout, same.stderr) == (0, mine.stdout, b""), same
+    for option in (("--by", "example.com"), time, ("--show",)):
+        for call in ((*option, "--names", mail), ("--names", mail, *option)):
+            bad = run(*call)
+            assert bad.returncode == 2 and not bad.stdout, bad
+            assert b"--names" in bad.stderr and option[0].encode() in bad.stderr, bad
+    twice = run(keys, mail, "--compare", mail, "--compare", mail)
+    assert twice.returncode == 2 and not twice.stdout and b"only one earlier copy" in twice.stderr
     for other in ("example.com", "sub.example.org", "ample.org"):
         none = run(keys, mail, *time, "--by", other)
         assert none.returncode == 1 and f"NONE of the signatures says {other}" in none.stdout.decode()

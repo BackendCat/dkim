@@ -28,9 +28,13 @@ A step introduces 0 exactly when a counted signature holds, covers
 the whole, has the same domain and is strong. A wrong input domain
 or an incorrect starting status can still produce a false yes.
 
-Give `--by` and `--time` at most once each. When either option has
-several valid values, the last one wins. A second `--by` can change
-which signatures count. The proof starts after this choice.
+In 0.3.1 the last valid `--by` or `--time` wins. In this checkout, repeating
+either option with a different value gives status 2 before any file is read.
+Times are compared as Unix seconds.
+Domains are compared after removing one final dot and folding ASCII case.
+`--names` only lists names and rejects `--by`, `--time` and `--show`.
+[Command tests](../tests/mail/check.py) cover these choices. The proof
+starts after them.
 
 ## Promises
 

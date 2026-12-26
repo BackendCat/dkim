@@ -90,6 +90,9 @@ In Bash, this checks the message only if the lookup command succeeds. It refuses
 dkim-check mail.keys mail.eml
 ```
 
+`--names` only lists DNS names. Status 0 means it found names. It does not verify the message.
+This checkout rejects `--by`, `--time` and `--show` with `--names` (status 2). Use them in the check with the saved keys.
+
 **Get the keys when the mail arrives, and keep `mail.keys` beside it.** Domains remove their keys, so a key fetched today can fail a real mail of last year. Some domains even publish old secret keys. Anyone can then sign new mail with those keys. The program checks dates against the clock now. Use `--time SECONDS` for a known arrival time in Unix seconds.
 
 If forwarding broke a signature, compare the received copy with the one before forwarding.
@@ -104,7 +107,10 @@ Standard error names changed fields and the first differing body byte, counting 
 
 In a script, give the signing domain you expect and check the exit status.
 The program prints every signature, even when `--by` excludes it. A printed `WHOLE` alone can mislead.
-Give `--by` and `--time` at most once each. With several valid values the last valid value wins.
+
+In 0.3.1 the last valid `--by` or `--time` wins. In this checkout, conflicting values give status 2 before any file is read.
+Repeats are allowed for the same domain (ignoring ASCII case and one final dot) or the same Unix second.
+If your script used the last value, pass only that value for each option.
 
 ```sh
 dkim-check --by shop.example mail.keys mail.eml > verdict.txt
