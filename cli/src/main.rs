@@ -11,16 +11,17 @@ Says what the DKIM signatures of a mail cover, and what they don't.
 --names MAIL    the DNS names of the keys that the mail needs
 KEYS            what dig printed, or lines of NAME, a space, and the TXT record
 MAIL            the mail with all its fields, as a file, or - for the input
---by DOMAIN     only signatures by this domain count for the status. Scripts need
-                it: anybody can sign any mail with a domain of their own
+--by DOMAIN     require this signing domain too. It must still match From
 --show          prints the signed text too. + stands before a line of the body
                 that the signature covers only in part
 --time SECONDS  when the mail arrived, in Unix time. Without it: now
 
-The first word of a line is the verdict on one signature:
+Each signature gets a verdict. From must have one clear ASCII mailbox.
   WHOLE     it covers the whole body and each From, Sender, Reply-To, To, Cc,
-            Subject and Date
+            Subject and Date. Its domain matches the signed From exactly
   WEAK      the same, but with an RSA key below 2048 bits
+  OTHER     complete coverage, but another domain signed
+  UNCLEAR   complete coverage, but no single supported From address
   PART      it holds, but a part that readers see is NOT SIGNED
   FAILS     it doesn't count
   NONE      no signature is by the DOMAIN of --by
@@ -29,6 +30,7 @@ The first word of a line is the verdict on one signature:
 
 Status, for the best signature that counts:
   0 WHOLE   3 PART   4 WEAK   5 nothing holds, and a key is missing
+  6 OTHER or UNCLEAR
   1 nothing holds   2 the call is wrong, or a file can't be read or written
 ";
 
@@ -65,11 +67,39 @@ fn lines(out: &mut String, bytes: &[u8], last: char) {
 
 fn word(view: &View) -> &'static str {
     if !view.whole() {
-        "PART"
-    } else if view.weak() {
-        "WEAK"
-    } else {
-        "WHOLE"
+        return "PART";
+    }
+    match view.author() {
+        None => "UNCLEAR",
+        Some(author) if !author.aligned => "OTHER",
+        Some(_) if view.weak() => "WEAK",
+        Some(_) => "WHOLE",
+    }
+}
+
+fn from_line(out: &mut String, view: &View) {
+    if let Some(author) = view.author() {
+        let relation = if author.aligned { "same domain" } else { "different domain" };
+        let _ = writeln!(out, "  From ({}): {}@{} - {}", author.field, author.local, author.domain, relation);
+        if author.domain.split('.').any(|part| part.starts_with("xn--")) {
+            out.push_str("  xn-- label compared as ASCII. No check for similar letters.\n");
+        }
+        return;
+    }
+
+    if view.names().iter().filter(|name| name.as_slice() == b"from").count() != 1 {
+        out.push_str("  From: multiple fields. No address chosen.\n");
+        return;
+    }
+    out.push_str("  From: unsupported or ambiguous address. No domain match.\n");
+    for (i, bytes) in view.fields() {
+        if view.names()[*i].as_slice() == b"from" && bytes.len() <= 998 {
+            if let Ok(text) = std::str::from_utf8(bytes) {
+                for ch in text.chars().filter(|c| !c.is_ascii()).take(16) {
+                    let _ = writeln!(out, "  From ({}) contains U+{:04X}", i, ch as u32);
+                }
+            }
+        }
     }
 }
 
@@ -85,6 +115,7 @@ fn holds(out: &mut String, view: &View, show: bool) {
         kind,
         view.key_bits()
     );
+    from_line(out, view);
     let mut others = Vec::new();
     let mut form = Vec::new();
     for (i, name) in view.names().iter().enumerate() {
@@ -251,17 +282,17 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     let mut part = false;
     let mut missing = false;
     let mut counted = false;
-    let mut held = false;
+    let mut unmatched = false;
     let mut written = true;
     let result = dkim::verify(&mail, &records, now, |verdict| match verdict {
         Verdict::Holds(view) => {
-            held = true;
             if by.as_ref().is_none_or(|domain| domain == view.domain()) {
                 counted = true;
                 match word(&view) {
                     "WHOLE" => whole = true,
                     "WEAK" => weak = true,
-                    _ => part = true,
+                    "PART" => part = true,
+                    _ => unmatched = true,
                 }
             }
             holds(&mut out, &view, show);
@@ -284,9 +315,6 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
             Some(domain) if !counted => {
                 let _ = writeln!(out, "NONE of the signatures says {}", domain);
             }
-            None if held => out.push_str(
-                "Compare 'signed by' with the address in From: anybody can sign with their own domain\n",
-            ),
             _ => {}
         },
     }
@@ -299,6 +327,8 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
         4
     } else if part {
         3
+    } else if unmatched {
+        6
     } else if missing {
         5
     } else {
@@ -308,7 +338,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
 }
 
 const UNWRITTEN: &str = "can't write the verdict";
-const VERSION: &str = "0.1.0";
+const VERSION: &str = "0.2.0-dev";
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
