@@ -5,6 +5,7 @@
 `--compare FIRST` reports changed fields and differences between the
 two normalized bodies on standard error. Only the received copy counts.
 The library exports `dkim::split` for reading fields and body together.
+The reader borrows the body. Showing signed text writes it in smaller pieces.
 
 ## 0.2.1 - 2026-12-26
 
