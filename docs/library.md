@@ -2,8 +2,8 @@
 
 This example uses a `.rs` file. In `.rt`, mark the helper that calls `records` and `whole` with `#[unconfined]` as in the [filter](first-use.md).
 
-From [examples/signed_text](../examples/signed_text/src/main.rs), which prints a mail only if the domain that you expect
-signed all that a reader sees and stands in From. `domain` is in small letters.
+The [example](../examples/signed_text/src/main.rs) prints the normalized body only for a strong, whole signature
+matching From and the expected lowercase `domain`.
 
 <!-- example: examples/signed_text/src/main.rs 6-29 -->
 ```rust

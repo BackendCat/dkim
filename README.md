@@ -120,7 +120,7 @@ dkim-check --by shop.example mail.keys mail.eml > verdict.txt
 | 0 | `WHOLE` | It covers the whole body and each From, Sender, Reply-To, To, Cc, Subject and Date, and it is by the domain of the address in From. |
 | 4 | `WEAK` | The same, but with an RSA key of 1024 to 2047 bits. Much real mail has one. |
 | 4 | `NEAR` | It covers all of that, but is by a domain above or below: `mail.shop.example` for `shop.example`. Often one owner, not always. |
-| 3 | `PART` | The signature holds but leaves part of the body or at least one of the fields listed under `WHOLE` unsigned. |
+| 3 | `PART` | The signature holds but leaves part of the normalized body or a field listed under `WHOLE` unsigned. |
 | 6 | `OTHER` | It covers all of that, but is by another domain, as for most mailing lists. |
 | 6 | `UNCLEAR` | It covers all of that, but From has no single, plain address. |
 | 5 | `FAILS` | No counted signature holds and at least one lacks a key. |

@@ -14,7 +14,8 @@ says how.
 | `news@shop.example` | `bulkmail.example` | `OTHER` | 6 |
 | no single address that every reader finds | any | `UNCLEAR` | 6 |
 
-All of them need complete coverage. If something that readers see is not signed, the word is `PART` and the status 3.
+A valid signature that omits part of the normalized body or any of [seven fields](../README.md#use) gives `PART` (3).
+Other visible fields can be unsigned even with `WHOLE`.
 
 **`WHOLE` means the same domain, letter for letter,** with capitals and small letters equal. An `xn--` name is compared
 as it is written.
