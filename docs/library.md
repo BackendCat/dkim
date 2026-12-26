@@ -60,14 +60,14 @@ bazel_dep(name = "passhash")
 git_override(
     module_name = "passhash",
     remote = "https://github.com/BackendCat/passhash.git",
-    tag = "v0.2.1",
+    tag = "v0.3.0",
 )
 
 bazel_dep(name = "ratchet")
 git_override(
     module_name = "ratchet",
     remote = "https://github.com/BackendCat/ratchet.git",
-    tag = "v0.3.0",
+    commit = "e320c70d620b98b5526a4dc93f07e94832b7fdd8",  # v0.4.1
 )
 
 bazel_dep(name = "rattle")

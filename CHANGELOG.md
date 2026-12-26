@@ -2,7 +2,10 @@
 
 ## 0.2.1 - 2026-12-26
 
-The archive includes the documents linked from the README alongside the sample messages and public keys. Nothing in the program changed.
+The archive includes the documents linked from the README alongside the sample messages and public keys.
+
+RSA and Ed25519 now use the same release of passhash. The verdicts and exit statuses stay the same.
+Use passhash 0.3.0 and Ratchet 0.4.1 in the root module.
 
 ## 0.2.0 - 2026-12-26
 
