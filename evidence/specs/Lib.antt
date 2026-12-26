@@ -87,7 +87,7 @@ alnum b = (leb 48 b && leb b 57) || (leb 65 b && leb b 90) || (leb 97 b && leb b
 abbrev pub atom_byte : Bool × Bool → ℕ → Bool × Bool
 atom_byte s b =
   let dot = eqb b 46 in
-  let plain = alnum b || eqb b 45 || eqb b 95 || eqb b 43 in
+  let plain = alnum b || eqb b 45 || eqb b 95 || eqb b 43 || eqb b 39 in
   (dot, s.1 && (plain || (dot && not s.0)))
 
 abbrev pub local_part : Bytes → Bool
@@ -108,25 +108,33 @@ host xs =
   let parts = split 46 xs in
   leb (length xs) 253 && ltb 0 (length parts.0) && label (foldl label true parts.0) parts.1
 
--- Quotes may surround a plain name. Neither comments nor encoded words
--- can introduce another address. Empty display names need no quotes.
-abbrev pub display_byte : Bool → ℕ → Bool
-display_byte ok b = ok && (alnum b || space b || eqb b 45 || eqb b 95)
+-- A name beside the address. Never " < > @ \, so that no reader finds another
+-- address in the bytes. Outside of quotes also none of ( ) , : ; [ ], which
+-- RFC 5322 gives a meaning. Encoded words are plain bytes here.
+abbrev pub name_byte : Bool → ℕ → Bool
+name_byte quoted b =
+  let never = eqb b 34 || eqb b 60 || eqb b 62 || eqb b 64 || eqb b 92 in
+  let special = eqb b 40 || eqb b 41 || eqb b 44 || eqb b 58 || eqb b 59 || eqb b 91 || eqb b 93 in
+  space b || (leb 33 b && leb b 126 && not never && (quoted || not special))
 
-abbrev pub display : Bytes → Bool
-display xs =
+abbrev pub display_byte : Bool → Bool → ℕ → Bool
+display_byte quoted ok b = ok && name_byte quoted b
+
+-- In quotes the address itself can stand as the name.
+abbrev pub display : Bytes → Bytes → Bool
+display xs addr =
   let q = split 34 xs in
-  foldl display_byte true xs ||
+  foldl (display_byte false) true xs ||
     (eqb (length q.0) 2 && eqb (length (get_or q.0 0 [])) 0 && eqb (length q.1) 0 &&
-      foldl display_byte true (get_or q.0 1 []))
+      (foldl (display_byte true) true (get_or q.0 1 []) || equal (get_or q.0 1 []) addr))
 
 abbrev pub enclosed : Bytes → Option Bytes
 enclosed xs =
   let left = split 60 xs in
   let right = split 62 left.1 in
   cond (eqb (length left.0) 0) (some xs)
-    (cond (eqb (length left.0) 1 && display (trim (get_or left.0 0 [])) &&
-           eqb (length right.0) 1 && eqb (length right.1) 0)
+    (cond (eqb (length left.0) 1 && eqb (length right.0) 1 && eqb (length right.1) 0 &&
+           display (trim (get_or left.0 0 [])) (get_or right.0 0 []))
       (some (get_or right.0 0 [])) none)
 
 abbrev pub Address : Type 0
@@ -167,3 +175,7 @@ Original raw i addr =
 
 abbrev pub Fits : Bytes → Address → Type 0
 Fits signer addr = (host signer ≡ true) × (addr.1 ≡ lowercase signer)
+
+-- A name below another one: labels, a dot, and the other name.
+abbrev pub Below : Bytes → Bytes → Type 0
+Below child parent = (labels : Bytes) × (child ≡ labels ++ [ 46 ] ++ parent)

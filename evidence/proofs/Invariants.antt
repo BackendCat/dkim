@@ -57,7 +57,7 @@ host = record {
 
 abbrev pub plain_name {𝓁} : plain_name-given {𝓁, _}
 plain_name = record {
-  loop-b = λ now. foldl display_byte now.ok now.b-iterator ≡ foldl display_byte true now.bytes.now;
+  loop-b = λ now. foldl (display_byte now.quoted) now.ok now.b-iterator ≡ foldl (display_byte now.quoted) true now.bytes.now;
 }
 
 abbrev pub unique_from {𝓁} : unique_from-given {𝓁, _}

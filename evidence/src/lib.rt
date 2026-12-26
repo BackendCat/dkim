@@ -201,7 +201,7 @@ fn local_part(bytes: &[u8]) -> bool
     let mut dot = true;
     let mut valid = true;
     for &b in bytes {
-        let plain = alnum(b) || b == 45 || b == 95 || b == 43;
+        let plain = alnum(b) || b == 45 || b == 95 || b == 43 || b == 39;
         valid = valid && (plain || (b == 46 && !dot));
         dot = b == 46;
     }
@@ -233,23 +233,31 @@ fn host(bytes: &[u8]) -> bool
     bytes.len() <= 253 && parts.len() > 0 && label(valid, &tail)
 }
 
-fn plain_name(bytes: &[u8]) -> bool
-    ensures { result ≡ foldl specs.display_byte true bytes.now }
+fn name_byte(quoted: bool, b: u8) -> bool
+    ensures { result ≡ specs.name_byte quoted b }
+{
+    let space = b == 32 || b == 9 || b == 13 || b == 10;
+    let never = b == 34 || b == 60 || b == 62 || b == 64 || b == 92;
+    let special = b == 40 || b == 41 || b == 44 || b == 58 || b == 59 || b == 91 || b == 93;
+    space || (b >= 33 && b <= 126 && !never && (quoted || !special))
+}
+
+fn plain_name(quoted: bool, bytes: &[u8]) -> bool
+    ensures { result ≡ foldl (specs.display_byte quoted) true bytes.now }
 {
     let mut ok = true;
     for &b in bytes {
-        let space = b == 32 || b == 9 || b == 13 || b == 10;
-        ok = ok && (alnum(b) || space || b == 45 || b == 95);
+        ok = ok && name_byte(quoted, b);
     }
     ok
 }
 
-fn display(bytes: &[u8]) -> bool
-    ensures { result ≡ specs.display bytes.now }
+fn display(bytes: &[u8], addr: &[u8]) -> bool
+    ensures { result ≡ specs.display bytes.now addr.now }
 {
     let (parts, tail) = syntax::split(bytes, 34);
-    plain_name(bytes) || (parts.len() == 2 && parts[0].len() == 0 &&
-        tail.len() == 0 && plain_name(&parts[1]))
+    plain_name(false, bytes) || (parts.len() == 2 && parts[0].len() == 0 &&
+        tail.len() == 0 && (plain_name(true, &parts[1]) || parts[1].as_slice() == addr))
 }
 
 fn enclosed(bytes: &[u8]) -> Option<Vec<u8>>
@@ -260,7 +268,7 @@ fn enclosed(bytes: &[u8]) -> Option<Vec<u8>>
         return Some(bytes.to_vec());
     }
     let (right, tail) = syntax::split(&rest, 62);
-    if left.len() == 1 && display(&syntax::trim(&left[0])) && right.len() == 1 && tail.len() == 0 {
+    if left.len() == 1 && right.len() == 1 && tail.len() == 0 && display(&syntax::trim(&left[0]), &right[0]) {
         Some(right[0].as_slice().to_vec())
     } else {
         None
@@ -339,6 +347,19 @@ fn unique_slot(fields: &[(usize, Vec<u8>)], i: usize, k: usize) -> bool
         j += 1;
     }
     true
+}
+
+/// Whether `child` is a name below `parent`. This says nothing of who owns the two.
+pub fn below(child: &[u8], parent: &[u8]) -> bool
+    ensures { result ≡ true → specs.Below child.now parent.now }
+{
+    if child.len() <= parent.len() {
+        return false;
+    }
+    let mut name = child[..child.len() - parent.len() - 1].to_vec();
+    name.push(46);
+    name.extend_from_slice(parent);
+    same(child, &name)
 }
 
 /// Bind the checked positions and signing domain to one verification result.
