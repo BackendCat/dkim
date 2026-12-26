@@ -333,6 +333,12 @@ fn timestamp(value: Option<Vec<u8>>) -> Option<Option<usize>>
     }
 }
 
+fn early(n: usize) -> usize
+    ensures { result ≡ specs.early n }
+{
+    if n < 300 { 0 } else { n - 300 }
+}
+
 fn timely(ts: &[(Vec<u8>, Vec<u8>)], now: usize) -> bool
     ensures { result ≡ true → specs.Timely ts.now now }
 {
@@ -340,10 +346,38 @@ fn timely(ts: &[(Vec<u8>, Vec<u8>)], now: usize) -> bool
     let Some(x) = timestamp(lookup(b"x", ts)) else { return false; };
     match (t, x) {
         (None, None) => true,
-        (Some(start), None) => start <= now,
-        (None, Some(end)) => now <= end,
-        (Some(start), Some(end)) => start <= now && now <= end && start < end,
+        (Some(start), None) => early(start) <= now,
+        (None, Some(end)) => early(now) <= end,
+        (Some(start), Some(end)) => early(start) <= now && early(now) <= end && start < end,
     }
+}
+
+/// Why the time window refuses, if it does.
+pub enum Window {
+    Fits,
+    Early,
+    Late,
+    Unreadable,
+}
+
+pub fn window(raw: &[u8], now: usize) -> Window {
+    let Some((ts, _)) = tags(raw) else { return Window::Unreadable; };
+    if timely(&ts, now) {
+        return Window::Fits;
+    }
+    let Some(t) = timestamp(lookup(b"t", &ts)) else { return Window::Unreadable; };
+    let Some(x) = timestamp(lookup(b"x", &ts)) else { return Window::Unreadable; };
+    if let Some(start) = t {
+        if early(start) > now {
+            return Window::Early;
+        }
+    }
+    if let Some(end) = x {
+        if early(now) > end {
+            return Window::Late;
+        }
+    }
+    Window::Unreadable
 }
 
 type Params = (Vec<Vec<u8>>, bool, bool, Option<usize>, Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>);

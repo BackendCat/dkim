@@ -192,11 +192,15 @@ abbrev pub timestamp : Option Bytes → Option (Option ℕ)
 timestamp none = some none
 timestamp (some raw) = length_tag (decimal raw 12)
 
+-- The clocks of signer and receiver differ. Each end gives way by 300 seconds.
+abbrev pub early : ℕ → ℕ
+early n = n - 300
+
 abbrev pub current : ℕ → Option ℕ → Option ℕ → Bool
 current now none none = true
-current now (some t) none = leb t now
-current now none (some x) = leb now x
-current now (some t) (some x) = leb t now && leb now x && ltb t x
+current now (some t) none = leb (early t) now
+current now none (some x) = leb (early now) x
+current now (some t) (some x) = leb (early t) now && leb (early now) x && ltb t x
 
 abbrev pub Timely : Headers → ℕ → Type 0
 Timely ts now = (t x : Option ℕ) ×
