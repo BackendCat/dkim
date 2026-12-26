@@ -12,7 +12,7 @@ says how.
 | `news@mail.shop.example` | `shop.example`, a domain above it | `NEAR` | 4 |
 | `news@a.shop.example` | `b.shop.example` | `OTHER` | 6 |
 | `news@shop.example` | `bulkmail.example` | `OTHER` | 6 |
-| no single address that every reader finds | any | `UNCLEAR` | 6 |
+| no single supported address | any | `UNCLEAR` | 6 |
 
 A valid signature that omits part of the normalized body or any of [seven fields](../README.md#use) gives `PART` (3).
 Other visible fields can be unsigned even with `WHOLE`.
@@ -48,8 +48,7 @@ In SpamAssassin's public corpus of 4,150 wanted mails, from 2002, the rule below
 
 ## Which From is clear
 
-From is the field that attackers write. The rule takes what ordinary mail has, and nothing that two programs could
-read in two ways. It is a part of [RFC 5322, section 3.4](https://www.rfc-editor.org/rfc/rfc5322#section-3.4).
+This [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322#section-3.4) subset gives one reading. Other programs can disagree.
 
 - **One From field** in the whole header, signed once. In every field, whitespace before the colon, control characters
   and lines of only whitespace make From unclear. So does a folded line that begins with `From:` and has an `@`
