@@ -1,12 +1,8 @@
 use crate::Checked;
 
-pub struct Field<'a> {
-    pub key: &'a [u8],
-    pub name: Vec<u8>,
-    pub value: &'a [u8],
-}
+pub type Field = (Vec<u8>, Vec<u8>);
 
-pub fn message(raw: &[u8]) -> Checked<(Vec<Field<'_>>, &[u8])> {
+pub fn message(raw: &[u8]) -> Checked<(Vec<Field>, &[u8])> {
     if !wire::lines(raw) {
         return Err("line-ending");
     }
@@ -40,8 +36,8 @@ pub fn message(raw: &[u8]) -> Checked<(Vec<Field<'_>>, &[u8])> {
         if key.contains(&13) || field.contains(&0) {
             return Err("field-syntax");
         }
-        let name = field_name(trim(key))?;
-        fields.push(Field { key, name, value: &field[colon + 1..] });
+        field_name(trim(key))?;
+        fields.push((key.to_vec(), field[colon + 1..].to_vec()));
         start = end + 2;
     }
     Ok((fields, &[]))
@@ -84,7 +80,6 @@ struct Tag<'a> {
 }
 
 pub struct Tags<'a> {
-    raw: &'a [u8],
     pairs: Vec<Tag<'a>>,
 }
 
@@ -115,7 +110,7 @@ impl<'a> Tags<'a> {
         if pairs.is_empty() {
             return Err("empty-tags");
         }
-        Ok(Self { raw, pairs })
+        Ok(Self { pairs })
     }
 
     pub fn get(&self, name: &[u8]) -> Option<&'a [u8]> {
@@ -130,11 +125,9 @@ impl<'a> Tags<'a> {
         self.pairs[0].name == name
     }
 
-    pub fn blank_signature(&self) -> Checked<Vec<u8>> {
+    pub fn signature_span(&self) -> Checked<(usize, usize)> {
         let b = self.pairs.iter().find(|pair| pair.name == b"b").ok_or("missing-b")?;
-        let mut value = self.raw[..b.begin].to_vec();
-        value.extend_from_slice(&self.raw[b.end..]);
-        Ok(value)
+        Ok((b.begin, b.end))
     }
 }
 

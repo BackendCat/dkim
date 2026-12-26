@@ -2,10 +2,12 @@ from Prim.Native.Nat use ℕ, ◌≤◌
 from Rattle.ed25519.specs use Accepts
 from Rattle.rsa.specs use Valid
 from Rattle.sha256.specs use sha256
-from native.Bool use eqb
-from native.List use length, take
-from std.Bool use Bool, false, ◌||◌
+from Rattle.wire.specs use Picks, slots, body as canonical, field
+from native.Bool use eqb, ltb
+from native.List use drop, get_elem?, length, take
+from std.Bool use Bool, false, not, ◌&&◌, ◌||◌
 from std.List use List, foldl, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
 from std.Path use ◌≡◌
 
 abbrev pub Bytes : Type 0
@@ -25,13 +27,27 @@ include_field out f = out ++ f.1 ++ [ 13, 10 ]
 abbrev pub signed : List Field → Bytes → Bytes
 signed fields tag = foldl include_field [] fields ++ tag
 
-abbrev pub Body : Bytes → ℕ → Bytes → Type 0
-Body body count expected = (count ≤ length body) × (sha256 (take count body) ≡ expected)
+abbrev pub View : Type 0
+View = List Field × Bytes × Bytes × ℕ
 
-abbrev pub Rsa : List Field → Bytes → Bytes → ℕ → Bytes → Bytes → Bytes → Bytes → Type 0
-Rsa fields tag body count expected n e signature =
-  Body body count expected × Valid n e signature (signed fields tag)
+abbrev pub count : Option ℕ → Bytes → ℕ
+count none full = length full
+count (some n) full = n
 
-abbrev pub Ed : List Field → Bytes → Bytes → ℕ → Bytes → Bytes → Bytes → Type 0
-Ed fields tag body count expected key signature =
-  Body body count expected × Accepts key (sha256 (signed fields tag)) signature
+-- All arguments up to the DNS key are supplied by the message parser.
+-- Exclude the span [begin,end) in the active field value before folding.
+abbrev pub Covers : List (Bytes × Bytes) → ℕ → List Bytes → Bool → Bool → ℕ → ℕ →
+  Bytes → Option ℕ → Bytes → View → Type 0
+Covers raw index wanted hc bc begin end input limit expected view =
+  let full = canonical bc input in
+  let n = count limit full in
+  Picks raw hc wanted (slots raw index) [] view.0 ×
+  ((f : Bytes × Bytes) × (get_elem? raw index ≡ some f) ×
+    (begin ≤ end) × (end ≤ length f.1) ×
+    (view.1 ≡ field hc f.0 (take begin f.1 ++ drop end f.1))) ×
+  (n ≤ length full) × (view.2 ≡ take n full) × (view.3 ≡ length full) ×
+  (sha256 view.2 ≡ expected)
+
+abbrev pub unsigned : List Field → ℕ → ℕ → ℕ → Bool
+unsigned fields signature total i =
+  ltb i total && not (eqb i signature) && not (selected i fields)

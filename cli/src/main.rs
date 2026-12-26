@@ -20,6 +20,9 @@ fn display(view: &View, show: bool) {
         view.signature(), view.domain(), view.selector(), view.algorithm(),
         count, total, count, total, view.testing());
     println!("signature #{} b=excluded", view.signature());
+    if show {
+        println!("  signature-field {}", escaped(view.signed_signature()));
+    }
     for (i, bytes) in view.fields() {
         println!("signed #{} {}", i, escaped(&view.names()[*i]));
         if show {

@@ -2,34 +2,83 @@
 #![targets("x86_64-linux")]
 #![total]
 
-pub fn rsa_signed(fields: &[(usize, Vec<u8>)], tag: &[u8], body: &[u8], count: usize,
-                  expected: &[u8], n: &[u8], e: &[u8], signature: &[u8]) -> bool
-    ensures { result ≡ true → specs.Rsa fields.now tag.now body.now count expected.now n.now e.now signature.now }
-{
-    if !matches_body(body, count, expected) {
-        return false;
+ghost { from Rattle.rsa.specs use Valid };
+ghost { from Rattle.sha256.specs use sha256 };
+ghost { from Rattle.ed25519.specs use Accepts };
+
+type View = (Vec<(usize, Vec<u8>)>, Vec<u8>, Vec<u8>, usize);
+
+pub fn rsa_view(raw: &[(Vec<u8>, Vec<u8>)], index: usize, wanted: &[Vec<u8>],
+                hc: bool, bc: bool, begin: usize, end: usize, input: &[u8],
+                limit: Option<usize>, expected: &[u8], n: &[u8], e: &[u8], signature: &[u8])
+    -> Option<View>
+    ensures {
+        (v : _) → result ≡ Some v →
+        specs.Covers raw.now index wanted.now hc bc begin end input.now limit expected.now v ×
+        Valid n.now e.now signature.now (specs.signed v.0 v.1)
     }
-    rsa::verify(n, e, signature, &signed(fields, tag))
+{
+    let view = prepare(raw, index, wanted, hc, bc, begin, end, input, limit, expected)?;
+    if rsa::verify(n, e, signature, &signed(&view.0, &view.1)) {
+        Some(view)
+    } else {
+        None
+    }
 }
 
-pub fn ed_signed(fields: &[(usize, Vec<u8>)], tag: &[u8], body: &[u8], count: usize,
-                 expected: &[u8], key: &[u8; 32], signature: &[u8; 64]) -> bool
-    ensures { result ≡ true → specs.Ed fields.now tag.now body.now count expected.now key.now signature.now }
-{
-    if !matches_body(body, count, expected) {
-        return false;
+pub fn ed_view(raw: &[(Vec<u8>, Vec<u8>)], index: usize, wanted: &[Vec<u8>],
+               hc: bool, bc: bool, begin: usize, end: usize, input: &[u8],
+               limit: Option<usize>, expected: &[u8], key: &[u8; 32], signature: &[u8; 64])
+    -> Option<View>
+    ensures {
+        (v : _) → result ≡ Some v →
+        specs.Covers raw.now index wanted.now hc bc begin end input.now limit expected.now v ×
+        Accepts key.now (sha256 (specs.signed v.0 v.1)) signature.now
     }
-    ed25519::verify(key, &sha256::sha256(&signed(fields, tag)), signature)
+{
+    let view = prepare(raw, index, wanted, hc, bc, begin, end, input, limit, expected)?;
+    let hash = sha256::sha256(&signed(&view.0, &view.1));
+    if ed25519::verify(key, &hash, signature) {
+        Some(view)
+    } else {
+        None
+    }
 }
 
-fn matches_body(body: &[u8], count: usize, expected: &[u8]) -> bool
-    ensures { result ≡ true → specs.Body body.now count expected.now }
-{
-    if count > body.len() {
-        return false;
+fn prepare(raw: &[(Vec<u8>, Vec<u8>)], index: usize, wanted: &[Vec<u8>],
+           hc: bool, bc: bool, begin: usize, end: usize, input: &[u8],
+           limit: Option<usize>, expected: &[u8]) -> Option<View>
+    ensures {
+        (v : _) → result ≡ Some v →
+        specs.Covers raw.now index wanted.now hc bc begin end input.now limit expected.now v
     }
-    let digest = sha256::sha256(&body[..count]);
-    digest.as_slice() == expected
+{
+    if index >= raw.len() || begin > end {
+        return None;
+    }
+    let active = &raw[index];
+    if end > active.1.len() {
+        return None;
+    }
+    let mut blank = Vec::new();
+    blank.extend_from_slice(&active.1[..begin]);
+    blank.extend_from_slice(&active.1[end..]);
+    let tag = wire::field(&active.0, &blank, hc);
+    let fields = wire::pick(raw, hc, index, wanted)?;
+    let mut body = wire::body(input, bc);
+    let total = body.len();
+    let count = match limit {
+        Some(n) => n,
+        None => total,
+    };
+    if count > total {
+        return None;
+    }
+    body.truncate(count);
+    if sha256::sha256(&body).as_slice() != expected {
+        return None;
+    }
+    Some((fields, tag, body, total))
 }
 
 fn signed(fields: &[(usize, Vec<u8>)], tag: &[u8]) -> Vec<u8>
@@ -45,7 +94,7 @@ fn signed(fields: &[(usize, Vec<u8>)], tag: &[u8]) -> Vec<u8>
     out
 }
 
-pub fn selected(fields: &[(usize, Vec<u8>)], index: usize) -> bool
+fn selected(fields: &[(usize, Vec<u8>)], index: usize) -> bool
     ensures { result ≡ specs.selected index fields.now }
 {
     for field in fields {
@@ -54,4 +103,10 @@ pub fn selected(fields: &[(usize, Vec<u8>)], index: usize) -> bool
         }
     }
     false
+}
+
+pub fn unsigned(fields: &[(usize, Vec<u8>)], signature: usize, total: usize, i: usize) -> bool
+    ensures { result ≡ specs.unsigned fields.now signature total i }
+{
+    i < total && i != signature && !selected(fields, i)
 }

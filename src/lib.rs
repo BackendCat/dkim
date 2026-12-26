@@ -23,6 +23,7 @@ pub struct View {
     testing: bool,
     names: Vec<Vec<u8>>,
     fields: Vec<(usize, Vec<u8>)>,
+    tag: Vec<u8>,
     body: Vec<u8>,
     total: usize,
 }
@@ -36,8 +37,9 @@ impl View {
     pub fn names(&self) -> &[Vec<u8>] { &self.names }
     pub fn fields(&self) -> &[(usize, Vec<u8>)] { &self.fields }
     pub fn unsigned(&self, i: usize) -> bool {
-        i < self.names.len() && i != self.index && !evidence::selected(&self.fields, i)
+        evidence::unsigned(&self.fields, self.index, self.names.len(), i)
     }
+    pub fn signed_signature(&self) -> &[u8] { &self.tag }
     pub fn body(&self) -> &[u8] { &self.body }
     pub fn canonical_length(&self) -> usize { self.total }
 }
@@ -48,10 +50,11 @@ pub fn verify(raw: &[u8], records: &[(String, String)], now: u64,
               mut emit: impl FnMut(Verdict)) -> Checked<usize> {
     let (fields, body) = parse::message(raw)?;
     let mut count = 0;
-    for (i, field) in fields.iter().enumerate() {
-        if field.name == b"dkim-signature" {
+    let names = wire::names(&fields);
+    for (i, name) in names.iter().enumerate() {
+        if name == b"dkim-signature" {
             count += 1;
-            match check(&fields, i, body, records, now) {
+            match check(&fields, &names, i, body, records, now) {
                 Ok(view) => emit(Verdict::Pass(view)),
                 Err(reason) => emit(Verdict::Fail(i, reason)),
             }
@@ -60,10 +63,10 @@ pub fn verify(raw: &[u8], records: &[(String, String)], now: u64,
     Ok(count)
 }
 
-fn check(fields: &[Field], index: usize, raw: &[u8], records: &[(String, String)],
+fn check(fields: &[Field], names: &[Vec<u8>], index: usize, raw: &[u8], records: &[(String, String)],
          now: u64) -> Checked<View> {
     let active = &fields[index];
-    let tags = Tags::parse(active.value)?;
+    let tags = Tags::parse(&active.1)?;
     if tags.require(b"v")? != b"1" {
         return Err("version");
     }
@@ -97,50 +100,29 @@ fn check(fields: &[Field], index: usize, raw: &[u8], records: &[(String, String)
     let (key, testing) = key::record(lookup(records, &owner)?, algorithm, child)?;
     let digest = decode(tags.require(b"bh")?)?;
     let signature = decode(tags.require(b"b")?)?;
-    let mut body = wire::body(raw, body_relaxed);
-    let total = body.len();
-    let count = match tags.get(b"l") {
-        Some(bytes) => usize::try_from(number(bytes, 76)?).map_err(|_| "length")?,
-        None => total,
+    let limit = match tags.get(b"l") {
+        Some(bytes) => Some(usize::try_from(number(bytes, 76)?).map_err(|_| "length")?),
+        None => None,
     };
-
-    let selected = select(fields, index, tags.require(b"h")?, header_relaxed)?;
-    let tag = wire::field(active.key, &tags.blank_signature()?, header_relaxed);
-    let valid = match key {
-        Key::Rsa(n, e) => evidence::rsa_signed(&selected, &tag, &body, count, &digest, &n, &e, &signature),
+    let mut wanted = Vec::new();
+    for item in tags.require(b"h")?.split(|&b| b == b':') {
+        wanted.push(parse::field_name(trim(item))?);
+    }
+    let (begin, end) = tags.signature_span()?;
+    let (selected, tag, body, total) = match key {
+        Key::Rsa(n, e) => evidence::rsa_view(fields, index, &wanted, header_relaxed,
+            body_relaxed, begin, end, raw, limit, &digest, &n, &e, &signature),
         Key::Ed(k) => {
             let sig = signature.as_slice().try_into().map_err(|_| "ed25519-length")?;
-            evidence::ed_signed(&selected, &tag, &body, count, &digest, &k, sig)
+            evidence::ed_view(fields, index, &wanted, header_relaxed, body_relaxed,
+                begin, end, raw, limit, &digest, &k, sig)
         }
-    };
-    if !valid {
-        return Err("signature-or-body");
-    }
-    body.truncate(count);
-    let names = fields.iter().map(|f| f.name.clone()).collect();
-    Ok(View { index, domain, selector, algorithm: ascii(algorithm)?, testing,
-              fields: selected, names, body, total })
-}
-
-fn select(fields: &[Field], index: usize, list: &[u8], relaxed: bool)
-          -> Checked<Vec<(usize, Vec<u8>)>> {
-    let mut available: Vec<Vec<u8>> = fields.iter().map(|f| f.name.clone()).collect();
-    available[index].clear();
-    let mut selected = Vec::new();
-    let mut from = false;
-    for item in list.split(|&b| b == b':') {
-        let wanted = parse::field_name(trim(item))?;
-        if let Some(i) = wire::bottom(&available, &wanted) {
-            available[i].clear();
-            from |= wanted == b"from";
-            let field = &fields[i];
-            selected.push((i, wire::field(field.key, field.value, relaxed)));
-        }
-    }
-    if !from {
+    }.ok_or("signature-or-body")?;
+    if !selected.iter().any(|(i, _)| names[*i] == b"from") {
         return Err("unsigned-from");
     }
-    Ok(selected)
+    Ok(View { index, domain, selector, algorithm: ascii(algorithm)?, testing,
+              fields: selected, names: names.to_vec(), tag, body, total })
 }
 
 fn check_time(tags: &Tags, now: u64) -> Checked<()> {
