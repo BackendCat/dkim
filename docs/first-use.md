@@ -1,6 +1,6 @@
 # Flag a partly signed invoice
 
-This caller uses the public dkim tag `v0.3.2`. When upgrading, change the tag in the dkim override and both fixture URLs. Leave the passhash override alone. The fixture has partial coverage. The final message in the test is unsigned. A false flag says nothing about authenticity. Check the From match, domain and strength on the same view before trusting a signer. The helper is unconfined because these calls allow effects. A malformed key line is an error. Supply arrival time in Unix seconds.
+This caller uses the public dkim tag `v0.4.0`. When upgrading, change the tag in the dkim override and both fixture URLs. Leave the passhash override alone. The fixture has partial coverage. The final message in the test is unsigned. A false flag says nothing about authenticity. Check the From match, domain and strength on the same view before trusting a signer. The helper is unconfined because these calls allow effects. A malformed key line is an error. Supply arrival time in Unix seconds.
 
 Start in an empty directory on x86-64 Linux with AVX2. Use Bash, Git, GCC, Python 3, curl,
 GNU tar, zstd, sha256sum and Bazelisk installed as `bazel`. The compiler
@@ -30,7 +30,7 @@ bazel_dep(name = "dkim")
 git_override(
     module_name = "dkim",
     remote = "https://github.com/BackendCat/dkim.git",
-    tag = "v0.3.2",
+    tag = "v0.4.0",
 )
 
 bazel_dep(name = "passhash")
@@ -96,8 +96,8 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 END
-curl -fsSL https://raw.githubusercontent.com/BackendCat/dkim/v0.3.2/examples/invoice.eml -o invoice.eml
-curl -fsSL https://raw.githubusercontent.com/BackendCat/dkim/v0.3.2/examples/keys -o keys
+curl -fsSL https://raw.githubusercontent.com/BackendCat/dkim/v0.4.0/examples/invoice.eml -o invoice.eml
+curl -fsSL https://raw.githubusercontent.com/BackendCat/dkim/v0.4.0/examples/keys -o keys
 bazel build //:check
 "$PWD/bazel-bin/check"
 ```

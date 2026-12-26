@@ -49,6 +49,6 @@
   ],
   "dkim_check": [
     "cli",
-    "dkim decision wire"
+    "dkim decision syntax wire"
   ]
 }

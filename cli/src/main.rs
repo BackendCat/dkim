@@ -1,5 +1,6 @@
 use decision::{Alignment, Finding, consider};
 use dkim::{Failure, Reason, Signer, Verdict, View};
+use std::ffi::OsString;
 use std::fmt::Write as _;
 use std::io::{Read, Write as _};
 
@@ -14,7 +15,8 @@ KEYS            saved output of dig (see README), or lines of NAME, a space, and
 MAIL            the mail with all its fields, as a file, or - for the input
 --by DOMAIN     require this signing domain too. It must still match From
 --show          prints the signed text too. + stands before a line of the body
-                that the signature covers in part
+                that the signature covers in part. Also shows unsigned endings
+                of up to 256 bytes after normalization
 --compare FIRST compare with an earlier copy on standard error. Only MAIL is checked
 --time SECONDS  when the mail arrived, in Unix time. Without it: now
 
@@ -159,7 +161,7 @@ fn from_line(out: &mut String, view: &View) {
     }
 }
 
-fn holds(out: &mut String, view: &View, show: bool, word: &str) -> bool {
+fn holds(out: &mut String, view: &View, show: bool, word: &str, mail: &[u8], now: u64) -> bool {
     let kind = if view.algorithm() == "ed25519-sha256" { "Ed25519" } else { "RSA" };
     let _ = writeln!(
         out,
@@ -228,6 +230,18 @@ fn holds(out: &mut String, view: &View, show: bool, word: &str) -> bool {
         }
         out.push_str("  signed text of the body:\n");
         if !lines(out, view.body(), '+') { return false; }
+        // A view contains only signed bytes. Use this signature's body rules again.
+        if count < total && total - count <= 256 {
+            let ed = view.algorithm() == "ed25519-sha256";
+            if let Ok((fields, raw)) = dkim::split(mail) {
+                if let Some(params) = syntax::parameters(&fields[view.signature()].1, ed, now as usize) {
+                    let body = wire::body(raw, params.2);
+                    if body.len() == total && body.starts_with(view.body()) {
+                        let _ = writeln!(out, "  NOT SIGNED: {}", escaped(&body[count..]));
+                    }
+                }
+            }
+        }
     }
     true
 }
@@ -287,17 +301,23 @@ fn fails(out: &mut String, failure: &Failure, word: &str) {
 }
 
 // Leave ordinary names as typed. A diagnostic must stay on one line.
-fn argument(name: &str) -> String {
-    if name.chars().any(|c| c.is_control() || matches!(c, '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')) {
-        escaped(name.as_bytes())
-    } else {
-        name.to_string()
+fn argument(name: &[u8]) -> String {
+    match std::str::from_utf8(name) {
+        Ok(text) if !text.chars().any(|c| c.is_control() || matches!(c, '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')) => {
+            text.to_string()
+        }
+        _ => escaped(name),
     }
 }
 
-fn read(name: &str) -> Result<Vec<u8>, String> {
+/// `-` stands for the input.
+fn is_input(name: &OsString) -> bool {
+    name.as_os_str().as_encoded_bytes() == b"-"
+}
+
+fn read(name: &OsString) -> Result<Vec<u8>, String> {
     let mut bytes = Vec::new();
-    let done = if name == "-" {
+    let done = if is_input(name) {
         std::io::stdin().take(LARGEST as u64 + 1).read_to_end(&mut bytes)
     } else {
         match std::fs::File::open(name) {
@@ -305,18 +325,19 @@ fn read(name: &str) -> Result<Vec<u8>, String> {
             Err(error) => Err(error),
         }
     };
+    let shown = argument(name.as_os_str().as_encoded_bytes());
     match done {
-        Err(_) => Err(format!("can't read {}", argument(name))),
-        Ok(_) if bytes.len() > LARGEST => Err(format!("{} is larger than 100 MB", argument(name))),
+        Err(_) => Err(format!("can't read {}", shown)),
+        Ok(_) if bytes.len() > LARGEST => Err(format!("{} is larger than 100 MB", shown)),
         Ok(_) => Ok(bytes),
     }
 }
 
 /// The mail with the line ends of the network.
-fn mail(name: &str) -> Result<Vec<u8>, String> {
+fn mail(name: &OsString) -> Result<Vec<u8>, String> {
     let bytes = read(name)?;
     if bytes.is_empty() {
-        return Err(format!("{} is empty", argument(name)));
+        return Err(format!("{} is empty", argument(name.as_os_str().as_encoded_bytes())));
     }
     if bytes.contains(&13) { Ok(bytes) } else { Ok(dkim::from_lf(&bytes)) }
 }
@@ -334,39 +355,39 @@ fn print(out: &mut String) -> bool {
 }
 
 /// Text for the output that isn't printed yet, and the status.
-fn run(args: &[String]) -> Result<(String, i32), String> {
+fn run(args: &[OsString]) -> Result<(String, i32), String> {
     let mut names = false;
     let mut show = false;
     let mut first = None;
     let mut now = None;
     let mut by: Option<String> = None;
-    let mut files: Vec<&str> = Vec::new();
+    let mut files: Vec<&OsString> = Vec::new();
     let mut at = 0;
     while at < args.len() {
-        match args[at].as_str() {
-            "--help" | "-h" => return Ok((USAGE.to_string(), 0)),
-            "--version" => return Ok((format!("dkim-check {}\n", VERSION), 0)),
-            "--names" => names = true,
-            "--show" => show = true,
-            "--compare" => {
+        match args[at].as_os_str().to_str() {
+            Some("--help" | "-h") => return Ok((USAGE.to_string(), 0)),
+            Some("--version") => return Ok((format!("dkim-check {}\n", VERSION), 0)),
+            Some("--names") => names = true,
+            Some("--show") => show = true,
+            Some("--compare") => {
                 at += 1;
                 if first.is_some() {
                     return Err("give only one earlier copy".to_string());
                 }
-                first = Some(args.get(at).ok_or("--compare needs the earlier copy")?.as_str());
+                first = Some(args.get(at).ok_or("--compare needs the earlier copy")?);
             }
-            "--time" => {
+            Some("--time") => {
                 at += 1;
-                let text = args.get(at).ok_or("--time needs a number of seconds")?;
+                let text = args.get(at).and_then(|value| value.as_os_str().to_str()).ok_or("--time needs a number of seconds")?;
                 let seconds = text.parse::<u64>().map_err(|_| "--time needs a number of seconds")?;
                 if now.is_some_and(|old| old != seconds) {
                     return Err("conflicting --time values".to_string());
                 }
                 now = Some(seconds);
             }
-            "--by" => {
+            Some("--by") => {
                 at += 1;
-                let text = args.get(at).ok_or("--by needs a domain")?;
+                let text = args.get(at).and_then(|value| value.as_os_str().to_str()).ok_or("--by needs a domain")?;
                 let domain = text.strip_suffix('.').unwrap_or(text).to_ascii_lowercase();
                 if !domain.contains('.') || domain.contains('@') {
                     return Err("--by needs a domain, such as example.org".to_string());
@@ -376,8 +397,8 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
                 }
                 by = Some(domain);
             }
-            other if other.starts_with("--") => return Err(format!("no option {}", argument(other))),
-            other => files.push(other),
+            Some(other) if other.starts_with("--") => return Err(format!("no option {}", argument(other.as_bytes()))),
+            _ => files.push(&args[at]),
         }
         at += 1;
     }
@@ -394,11 +415,11 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
         let text: String = owners.iter().map(|owner| format!("{} TXT\n", owner)).collect();
         return Ok((text, status));
     }
-    if files.len() != 2 || files == ["-", "-"] {
+    if files.len() != 2 || is_input(files[0]) && is_input(files[1]) {
         return Err("needs KEYS and MAIL. --help says more".to_string());
     }
 
-    if first == Some("-") && files.contains(&"-") {
+    if first.is_some_and(is_input) && (is_input(files[0]) || is_input(files[1])) {
         return Err("only one file can come from standard input".to_string());
     }
     let keys = String::from_utf8(read(files[0])?).map_err(|_| "KEYS is not text")?;
@@ -426,7 +447,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
             let (next, word, counts) = consider(status, pin, view.domain().as_bytes(), finding(&view));
             status = next;
             counted |= counts;
-            written = written && holds(&mut out, &view, show, word) && print(&mut out);
+            written = written && holds(&mut out, &view, show, word, &received, now) && print(&mut out);
         }
         Verdict::Fails(failure) => {
             let domain = failure.domain.as_deref().unwrap_or("").as_bytes();
@@ -443,7 +464,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
         Ok(0) => out.push_str("UNSIGNED the mail has no DKIM signature\n"),
         Ok(_) => match &by {
             Some(domain) if !counted => {
-                let _ = writeln!(out, "NONE of the signatures says {}", argument(domain));
+                let _ = writeln!(out, "NONE of the signatures says {}", argument(domain.as_bytes()));
             }
             _ => {}
         },
@@ -455,10 +476,10 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
 }
 
 const UNWRITTEN: &str = "can't write the verdict";
-const VERSION: &str = "0.3.2";
+const VERSION: &str = "0.4.0";
 
 fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     let status = match run(&args) {
         Ok((mut text, status)) => {
             if print(&mut text) {

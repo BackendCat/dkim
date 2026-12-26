@@ -1,15 +1,12 @@
 # dkim
 
-Your invoice says the bank account has changed, but the email passed DKIM.
-`dkim-check` shows which headers and how much of the message the signature leaves unsigned.
+The bank account changed on an invoice that passed DKIM.<br>
+Use `dkim-check` to see where the signed text ends before acting on the new instructions.
 
 Even `WHOLE` only ties the signed text to a domain. It cannot identify a person or confirm a payment instruction.
 Old mail can be replayed. An unsigned Content-Type can change what you see.
 
-To use it in your own Rattle project, copy the [complete example](docs/first-use.md) and build it. Before you move to a newer version, read [what can change](docs/guarantees.md#using-another-release).
-
-The command uses a [Rattle](https://github.com/anthropics/rattle) library. For a valid signature, its proofs cover the signed text, unsigned fields and byte counts after DKIM normalizes the body.
-The decision rule requires one signature that counts and meets all three conditions for success. It must cover the body and the fields listed below, use a strong key and match the domain in From.
+The [Rattle](https://github.com/anthropics/rattle) library proves which text was signed and counts unsigned bytes after DKIM normalization. See the [library example](docs/first-use.md) and [upgrade notes](docs/guarantees.md#using-another-release).
 
 [![proved build](https://github.com/BackendCat/dkim/actions/workflows/proved.yml/badge.svg)](https://github.com/BackendCat/dkim/actions/workflows/proved.yml)
 [![Rattle at commit 3237c14](https://img.shields.io/badge/Rattle-3237c14-5cc8b8)](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56)
@@ -21,12 +18,12 @@ The decision rule requires one signature that counts and meets all three conditi
 
 ## Example
 
-`PART` means the signature holds but leaves visible text unsigned. Here the last 70 bytes give a new account, 99-88-77.
-[Install](#install) includes the invoice and its DNS records (`keys`).
+The [download](#install) includes a [sample invoice](examples/invoice.eml) and saved DNS records.
+From its `examples` folder run the check offline. `PART` (exit 3) means the signature holds but leaves visible text unsigned.
 
 <!-- output of the next script -->
 ```text
-$ dkim-check keys invoice.eml
+$ ../dkim-check keys invoice.eml
 PART field 1: signed by shop.example (key mail, RSA 2048 bits)
   From (2): billing@shop.example - same domain
   NOT SIGNED: subject (0), added beside a signed one
@@ -34,20 +31,16 @@ PART field 1: signed by shop.example (key mail, RSA 2048 bits)
   signed: from (2), to (3), subject (4), date (5), message-id (6)
 ```
 
-The shop signed the old number, 11-22-33. The extra Subject is unsigned too.
-Here is [the invoice](examples/invoice.eml), shortened. Field numbers start at 0.
+**Hold the payment.** The shop signed 11-22-33. The extra Subject and the request to pay 99-88-77 are unsigned.
+Confirm the change through a known contact.
+
+Run `../dkim-check --show keys invoice.eml` to see the signed lines (`|`).
+The last two lines also identify the 70 unsigned bytes.
+`\x0d\x0a` marks a line break.
 
 ```text
-Subject: Your invoice 1042 - NEW ACCOUNT
-From: Shop <billing@shop.example>
-To: ann@home.example
-Subject: Your invoice 1042
-
-thank you for your order. Please pay 120.00 to account
-11-22-33, as always.
-
-PLEASE NOTE: our account is now 99-88-77. Do not use
-the old one.
+  | 11-22-33, as always.
+  NOT SIGNED: \x0d\x0aPLEASE NOTE: our account is now 99-88-77. Do not use\x0d\x0athe old one.\x0d\x0a
 ```
 
 dkimpy 1.1.8 says `True` for it, and mailauth 8.2.3 says `pass`, with the number of signed bytes beside it.
@@ -58,7 +51,7 @@ The proved build is for x86-64 Linux with AVX2.
 [Mac, ARM Linux and older PCs](docs/portable.md) have optional `-unproved` downloads.
 Unproved means this build lacks Rattle's compiler proof.
 For these files set `file` as in [Download and check](docs/portable.md#download-and-check), then run
-`gh attestation verify "$file" --repo BackendCat/dkim --source-ref refs/tags/v0.3.2 --signer-workflow BackendCat/dkim/.github/workflows/unproved.yml`.
+`gh attestation verify "$file" --repo BackendCat/dkim --source-ref refs/tags/v0.4.0 --signer-workflow BackendCat/dkim/.github/workflows/unproved.yml`.
 
 ### Proved build
 
@@ -66,15 +59,15 @@ For x86-64 Linux. The last line checks the mail from above and gives the same an
 
 <!-- script -->
 ```sh
-curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.3.2/dkim-check-0.3.2-linux-x86_64.tar.gz{,.sha256}" &&
-  sha256sum -c dkim-check-0.3.2-linux-x86_64.tar.gz.sha256 &&
-  tar -xf dkim-check-0.3.2-linux-x86_64.tar.gz &&
-  cd dkim-check-0.3.2-linux-x86_64/examples &&
+curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.4.0/dkim-check-0.4.0-linux-x86_64.tar.gz{,.sha256}" &&
+  sha256sum -c dkim-check-0.4.0-linux-x86_64.tar.gz.sha256 &&
+  tar -xf dkim-check-0.4.0-linux-x86_64.tar.gz &&
+  cd dkim-check-0.4.0-linux-x86_64/examples &&
   ../dkim-check keys invoice.eml
 ```
 <!-- status 3 -->
 
-`sudo install ../dkim-check /usr/local/bin/` puts it on your path. Whether GitHub built the archive from this repository: `gh attestation verify dkim-check-0.3.2-linux-x86_64.tar.gz --repo BackendCat/dkim`, in the folder where you began. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build and prove it yourself.
+`sudo install ../dkim-check /usr/local/bin/` puts it on your path. Whether GitHub built the archive from this repository: `gh attestation verify dkim-check-0.4.0-linux-x86_64.tar.gz --repo BackendCat/dkim`, in the folder where you began. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build and prove it yourself.
 
 ## Use
 
@@ -96,7 +89,7 @@ dkim-check mail.keys mail.eml
 `--names` only lists DNS names. Status 0 means it found names. It does not verify the message.
 `dkim-check` rejects `--by`, `--time` and `--show` with `--names` (status 2). Use them in the check with the saved keys.
 
-**Get the keys when the mail arrives, and keep `mail.keys` beside it.** Domains remove their keys, so a key fetched today can fail a real mail of last year. Some domains even publish old secret keys. Anyone can then sign new mail with those keys. The program checks dates against the clock now. Use `--time SECONDS` for a known arrival time in Unix seconds.
+**Save `mail.keys` alongside the mail on arrival.** Domains can remove keys or publish old secret keys, allowing new signatures. The check uses the current time unless you specify a known arrival time with `--time SECONDS` (Unix time).
 
 If forwarding broke a signature, compare the received copy with the one before forwarding.
 
@@ -131,17 +124,17 @@ dkim-check --by shop.example mail.keys mail.eml > verdict.txt
 | 1 | `FAILS`, `NONE`, `UNSIGNED`, `UNREADABLE` | Nothing holds. |
 | 2 | | The call is wrong, or a file can't be read or written. |
 
-Of the signatures that count, the first matching row in the table sets the status. No status means "forged". `--show` prints the signed text, without what was added.
+Of the signatures that count, the first matching row in the table sets the status. No status means "forged". `--show` prints signed text and labels unsigned body endings up to 256 bytes. Encoded HTML stays encoded. The checker cannot match it to the screen.
 
 **In 0.1.0, status 0 didn't look at From.** [What changed](CHANGELOG.md) says what to do with a script.
 
-Even genuine mail can fail these checks. The example list adds a footer and gives status 6 because the author's signature fails, and the list's is by another domain. [How often each result occurs](docs/from.md#how-often-is-it-which), and [what forwarding does](docs/forwarding.md).
+Forwarded mail can fail. A list footer can break the author's signature. The list signs under another domain (status 6). See [frequencies](docs/from.md#how-often-is-it-which) and [forwarding](docs/forwarding.md).
 
 **A signature is by a domain, not by a person,** and the name beside the address is never judged: `"Your Bank" <x@evil.example>`, signed by `evil.example`, is `WHOLE`. Read the address that is printed. [How the two domains are compared](docs/from.md).
 
 ## The library
 
-`dkim::verify` hands you a `Verdict` for each signature. If it holds, its `View` has the text that was verified, the fields that weren't, and the address in From along with the relationship between its domain and the signing domain. [An example, and the lines for `MODULE.bazel`](docs/library.md).
+`dkim::verify` returns results through a callback. Each valid signature gets a `View` of signed text, unsigned fields and From alignment. [Example with dependencies](docs/library.md).
 
 ## Guarantees
 

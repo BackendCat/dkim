@@ -6,11 +6,11 @@ A release may have only the proved archive.
 
 | System | File |
 | --- | --- |
-| Linux x86-64 with AVX2 (proved) | `dkim-check-0.3.2-linux-x86_64.tar.gz` |
-| Apple silicon | `dkim-check-0.3.2-macos-arm64-unproved.tar.gz` |
-| Intel Mac | `dkim-check-0.3.2-macos-x86_64-unproved.tar.gz` |
-| Linux ARM64 | `dkim-check-0.3.2-linux-arm64-unproved.tar.gz` |
-| Linux x86-64 without AVX2 | `dkim-check-0.3.2-linux-x86_64-old-unproved.tar.gz` |
+| Linux x86-64 with AVX2 (proved) | `dkim-check-0.4.0-linux-x86_64.tar.gz` |
+| Apple silicon | `dkim-check-0.4.0-macos-arm64-unproved.tar.gz` |
+| Intel Mac | `dkim-check-0.4.0-macos-x86_64-unproved.tar.gz` |
+| Linux ARM64 | `dkim-check-0.4.0-linux-arm64-unproved.tar.gz` |
+| Linux x86-64 without AVX2 | `dkim-check-0.4.0-linux-x86_64-old-unproved.tar.gz` |
 
 ## Download and check
 
@@ -23,14 +23,14 @@ or `x86_64` on Intel or under Rosetta. On Linux set `platform` to
 
 ```sh
 platform=macos-$(uname -m)
-name=dkim-check-0.3.2-$platform-unproved
+name=dkim-check-0.4.0-$platform-unproved
 file=$name.tar.gz
-url=https://github.com/BackendCat/dkim/releases/download/v0.3.2
+url=https://github.com/BackendCat/dkim/releases/download/v0.4.0
 curl -fLO "$url/$file" &&
   curl -fLO "$url/$file.sha256" &&
   shasum -a 256 -c "$file.sha256" &&
   gh attestation verify "$file" --repo BackendCat/dkim \
-    --source-ref refs/tags/v0.3.2 \
+    --source-ref refs/tags/v0.4.0 \
     --signer-workflow BackendCat/dkim/.github/workflows/unproved.yml &&
   tar -xzf "$file" &&
   cd "$name" &&

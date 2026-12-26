@@ -159,6 +159,10 @@ def coverage(wire, text, keys):
         seen = [f"  NOT SIGNED: {n.decode()} ({i})" + ", added beside a signed one" * (n in twice) for i, n in slots.items() if n in SHOWN]
         if len(body) < len(full):
             seen.append(f"  NOT SIGNED: the last {len(full) - len(body)} of {len(full)} bytes of the body. Anybody can have added them")
+            if len(full) - len(body) <= 256:
+                assert lines[-1].startswith("  NOT SIGNED: ")
+                assert unescape(lines[-1].removeprefix("  NOT SIGNED: ")) == full[len(body):]
+                seen.append(lines[-1])
         else:
             assert f"  signed: the whole body, {len(full)} bytes" in lines, block
         assert [line for line in lines if line.startswith("  NOT SIGNED")] == seen, block
@@ -213,8 +217,15 @@ def check(binary, item, folder):
     assert run.returncode == status, (run.returncode, status, run.stderr, text)
     for term in item["expected"]:
         assert term in text, (term, text)
-    for term in item["hidden"]:
-        assert term not in text, (term, text)
+    # An unsigned body ending may appear only on its own labelled line.
+    if item["hidden"]:
+        plain = subprocess.run(args[:-1], capture_output=True, timeout=15)
+        assert plain.returncode == status
+        for term in item["hidden"]:
+            assert term.encode() not in plain.stdout
+            for line in text.splitlines():
+                if term in line:
+                    assert line.startswith("  NOT SIGNED: ") and line == text.splitlines()[-1], line
     if item["name"] == "separate-signers":
         assert run.returncode == 3
         for domain, code in [("example.org", 3), ("service.example", 6)]:
@@ -243,6 +254,11 @@ def files(args, wire, keys, mail):
     large = run(keys, "-", *time, "--show", input=wire + (b"q" * 254 + b"\r\n") * 4096)
     assert b"the last 1048576 of 1048583 bytes" in large.stdout and b"q" * 100 not in large.stdout
     assert large.returncode == 3
+    for size in (256, 257):
+        extra = b"\x1b[2J\\" + b"q" * (size - 7) + b"\r\n"
+        shown = run(keys, "-", *time, "--show", input=wire + extra)
+        assert shown.returncode == 3 and b"\x1b" not in shown.stdout
+        assert (br"  NOT SIGNED: \x1b[2J\\" in shown.stdout) == (size == 256)
     # The status is for one domain. A forger's own signature must not count for somebody else.
     mine = run(keys, mail, *time, "--by", "Example.ORG.")
     assert mine.returncode == 0 and b"Compare" not in mine.stdout

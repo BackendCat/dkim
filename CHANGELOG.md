@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 - 2026-12-26
+
+`--show` also prints an unsigned ending of the body, up to 256 bytes after
+normalization, on a `NOT SIGNED:` line. A script that reads this output
+gets one more line.
+
+A file whose name is not UTF-8 is read. Before, it ended the program with
+a panic.
+
 ## 0.3.2 - 2026-12-26
 
 Conflicting `--by` or `--time` values give status 2 before any file is read.
