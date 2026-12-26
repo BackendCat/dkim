@@ -31,10 +31,15 @@ def digest_info(algorithm, message):
 def prepare(folder, output):
     files = sorted(folder.glob("rsa_signature_*.json"))
     assert len(files) == 24, len(files)
+    sums = Path(__file__).with_name("SHA256SUMS").read_text().splitlines()
+    expected = {line.split()[1]: line.split()[0] for line in sums}
+    assert set(expected) == {path.name for path in files}
     labels = Counter()
     profile = Counter()
     for path in files:
-        suite = json.loads(path.read_text())
+        raw = path.read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == expected[path.name], path.name
+        suite = json.loads(raw)
         assert suite["algorithm"] == "RSASSA-PKCS1-v1_5"
         count = 0
         for group in suite["testGroups"]:
@@ -64,6 +69,7 @@ def prepare(folder, output):
         assert count == suite["numberOfTests"]
     print(len(files), "files", labels, "SHA-256 in range", profile)
     assert labels == Counter(valid=173, invalid=6005, acceptable=24)
+    assert profile == Counter(valid=24, invalid=749, acceptable=3)
 
 
 if __name__ == "__main__":
