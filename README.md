@@ -79,13 +79,15 @@ curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.3.1/dkim-chec
 ## Use
 
 You need the mail as it arrived, with all its header fields: most mail programs have "Save as" or "Show original" for it. Save it as `mail.eml` in a new folder. Use `dig` with a trusted DNS resolver.
-In Bash, this checks the message only if the lookup command succeeds. It refuses to overwrite saved keys.
+In Bash, this checks the message only if the lookup command succeeds. It keeps existing keys and leaves no new `mail.keys` if the lookup fails.
 
 ```sh
 (
   set -o pipefail
-  set -o noclobber
-  dkim-check --names mail.eml | dig +noall +answer -f - > mail.keys
+  tmp=$(mktemp ./mail.keys.XXXXXXXX) || exit 1
+  trap 'rm -f "$tmp"' EXIT
+  dkim-check --names mail.eml | dig +noall +answer -f - > "$tmp" &&
+    ln -T "$tmp" mail.keys
 ) &&
 dkim-check mail.keys mail.eml
 ```

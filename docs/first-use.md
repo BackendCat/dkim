@@ -1,6 +1,6 @@
 # Flag a partly signed invoice
 
-This caller uses the public dkim tag `v0.3.0`. The fixture has partial coverage. The final message in the test is unsigned. A false flag says nothing about authenticity. Check the From match, domain and strength on the same view before trusting a signer. The helper is unconfined because these calls allow effects. A malformed key line is an error. Supply arrival time in Unix seconds.
+This caller uses the public dkim tag `v0.3.0`. For the version in the README, use the tag from its download URL in the dkim override and both fixture URLs. Leave the passhash override alone. The fixture has partial coverage. The final message in the test is unsigned. A false flag says nothing about authenticity. Check the From match, domain and strength on the same view before trusting a signer. The helper is unconfined because these calls allow effects. A malformed key line is an error. Supply arrival time in Unix seconds.
 
 Start in an empty directory on x86-64 Linux with AVX2. Use Bash, Git, GCC, Python 3, curl,
 GNU tar, zstd, sha256sum and Bazelisk installed as `bazel`. The compiler
