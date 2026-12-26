@@ -101,14 +101,16 @@ Standard error names changed fields and the first differing body byte, counting 
 **Only received.eml is verified.** A difference may be in unsigned text.
 [What the comparison includes](docs/forwarding.md#compare-two-copies).
 
-In a script, give the signing domain you expect and check the exit status.
-The program prints every signature, even when `--by` excludes it. A printed `WHOLE` alone can mislead.
+Give the expected domain and check the exit status. Even signatures excluded by `--by` can print `WHOLE`.
 
 In 0.3.1 the last valid `--by` or `--time` wins. In 0.3.2, conflicting values give status 2 before any file is read.
 Repeats are allowed for the same domain (ignoring ASCII case and one final dot) or the same Unix second.
-If your script used the last value, pass only that value for each option.
+If your script relied on this, pass only the last value for each option.
+
+Use a fresh filename each time. In Bash, `set -C` stops `>` from overwriting a regular file before the check.
 
 ```sh
+set -C
 dkim-check --by shop.example mail.keys mail.eml > verdict.txt
 ```
 
