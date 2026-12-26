@@ -1,7 +1,9 @@
-from Prim.Native.Nat use ℕ, ◌≤◌, ◌-◌, ◌%◌
+from Prim.Native.Nat use ℕ, ◌≤◌, ◌-◌, ◌%◌, ◌/◌
 from Rattle.core.specs.Traits.Cmp use list_partial_cmp, nat_cmp, is_lt
-from native.List use get_elem?, length
-from std.Bool use true
+from native.List use get_elem?, get_or, length
+from native.Bool use ltb
+from std.Logic use ◌⊎◌
+from std.Bool use cond, true
 from std.Option use some
 from std.Path use ◌≡◌
 from Rattle.crypto.specs.Rsa use Verifies
@@ -26,3 +28,24 @@ Allowed n e =
 
 abbrev pub Valid : List ℕ → List ℕ → List ℕ → List ℕ → Type 0
 Valid n e signature message = Allowed n e × Verifies n e signature (info (sha256 message))
+
+-- DER for the key sizes accepted here. The caller supplies the two unsigned
+-- integers. A successful check requires a complete canonical encoding.
+abbrev pub size : ℕ → List ℕ
+size n = cond (ltb n 128) [ n ] (cond (ltb n 256) [ 129, n ] [ 130, n / 256, n % 256 ])
+
+abbrev pub tlv : ℕ → List ℕ → List ℕ
+tlv tag body = [ tag ] ++ size (length body) ++ body
+
+abbrev pub integer : List ℕ → List ℕ
+integer bytes = tlv 2 (cond (ltb (get_or bytes 0 0) 128) bytes (0 ∷ bytes))
+
+abbrev pub pkcs : List ℕ → List ℕ → List ℕ
+pkcs n e = tlv 48 (integer n ++ integer e)
+
+abbrev pub spki : List ℕ → List ℕ
+spki bare = tlv 48 ([ 48, 13, 6, 9, 42, 134, 72, 134, 247, 13, 1, 1, 1, 5, 0 ] ++
+  tlv 3 (0 ∷ bare))
+
+abbrev pub Encodes : List ℕ → List ℕ → List ℕ → Type 0
+Encodes key n e = (key ≡ pkcs n e) ⊎ (key ≡ spki (pkcs n e))

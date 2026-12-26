@@ -38,3 +38,74 @@ pub fn allowed(n: &[u8], e: &[u8]) -> bool
     }
     e.len() < n.len() || e < n
 }
+
+// Check the decoded integers by encoding them again. The untrusted DER
+// reader cannot omit trailing material or change an algorithm identifier.
+pub fn encodes(key: &[u8], n: &[u8], e: &[u8]) -> bool
+    ensures { result ≡ true → specs.Encodes key.now n.now e.now }
+{
+    let Some(bare) = pkcs(n, e) else { return false; };
+    if key == bare.as_slice() {
+        return true;
+    }
+    let Some(wrapped) = spki(&bare) else { return false; };
+    key == wrapped.as_slice()
+}
+
+fn spki(bare: &[u8]) -> Option<Vec<u8>>
+    ensures { (out : _) → result ≡ Some out → out ≡ specs.spki bare.now }
+{
+    let mut bits = Vec::new();
+    bits.push(0);
+    bits.extend_from_slice(bare);
+    let encoded = tlv(3, &bits)?;
+    let mut info = Vec::new();
+    info.extend_from_slice(&[48, 13, 6, 9, 42, 134, 72, 134, 247, 13, 1, 1, 1, 5, 0]);
+    info.extend_from_slice(&encoded);
+    tlv(48, &info)
+}
+
+fn pkcs(n: &[u8], e: &[u8]) -> Option<Vec<u8>>
+    ensures { (out : _) → result ≡ Some out → out ≡ specs.pkcs n.now e.now }
+{
+    let mut pair = integer(n)?;
+    pair.extend_from_slice(&integer(e)?);
+    tlv(48, &pair)
+}
+
+fn integer(bytes: &[u8]) -> Option<Vec<u8>>
+    ensures { (out : _) → result ≡ Some out → out ≡ specs.integer bytes.now }
+{
+    if bytes.len() == 0 {
+        return None;
+    }
+    let mut data = Vec::new();
+    if bytes[0] >= 128 {
+        data.push(0);
+    }
+    data.extend_from_slice(bytes);
+    tlv(2, &data)
+}
+
+fn tlv(tag: u8, body: &[u8]) -> Option<Vec<u8>>
+    ensures { (out : _) → result ≡ Some out → out ≡ specs.tlv tag body.now }
+{
+    let n = body.len();
+    if n > 65535 {
+        return None;
+    }
+    let mut out = Vec::new();
+    out.push(tag);
+    if n < 128 {
+        out.push(n as u8);
+    } else if n < 256 {
+        out.push(129);
+        out.push(n as u8);
+    } else {
+        out.push(130);
+        out.push((n / 256) as u8);
+        out.push((n % 256) as u8);
+    }
+    out.extend_from_slice(body);
+    Some(out)
+}
