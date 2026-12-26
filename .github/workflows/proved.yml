@@ -78,6 +78,7 @@ jobs:
           export NODE_PATH=$PWD/.cache/node/node_modules
           python tests/readme.py "$program"
           python tests/mail/judges.py "$program" 5000
+          python tests/mail/records.py "$program" 5000
           python tests/hostile.py "$program"
           python tests/corpora.py "$program" .cache/corpora
 

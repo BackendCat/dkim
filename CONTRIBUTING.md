@@ -29,6 +29,7 @@ bazel build //...                 # with all proofs
 bazel test //tests/mail           # 146 mails, each judged again by check.py from the mail alone
 python3 tests/planted.py          # plants faults, which the proofs or the mails have to notice
 python3 tests/readme.py bazel-bin/cli/dkim-check
+python3 tests/mail/records.py bazel-bin/cli/dkim-check   # damaged key records
 ```
 
 The others need packages of Python and Node, and the network once:
