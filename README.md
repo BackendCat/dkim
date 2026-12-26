@@ -46,15 +46,15 @@ For x86-64 Linux. The last line checks the mail from above and gives the same an
 
 <!-- script -->
 ```sh
-curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.2.0/dkim-check-0.2.0-linux-x86_64.tar.gz{,.sha256}" &&
-  sha256sum -c dkim-check-0.2.0-linux-x86_64.tar.gz.sha256 &&
-  tar -xf dkim-check-0.2.0-linux-x86_64.tar.gz &&
-  cd dkim-check-0.2.0-linux-x86_64/examples &&
+curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.2.1/dkim-check-0.2.1-linux-x86_64.tar.gz{,.sha256}" &&
+  sha256sum -c dkim-check-0.2.1-linux-x86_64.tar.gz.sha256 &&
+  tar -xf dkim-check-0.2.1-linux-x86_64.tar.gz &&
+  cd dkim-check-0.2.1-linux-x86_64/examples &&
   ../dkim-check keys invoice.eml
 ```
 <!-- status 3 -->
 
-`sudo install ../dkim-check /usr/local/bin/` puts it on your path. Whether GitHub built the archive from this repository: `gh attestation verify dkim-check-0.2.0-linux-x86_64.tar.gz --repo BackendCat/dkim`, in the folder where you began. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build and prove it yourself.
+`sudo install ../dkim-check /usr/local/bin/` puts it on your path. Whether GitHub built the archive from this repository: `gh attestation verify dkim-check-0.2.1-linux-x86_64.tar.gz --repo BackendCat/dkim`, in the folder where you began. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build and prove it yourself.
 
 ## Use
 

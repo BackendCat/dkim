@@ -376,7 +376,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
 }
 
 const UNWRITTEN: &str = "can't write the verdict";
-const VERSION: &str = "0.2.0";
+const VERSION: &str = "0.2.1";
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
