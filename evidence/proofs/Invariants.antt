@@ -10,6 +10,10 @@ from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌, ◌-◌
 from native.List use get_elem?, length
 from std.Option use some
 
+from Rattle.evidence.crate.given use unique_from-given, local_part-given, label-given, host-given, plain_name-given
+from Rattle.evidence.specs use from_name, atom_byte, label_byte, label as check_label, display_byte
+from std.Bool use false
+
 abbrev pub signed {𝓁} : signed-given {𝓁, _}
 signed = record {
   loop-field = λ now. foldl include_field now.out now.field-iterator ≡ foldl include_field [] now.fields.now;
@@ -31,4 +35,34 @@ whole = record {
     ((j : ℕ) → (name : Bytes) → j < now.i → get_elem? now.names.now j ≡ some name →
       shown name ≡ true → contains j now.fields.now ≡ true);
   loop-i-measure = λ now. length now.names - now.i;
+}
+
+
+abbrev pub local_part {𝓁} : local_part-given {𝓁, _}
+local_part = record {
+  loop-b = λ now. foldl atom_byte (now.dot, now.valid) now.b-iterator ≡
+    foldl atom_byte (true, true) now.bytes.now;
+}
+
+abbrev pub label {𝓁} : label-given {𝓁, _}
+label = record {
+  loop-b = λ now. foldl label_byte (now.seen, now.end, now.valid) now.b-iterator ≡
+    foldl label_byte (false, false, true) now.bytes.now;
+}
+
+abbrev pub host {𝓁} : host-given {𝓁, _}
+host = record {
+  loop-part = λ now. foldl check_label now.valid now.part-iterator ≡ foldl check_label true now.parts;
+}
+
+abbrev pub plain_name {𝓁} : plain_name-given {𝓁, _}
+plain_name = record {
+  loop-b = λ now. foldl display_byte now.ok now.b-iterator ≡ foldl display_byte true now.bytes.now;
+}
+
+abbrev pub unique_from {𝓁} : unique_from-given {𝓁, _}
+unique_from = record {
+  loop-j = λ now. (now.j ≤ length now.names.now) ×
+    ((p : ℕ) → p < now.j → get_elem? now.names.now p ≡ some from_name → p ≡ now.i);
+  loop-j-measure = λ now. length now.names - now.j;
 }

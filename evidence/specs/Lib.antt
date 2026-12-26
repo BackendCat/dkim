@@ -5,11 +5,16 @@ from Rattle.sha256.specs use sha256
 from Rattle.wire.specs use Picks, slots, body as canonical, field, add_name
 from Rattle.syntax.specs use Headers, equal, message, Params, Parsed, Public
 from native.Bool use eqb, ltb
-from native.List use get_elem?, length, take
+from native.List use get_elem?, get_or, length, take
 from std.Bool use Bool, false, true, not, ◌&&◌, ◌||◌
 from std.List use List, foldl, [], ◌++◌, ◌∷◌
 from std.Option use Option, none, some
 from std.Path use ◌≡◌
+
+from Rattle.syntax.specs use split, trim, space
+from Rattle.wire.specs use name as lowercase
+from native.Bool use leb
+from std.Bool use cond
 
 abbrev pub Bytes : Type 0
 Bytes = List ℕ
@@ -72,3 +77,86 @@ Whole names fields covered total =
 
 abbrev pub RsaKey : Bytes → Bytes → Bytes → Type 0
 RsaKey txt n e = (key : Bytes) × Public txt false key × Encodes key n e
+
+-- RFC 5322 sections 3.4 and 3.6.2, conservative subset in docs/from.md.
+-- The local part has atoms separated by dots. DNS labels have no edge hyphens.
+
+abbrev pub alnum : ℕ → Bool
+alnum b = (leb 48 b && leb b 57) || (leb 65 b && leb b 90) || (leb 97 b && leb b 122)
+
+abbrev pub atom_byte : Bool × Bool → ℕ → Bool × Bool
+atom_byte s b =
+  let dot = eqb b 46 in
+  let plain = alnum b || eqb b 45 || eqb b 95 || eqb b 43 in
+  (dot, s.1 && (plain || (dot && not s.0)))
+
+abbrev pub local_part : Bytes → Bool
+local_part xs =
+  let s = foldl atom_byte (true, true) xs in
+  leb (length xs) 64 && not s.0 && s.1
+
+abbrev pub label_byte : Bool × Bool × Bool → ℕ → Bool × Bool × Bool
+label_byte s b = (true, alnum b, s.2 && (alnum b || (s.0 && eqb b 45)))
+
+abbrev pub label : Bool → Bytes → Bool
+label ok xs =
+  let s = foldl label_byte (false, false, true) xs in
+  ok && leb (length xs) 63 && s.1 && s.2
+
+abbrev pub host : Bytes → Bool
+host xs =
+  let parts = split 46 xs in
+  leb (length xs) 253 && ltb 0 (length parts.0) && label (foldl label true parts.0) parts.1
+
+-- Quotes may surround a plain name. Neither comments nor encoded words
+-- can introduce another address. Empty display names need no quotes.
+abbrev pub display_byte : Bool → ℕ → Bool
+display_byte ok b = ok && (alnum b || space b || eqb b 45 || eqb b 95)
+
+abbrev pub display : Bytes → Bool
+display xs =
+  let q = split 34 xs in
+  foldl display_byte true xs ||
+    (eqb (length q.0) 2 && eqb (length (get_or q.0 0 [])) 0 && eqb (length q.1) 0 &&
+      foldl display_byte true (get_or q.0 1 []))
+
+abbrev pub enclosed : Bytes → Option Bytes
+enclosed xs =
+  let left = split 60 xs in
+  let right = split 62 left.1 in
+  cond (eqb (length left.0) 0) (some xs)
+    (cond (eqb (length left.0) 1 && display (trim (get_or left.0 0 [])) &&
+           eqb (length right.0) 1 && eqb (length right.1) 0)
+      (some (get_or right.0 0 [])) none)
+
+abbrev pub Address : Type 0
+Address = Bytes × Bytes
+
+abbrev pub mailbox : Bytes → Option Address
+mailbox xs =
+  let parts = split 64 xs in
+  let local = get_or parts.0 0 [] in
+  cond (eqb (length parts.0) 1 && local_part local && host parts.1)
+    (some (local, lowercase parts.1)) none
+
+abbrev pub from_name : Bytes
+from_name = [ 102, 114, 111, 109 ]
+
+abbrev pub read_from : Bytes → Option Address
+read_from xs =
+  let parts = split 58 xs in
+  let key = get_or parts.0 0 [] in
+  cond (leb (length xs) 998 && eqb (length parts.0) 1 && eqb (length key) 4 &&
+        equal (lowercase key) from_name)
+    (elim (enclosed (trim parts.1)) [ none ↦ none | some addr ↦ mailbox addr ]) none
+
+-- The field at slot k of the signed view came from position i in the mail.
+-- Even an unsigned second occurrence makes the reading impossible.
+abbrev pub Reading : List Bytes → List Field → ℕ → ℕ → Address → Type 0
+Reading names fields i k addr =
+  (get_elem? names i ≡ some from_name) ×
+  ((j : ℕ) → get_elem? names j ≡ some from_name → j ≡ i) ×
+  (bytes : Bytes) × (get_elem? fields k ≡ some (i, bytes)) × (read_from bytes ≡ some addr)
+
+abbrev pub Fits : Bytes → Address → Type 0
+Fits signer addr = (host signer ≡ true) × (addr.1 ≡ lowercase signer)

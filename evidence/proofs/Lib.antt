@@ -5,8 +5,19 @@ from Rattle.core.specs.Lemmas.Auto use with_lists
 from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound
 from std.List use append_assoc, append-nil
 from Rattle.evidence.crate.needs use rsa_view-returns-goal, ed_view-returns-goal, prepare-returns-goal, whole-returns-goal
+from Rattle.evidence.crate.needs use unique_from-returns-goal
+from native.List use get_elem?-eq-get_or
+from std.List use List, []
+from Prim.Native.Nat use ℕ, ◌<◌
+from std.Option use some
+from std.Path use ◌≡◌
+from native.List use get_elem?, get_or
+from Rattle.evidence.specs use Bytes
 
-pub ruleset default_tactic = (with_lists, append_assoc, append-nil)
+pub element : (xs : List Bytes) (n : ℕ) (x : Bytes) → get_elem? xs n ≡ some x → get_or xs n [] ≡ x
+element xs n x found = grind (get_elem?-eq-get_or xs [] (at_bound xs n found))
+
+pub ruleset default_tactic = (with_lists, append_assoc, append-nil, element)
 
 pub ed_view-returns {𝓁} : ed_view-returns-goal {𝓁}
 ed_view-returns known v returned = (known.in_ok-view.field-0.1, grind, grind, grind)
@@ -25,3 +36,8 @@ whole-returns known passed =
   (known.if-covered-total.is, λ i name found visible.
     known.loop-i.invariant.2 i name
       (omega (at_bound known.args.names.now i found, known.len.ensures.value, known.loop-i-test.is)) found visible)
+
+pub unique_from-returns {𝓁} : unique_from-returns-goal {𝓁}
+unique_from-returns known _ j found =
+  known.loop-j.invariant.1 j
+    (omega (at_bound known.args.names.now j found, known.len.ensures.value, known.loop-j-test.is)) found

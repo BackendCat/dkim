@@ -3,6 +3,7 @@
 #![total]
 
 ghost { from native.List use get_elem? };
+ghost { from std.List use foldl };
 ghost { from Rattle.rsa.specs use Valid };
 ghost { from Rattle.syntax.specs use Public };
 ghost { from Rattle.sha256.specs use sha256 };
@@ -185,4 +186,141 @@ fn same(a: &[u8], b: &[u8]) -> bool
     ensures { result ≡ true → a.now ≡ b.now }
 {
     a == b
+}
+
+
+fn alnum(b: u8) -> bool
+    ensures { result ≡ specs.alnum b }
+{
+    (b >= 48 && b <= 57) || (b >= 65 && b <= 90) || (b >= 97 && b <= 122)
+}
+
+fn local_part(bytes: &[u8]) -> bool
+    ensures { result ≡ specs.local_part bytes.now }
+{
+    let mut dot = true;
+    let mut valid = true;
+    for &b in bytes {
+        let plain = alnum(b) || b == 45 || b == 95 || b == 43;
+        valid = valid && (plain || (b == 46 && !dot));
+        dot = b == 46;
+    }
+    bytes.len() <= 64 && !dot && valid
+}
+
+fn label(ok: bool, bytes: &[u8]) -> bool
+    ensures { result ≡ specs.label ok bytes.now }
+{
+    let mut seen = false;
+    let mut end = false;
+    let mut valid = true;
+    for &b in bytes {
+        end = alnum(b);
+        valid = valid && (end || (seen && b == 45));
+        seen = true;
+    }
+    ok && bytes.len() <= 63 && end && valid
+}
+
+fn host(bytes: &[u8]) -> bool
+    ensures { result ≡ specs.host bytes.now }
+{
+    let (parts, tail) = syntax::split(bytes, 46);
+    let mut valid = true;
+    for part in &parts {
+        valid = label(valid, part);
+    }
+    bytes.len() <= 253 && parts.len() > 0 && label(valid, &tail)
+}
+
+fn plain_name(bytes: &[u8]) -> bool
+    ensures { result ≡ foldl specs.display_byte true bytes.now }
+{
+    let mut ok = true;
+    for &b in bytes {
+        let space = b == 32 || b == 9 || b == 13 || b == 10;
+        ok = ok && (alnum(b) || space || b == 45 || b == 95);
+    }
+    ok
+}
+
+fn display(bytes: &[u8]) -> bool
+    ensures { result ≡ specs.display bytes.now }
+{
+    let (parts, tail) = syntax::split(bytes, 34);
+    plain_name(bytes) || (parts.len() == 2 && parts[0].len() == 0 &&
+        tail.len() == 0 && plain_name(&parts[1]))
+}
+
+fn enclosed(bytes: &[u8]) -> Option<Vec<u8>>
+    ensures { result ≡ specs.enclosed bytes.now }
+{
+    let (left, rest) = syntax::split(bytes, 60);
+    if left.len() == 0 {
+        return Some(bytes.to_vec());
+    }
+    let (right, tail) = syntax::split(&rest, 62);
+    if left.len() == 1 && display(&syntax::trim(&left[0])) && right.len() == 1 && tail.len() == 0 {
+        Some(right[0].as_slice().to_vec())
+    } else {
+        None
+    }
+}
+
+type Address = (Vec<u8>, Vec<u8>);
+
+fn mailbox(bytes: &[u8]) -> Option<Address>
+    ensures { result ≡ specs.mailbox bytes.now }
+{
+    let (parts, domain) = syntax::split(bytes, 64);
+    if parts.len() == 1 && local_part(&parts[0]) && host(&domain) {
+        Some((parts[0].as_slice().to_vec(), wire::name(&domain)))
+    } else {
+        None
+    }
+}
+
+pub fn read_from(bytes: &[u8]) -> Option<Address>
+    ensures { result ≡ specs.read_from bytes.now }
+{
+    if bytes.len() > 998 {
+        return None;
+    }
+    let (parts, value) = syntax::split(bytes, 58);
+    if parts.len() != 1 || parts[0].len() != 4 || wire::name(&parts[0]).as_slice() != b"from" {
+        return None;
+    }
+    let addr = enclosed(&syntax::trim(&value))?;
+    mailbox(&addr)
+}
+
+fn unique_from(names: &[Vec<u8>], i: usize) -> bool
+    ensures { result ≡ true → (j : ℕ) → get_elem? names.now j ≡ Some specs.from_name → j ≡ i }
+{
+    let mut j = 0;
+    while j < names.len() {
+        if j != i && names[j].as_slice() == b"from" {
+            return false;
+        }
+        j += 1;
+    }
+    true
+}
+
+pub fn from_address(names: &[Vec<u8>], fields: &[(usize, Vec<u8>)], i: usize, k: usize,
+                    signer: &[u8]) -> Option<(Address, bool)>
+    ensures {
+        (addr : specs.Address) (fits : Bool) → result ≡ Some (addr, fits) →
+        specs.Reading names.now fields.now i k addr × (fits ≡ true → specs.Fits signer.now addr)
+    }
+{
+    if i >= names.len() || names[i].as_slice() != b"from" || !unique_from(names, i) {
+        return None;
+    }
+    if k >= fields.len() || fields[k].0 != i {
+        return None;
+    }
+    let addr = read_from(&fields[k].1)?;
+    let fits = host(signer) && same(&addr.1, &wire::name(signer));
+    Some((addr, fits))
 }
