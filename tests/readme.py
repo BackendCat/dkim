@@ -31,8 +31,14 @@ if len(sys.argv) > 1:
         run = subprocess.run([program, *call.split()], cwd=root / "examples", capture_output=True, text=True)
         assert run.stdout == output, run.stdout
     # The table of normal mails.
-    for mail, words in [("newsletter", ["WHOLE", "WHOLE"]), ("forwarded", ["WHOLE", "WHOLE"]), ("list", ["WHOLE", "FAILS"])]:
+    for mail, words in [("newsletter", ["OTHER", "WHOLE"]), ("forwarded", ["OTHER", "WHOLE"]), ("list", ["OTHER", "FAILS"])]:
         run = subprocess.run([program, "keys", mail + ".eml"], cwd=root / "examples", capture_output=True, text=True)
         got = [line.split()[0] for line in run.stdout.splitlines() if re.match(r"[A-Z]+ field", line)]
         assert got == words, (mail, run.stdout)
+        assert run.returncode == (6 if mail == "list" else 0)
+        for domain, status in ([("shop.example", 1), ("club.example", 6)] if mail == "list" else
+                               [("shop.example", 0), ("bulkmail.example", 6)]):
+            pinned = subprocess.run([program, "keys", mail + ".eml", "--by", domain],
+                                    cwd=root / "examples", capture_output=True, text=True, timeout=10)
+            assert pinned.returncode == status and pinned.stdout == run.stdout, (domain, pinned)
 print("README.md shows what is there")
