@@ -1,0 +1,17 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "dkim_check",
+    o3 = True,
+    visibility = ["//visibility:public"],
+    deps = ["//:dkim", "@rattle//library/std"],
+)
+
+genrule(
+    name = "program",
+    srcs = [":dkim_check"],
+    outs = ["dkim-check"],
+    cmd = "cp $< $@",
+    executable = True,
+    visibility = ["//visibility:public"],
+)

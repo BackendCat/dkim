@@ -1,0 +1,8 @@
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+sh_test(
+    name = "mail",
+    srcs = ["check.sh"],
+    args = ["$(rootpath check.py)", "$(rootpath //cli:dkim-check)", "$(rootpath cases.json)"],
+    data = ["check.py", "//cli:dkim-check", "cases.json"],
+)
