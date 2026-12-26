@@ -2,19 +2,20 @@
 #![targets("x86_64-linux")]
 #![total]
 
+ghost { from native.List use get_elem? };
 ghost { from Rattle.rsa.specs use Valid };
 ghost { from Rattle.sha256.specs use sha256 };
 ghost { from Rattle.ed25519.specs use Accepts };
 
 type View = (Vec<(usize, Vec<u8>)>, Vec<u8>, Vec<u8>, usize, Vec<Vec<u8>>);
 
-pub fn rsa_view(mail: &[u8], index: usize, n: &[u8], e: &[u8]) -> Option<View>
+pub fn rsa_view(mail: &[u8], index: usize, now: usize, n: &[u8], e: &[u8]) -> Option<View>
     ensures {
         (v : _) → result ≡ Some v → (sig : specs.Bytes) ×
-        specs.Covers mail.now index false v sig × Valid n.now e.now sig (specs.signed v.0 v.1)
+        specs.Covers mail.now index now false v sig × Valid n.now e.now sig (specs.signed v.0 v.1)
     }
 {
-    let (view, signature) = prepare(mail, index, false)?;
+    let (view, signature) = prepare(mail, index, now, false)?;
     if rsa::verify(n, e, &signature, &signed(&view.0, &view.1)) {
         Some(view)
     } else {
@@ -22,13 +23,13 @@ pub fn rsa_view(mail: &[u8], index: usize, n: &[u8], e: &[u8]) -> Option<View>
     }
 }
 
-pub fn ed_view(mail: &[u8], index: usize, key: &[u8; 32]) -> Option<View>
+pub fn ed_view(mail: &[u8], index: usize, now: usize, key: &[u8; 32]) -> Option<View>
     ensures {
         (v : _) → result ≡ Some v → (sig : specs.Bytes) ×
-        specs.Covers mail.now index true v sig × Accepts key.now (sha256 (specs.signed v.0 v.1)) sig
+        specs.Covers mail.now index now true v sig × Accepts key.now (sha256 (specs.signed v.0 v.1)) sig
     }
 {
-    let (view, signature) = prepare(mail, index, true)?;
+    let (view, signature) = prepare(mail, index, now, true)?;
     let hash = sha256::sha256(&signed(&view.0, &view.1));
     if valid_ed(key, &hash, &signature) {
         Some(view)
@@ -46,18 +47,19 @@ fn valid_ed(key: &[u8; 32], hash: &[u8; 32], signature: &[u8]) -> bool
     ed25519::verify(key, hash, sig)
 }
 
-fn prepare(mail: &[u8], index: usize, ed: bool) -> Option<(View, Vec<u8>)>
-    ensures { (v : _) → result ≡ Some v → specs.Covers mail.now index ed v.0 v.1 }
+fn prepare(mail: &[u8], index: usize, now: usize, ed: bool) -> Option<(View, Vec<u8>)>
+    ensures { (v : _) → result ≡ Some v → specs.Covers mail.now index now ed v.0 v.1 }
 {
     let (raw, input) = syntax::message(mail)?;
     let names = wire::names(&raw);
-    if index >= raw.len() || index >= names.len() || names[index].as_slice() != b"dkim-signature" {
+    if index >= raw.len() || index >= names.len() || !same(&names[index], b"dkim-signature") {
         return None;
     }
     let active = &raw[index];
-    let (wanted, hc, bc, limit, blank, digest, signature) = syntax::parameters(&active.1, ed)?;
+    let (wanted, hc, bc, limit, blank, digest, signature) = syntax::parameters(&active.1, ed, now)?;
     let tag = wire::field(&active.0, &blank, hc);
     let fields = wire::pick(&raw, hc, index, &wanted)?;
+    author(&fields, &names)?;
     let mut body = wire::body(&input, bc);
     let total = body.len();
     let count = match limit {
@@ -68,10 +70,24 @@ fn prepare(mail: &[u8], index: usize, ed: bool) -> Option<(View, Vec<u8>)>
         return None;
     }
     body.truncate(count);
-    if sha256::sha256(&body).as_slice() != digest.as_slice() {
+    if !same(&sha256::sha256(&body), &digest) {
         return None;
     }
     Some(((fields, tag, body, total, names), signature))
+}
+
+fn author(fields: &[(usize, Vec<u8>)], names: &[Vec<u8>]) -> Option<usize>
+    ensures {
+        (i : ℕ) → result ≡ Some i →
+        (get_elem? names.now i ≡ Some [ 102, 114, 111, 109 ]) × (specs.selected i fields.now ≡ true)
+    }
+{
+    for f in fields {
+        if f.0 < names.len() && names[f.0].as_slice() == b"from" {
+            return Some(f.0);
+        }
+    }
+    None
 }
 
 fn signed(fields: &[(usize, Vec<u8>)], tag: &[u8]) -> Vec<u8>
@@ -102,4 +118,10 @@ pub fn unsigned(fields: &[(usize, Vec<u8>)], signature: usize, total: usize, i: 
     ensures { result ≡ specs.unsigned fields.now signature total i }
 {
     i < total && i != signature && !selected(fields, i)
+}
+
+fn same(a: &[u8], b: &[u8]) -> bool
+    ensures { result ≡ true → a.now ≡ b.now }
+{
+    a == b
 }

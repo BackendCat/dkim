@@ -45,10 +45,6 @@ impl Tags {
     }
 }
 
-pub fn number(bytes: &[u8], digits: usize) -> Checked<u64> {
-    syntax::decimal(bytes, digits).map(|n| n as u64).ok_or("decimal")
-}
-
 pub fn decode(bytes: &[u8]) -> Checked<Vec<u8>> {
     syntax::decode(bytes).ok_or("base64")
 }

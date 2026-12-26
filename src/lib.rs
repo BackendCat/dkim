@@ -4,7 +4,7 @@ mod key;
 mod parse;
 
 use key::Key;
-use parse::{number, position, trim, Tags};
+use parse::{position, trim, Tags};
 
 type Checked<T> = Result<T, &'static str>;
 
@@ -99,7 +99,7 @@ fn check(
     if algorithm != b"rsa-sha256" && algorithm != b"ed25519-sha256" {
         return Err("algorithm");
     }
-    check_time(&tags, now)?;
+    let now = usize::try_from(now).map_err(|_| "receipt-time")?;
     let domain = dns_name(tags.require(b"d")?)?;
     let selector = dns_name(tags.require(b"s")?)?;
     if !domain.contains('.') {
@@ -117,13 +117,10 @@ fn check(
     let child = subdomain(tags.get(b"i"), &domain)?;
     let (key, testing) = key::record(lookup(records, &owner)?, algorithm, child)?;
     let (selected, tag, body, total, names) = match key {
-        Key::Rsa(n, e) => evidence::rsa_view(raw, index, &n, &e),
-        Key::Ed(k) => evidence::ed_view(raw, index, &k),
+        Key::Rsa(n, e) => evidence::rsa_view(raw, index, now, &n, &e),
+        Key::Ed(k) => evidence::ed_view(raw, index, now, &k),
     }
     .ok_or("signature-or-body")?;
-    if !selected.iter().any(|(i, _)| names[*i] == b"from") {
-        return Err("unsigned-from");
-    }
     Ok(View {
         index,
         domain,
@@ -136,20 +133,6 @@ fn check(
         body,
         total,
     })
-}
-
-fn check_time(tags: &Tags, now: u64) -> Checked<()> {
-    let t = tags.get(b"t").map(|s| number(s, 12)).transpose()?;
-    let x = tags.get(b"x").map(|s| number(s, 12)).transpose()?;
-    if t.map_or(false, |n| n > now) || x.map_or(false, |n| n < now) {
-        return Err("outside-time");
-    }
-    if let (Some(start), Some(end)) = (t, x) {
-        if start >= end {
-            return Err("invalid-time");
-        }
-    }
-    Ok(())
 }
 
 fn ascii(bytes: &[u8]) -> Checked<String> {

@@ -324,13 +324,35 @@ fn limit(l: Option<Vec<u8>>) -> Option<Option<usize>>
     }
 }
 
+fn timestamp(value: Option<Vec<u8>>) -> Option<Option<usize>>
+    ensures { result ≡ specs.timestamp value }
+{
+    match value {
+        None => Some(None),
+        Some(text) => Some(Some(decimal(&text, 12)?)),
+    }
+}
+
+fn timely(ts: &[(Vec<u8>, Vec<u8>)], now: usize) -> bool
+    ensures { result ≡ true → specs.Timely ts.now now }
+{
+    let Some(t) = timestamp(lookup(b"t", ts)) else { return false; };
+    let Some(x) = timestamp(lookup(b"x", ts)) else { return false; };
+    match (t, x) {
+        (None, None) => true,
+        (Some(start), None) => start <= now,
+        (None, Some(end)) => now <= end,
+        (Some(start), Some(end)) => start <= now && now <= end && start < end,
+    }
+}
+
 type Params = (Vec<Vec<u8>>, bool, bool, Option<usize>, Vec<u8>, Vec<u8>, Vec<u8>);
 
-pub fn parameters(raw: &[u8], ed: bool) -> Option<Params>
-    ensures { (p : _) → result ≡ Some p → specs.Parsed raw.now ed p }
+pub fn parameters(raw: &[u8], ed: bool, now: usize) -> Option<Params>
+    ensures { (p : _) → result ≡ Some p → specs.Parsed raw.now ed now p }
 {
     let (ts, blank) = tags(raw)?;
-    if lookup(b"v", &ts)?.as_slice() != b"1" {
+    if !timely(&ts, now) || lookup(b"v", &ts)?.as_slice() != b"1" {
         return None;
     }
     let algorithm = lookup(b"a", &ts)?;

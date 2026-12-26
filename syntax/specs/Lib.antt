@@ -1,7 +1,7 @@
 from Prim.Native.Nat use ℕ, ◌+◌, ◌%◌, ◌/◌, ◌-◌, ◌*◌
 from Rattle.core.specs.Traits.Cmp use list_eq, is_eq, nat_cmp
 from Rattle.wire.specs use name, Bytes, lines, wsp, tag_name
-from native.Bool use eqb, leb
+from native.Bool use eqb, leb, ltb
 from native.List use length, take
 from std.Bool use Bool, cond, false, true, not, ◌&&◌, ◌||◌
 from std.List use List, foldl, [], ◌++◌, ◌∷◌
@@ -188,11 +188,26 @@ limit (some raw) = length_tag (decimal raw 76)
 abbrev pub Params : Type 0
 Params = List Bytes × Bool × Bool × Option ℕ × Bytes × Bytes × Bytes
 
--- RFC 6376 section 3.5. The key owner, identity and time are checked separately.
-abbrev pub Parsed : Bytes → Bool → Params → Type 0
-Parsed raw ed p =
+abbrev pub timestamp : Option Bytes → Option (Option ℕ)
+timestamp none = some none
+timestamp (some raw) = length_tag (decimal raw 12)
+
+abbrev pub current : ℕ → Option ℕ → Option ℕ → Bool
+current now none none = true
+current now (some t) none = leb t now
+current now none (some x) = leb now x
+current now (some t) (some x) = leb t now && leb now x && ltb t x
+
+abbrev pub Timely : Headers → ℕ → Type 0
+Timely ts now = (t x : Option ℕ) ×
+  (timestamp (lookup [ 116 ] ts) ≡ some t) × (timestamp (lookup [ 120 ] ts) ≡ some x) ×
+  (current now t x ≡ true)
+
+-- RFC 6376 section 3.5. The key owner and identity are checked separately.
+abbrev pub Parsed : Bytes → Bool → ℕ → Params → Type 0
+Parsed raw ed now p =
   (ts : Headers) × (h bh b : Bytes) ×
-  (tags raw ≡ some (ts, p.4)) ×
+  (tags raw ≡ some (ts, p.4)) × Timely ts now ×
   (lookup [ 118 ] ts ≡ some [ 49 ]) ×
   (lookup [ 97 ] ts ≡ some (cond ed [ 101, 100, 50, 53, 53, 49, 57, 45, 115, 104, 97, 50, 53, 54 ] [ 114, 115, 97, 45, 115, 104, 97, 50, 53, 54 ])) ×
   (lookup [ 104 ] ts ≡ some h) × (wanted h ≡ some p.0) ×

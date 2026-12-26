@@ -6,7 +6,7 @@ from Rattle.wire.specs use Picks, slots, body as canonical, field, add_name
 from Rattle.syntax.specs use Headers, message, Params, Parsed
 from native.Bool use eqb, ltb
 from native.List use get_elem?, length, take
-from std.Bool use Bool, false, not, ◌&&◌, ◌||◌
+from std.Bool use Bool, false, true, not, ◌&&◌, ◌||◌
 from std.List use List, foldl, [], ◌++◌, ◌∷◌
 from std.Option use Option, none, some
 from std.Path use ◌≡◌
@@ -37,16 +37,17 @@ count (some n) full = n
 
 -- The acceptance theorem starts at the original octets. A key supplied
 -- to this theorem is the decoded key, prior to any DNS trust decision.
-abbrev pub Covers : Bytes → ℕ → Bool → View → Bytes → Type 0
-Covers mail index ed view signature =
+abbrev pub Covers : Bytes → ℕ → ℕ → Bool → View → Bytes → Type 0
+Covers mail index now ed view signature =
   (raw : Headers) × (input : Bytes) × (f : Bytes × Bytes) × (p : Params) ×
   let full = canonical p.2 input in
   let n = count p.3 full in
   (message mail ≡ some (raw, input)) × (get_elem? raw index ≡ some f) ×
   (view.4 ≡ foldl add_name [] raw) ×
   (get_elem? view.4 index ≡ some [ 100, 107, 105, 109, 45, 115, 105, 103, 110, 97, 116, 117, 114, 101 ]) ×
-  Parsed f.1 ed p × (signature ≡ p.6) ×
+  Parsed f.1 ed now p × (signature ≡ p.6) ×
   Picks raw p.1 p.0 (slots raw index) [] view.0 ×
+  ((i : ℕ) × (get_elem? view.4 i ≡ some [ 102, 114, 111, 109 ]) × (selected i view.0 ≡ true)) ×
   (view.1 ≡ field p.1 f.0 p.4) ×
   (n ≤ length full) × (view.2 ≡ take n full) × (view.3 ≡ length full) ×
   (sha256 view.2 ≡ p.5)

@@ -1,10 +1,12 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.evidence.crate.given use signed-given, selected-given
+from Rattle.evidence.crate.given use author-given, signed-given, selected-given
 from Rattle.evidence.specs use selected as contains, include_field
 from std.List use foldl, []
 from std.Path use ◌≡◌
+from std.Bool use true
+from Prim.Native.Nat use ℕ
 
 abbrev pub signed {𝓁} : signed-given {𝓁, _}
 signed = record {
@@ -14,4 +16,9 @@ signed = record {
 abbrev pub selected {𝓁} : selected-given {𝓁, _}
 selected = record {
   loop-field = λ now. contains now.index now.field-iterator ≡ contains now.index now.fields.now;
+}
+
+abbrev pub author {𝓁} : author-given {𝓁, _}
+author = record {
+  loop-f = λ now. (i : ℕ) → contains i now.f-iterator ≡ true → contains i now.fields.now ≡ true;
 }
