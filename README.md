@@ -123,7 +123,7 @@ dkim-check --by shop.example mail.keys mail.eml > verdict.txt
 | 3 | `PART` | The signature holds but leaves part of the body or at least one of the fields listed under `WHOLE` unsigned. |
 | 6 | `OTHER` | It covers all of that, but is by another domain, as for most mailing lists. |
 | 6 | `UNCLEAR` | It covers all of that, but From has no single, plain address. |
-| 5 | `FAILS` | Nothing holds, and a key is missing. Nothing is known then. |
+| 5 | `FAILS` | No counted signature holds and at least one lacks a key. |
 | 1 | `FAILS`, `NONE`, `UNSIGNED`, `UNREADABLE` | Nothing holds. |
 | 2 | | The call is wrong, or a file can't be read or written. |
 

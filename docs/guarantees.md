@@ -88,7 +88,7 @@ starts after them.
 | What has to hold | Held by | Where |
 |---|---|---|
 | Two signatures are never added up: a status speaks of one signature | proof for one update, tests with two | `separate-signers`, `mixed`, `rfc8463` |
-| A file of keys that lost lines, or a `dig` that found no server, never makes a signature hold. The status is then 5 | tests with an empty file, and once by hand with `dig` and no server | `check.py: files` |
+| Status 5 needs a counted `no-key` and no counted signature that holds. Another signature can still give 0 | tests with an empty file, and once by hand with `dig` and no server | `check.py: files` |
 | A verdict that can't be written is status 2, not 0 | tests | `check.py: files` |
 
 ## What we rely on
