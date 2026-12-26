@@ -61,7 +61,7 @@ starts after them.
 | `whole` requires that the body and each From, Sender, Reply-To, To, Cc, Subject and Date is covered | proof for `whole`; tests for the word and the status | `evidence::whole`, `check.py: coverage` |
 | With two readable copies and working output, `--compare` reports changed field names and body offsets on standard error. Only the received copy determines the verdict. | tests | `tests/mail/compare.py`, `check.py: copies` |
 | With one `--by DOMAIN`, a signature by somebody else never counts | proof for the comparison, tests for the command | `check.py: files` |
-| A reason tells apart: the body was changed, a signed field was changed, expired, from the future, no key, key taken back, key only for tests | tests. No proof covers the reasons | `changed-body, changed-header, expired, not-yet, revoked, testing` |
+| `header-changed` means the body hash matched but the signed fields failed to verify with this key. The key itself may have changed | tests. No proof covers the reasons | `changed-body, changed-header, expired, not-yet, revoked, testing` |
 
 **Good mail is taken**
 
