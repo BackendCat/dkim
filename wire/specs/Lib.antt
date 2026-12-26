@@ -1,8 +1,11 @@
-from Prim.Native.Nat use ℕ, ◌+◌
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌
 from native.Bool use eqb, leb
-from native.List use length, take
+from native.List use get_elem?, length, set, take
 from std.Bool use Bool, cond, false, true, not, ◌&&◌, ◌||◌
 from std.List use List, foldl, [], ◌++◌, ◌∷◌
+from std.Logic use ◌≢◌, ◌⊎◌
+from std.Option use some
+from std.Path use ◌≡◌
 
 abbrev pub wsp : ℕ → Bool
 wsp b = eqb b 32 || eqb b 9
@@ -65,3 +68,25 @@ abbrev pub lines : List ℕ → Bool
 lines raw =
   let s = foldl line_step (false, true) raw in
   not s.0 && s.1
+
+abbrev pub Bytes : Type 0
+Bytes = List ℕ
+
+abbrev pub Fields : Type 0
+Fields = List (ℕ × Bytes)
+
+-- Section 5.4.2. Missing names contribute no bytes. A hit contributes
+-- the canonical field at the largest matching index and consumes its slot.
+abbrev pub Picks : List (Bytes × Bytes) → Bool → List Bytes → List Bytes → Fields → Fields → Type 0
+Picks raw relaxed [] names acc answer = answer ≡ acc
+Picks raw relaxed (w ∷ ws) names acc answer =
+  (((j : ℕ) → get_elem? names j ≢ some w) × Picks raw relaxed ws names acc answer)
+  ⊎ ((i : ℕ) × (f : Bytes × Bytes) × (get_elem? names i ≡ some w) ×
+     ((j : ℕ) → i < j → get_elem? names j ≢ some w) × (get_elem? raw i ≡ some f) ×
+     Picks raw relaxed ws (set names i []) (acc ++ [ (i, field relaxed f.0 f.1) ]) answer)
+
+abbrev pub add_name : List Bytes → Bytes × Bytes → List Bytes
+add_name acc f = acc ++ [ name f.0 ]
+
+abbrev pub slots : List (Bytes × Bytes) → ℕ → List Bytes
+slots raw index = set (foldl add_name [] raw) index []

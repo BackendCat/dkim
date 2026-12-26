@@ -79,6 +79,7 @@ fn scan(raw: &[u8], header: bool, relaxed: bool) -> (Vec<u8>, bool, usize)
 
 /// RFC 6376 section 5.4.2. A consumed slot has the empty name.
 pub fn bottom(names: &[Vec<u8>], wanted: &[u8]) -> Option<usize>
+    ensures bound { (i : ℕ) → result ≡ Some i → i < length names.now }
     ensures hit { (i : ℕ) → result ≡ Some i → get_elem? names.now i ≡ Some wanted.now }
     ensures last { (i j : ℕ) → result ≡ Some i → i < j → get_elem? names.now j ≢ Some wanted.now }
     ensures miss { result ≡ None → (j : ℕ) → get_elem? names.now j ≢ Some wanted.now }
@@ -117,4 +118,37 @@ pub fn lines(raw: &[u8]) -> bool
         cr = b == 13;
     }
     !cr && valid
+}
+
+pub fn names(raw: &[(Vec<u8>, Vec<u8>)]) -> Vec<Vec<u8>>
+    ensures { result ≡ foldl specs.add_name [] raw.now }
+{
+    let mut out = Vec::new();
+    for f in raw {
+        out.push(name(&f.0));
+    }
+    out
+}
+
+pub fn pick(raw: &[(Vec<u8>, Vec<u8>)], relaxed: bool, index: usize, wanted: &[Vec<u8>])
+    -> Option<Vec<(usize, Vec<u8>)>>
+    ensures { (answer : _) → result ≡ Some answer → specs.Picks raw.now relaxed wanted.now (specs.slots raw.now index) [] answer }
+{
+    let mut available = names(raw);
+    if index >= available.len() {
+        return None;
+    }
+    available[index] = Vec::new();
+    let mut out = Vec::new();
+    for w in wanted {
+        if let Some(i) = bottom(&available, w) {
+            if i >= raw.len() {
+                return None;
+            }
+            available[i] = Vec::new();
+            let f = &raw[i];
+            out.push((i, field(&f.0, &f.1, relaxed)));
+        }
+    }
+    Some(out)
 }

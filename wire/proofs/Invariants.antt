@@ -1,8 +1,8 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.wire.crate.given use bottom-given, lines-given, name-given, scan-given, tag_name-given
-from Rattle.wire.specs use line_step, name_step, start, step, tag_step
+from Rattle.wire.crate.given use names-given, pick-given, bottom-given, lines-given, name-given, scan-given, tag_name-given
+from Rattle.wire.specs use add_name, slots, Picks, Fields, line_step, name_step, start, step, tag_step
 from RattleGenerated.Prelude use Some, ℕ, ◌≤◌, ◌≢◌, length
 from native.List use get_elem?
 from std.Bool use false, true
@@ -37,4 +37,16 @@ abbrev pub lines {𝓁} : lines-given {𝓁, _}
 lines = record {
   loop-b = λ now. foldl line_step (now.cr, now.valid) now.b-iterator
     ≡ foldl line_step (false, true) now.raw.now;
+}
+
+abbrev pub pick {𝓁} : pick-given {𝓁, _}
+pick = record {
+  loop-w = λ now. (answer : Fields) →
+    Picks now.raw.now now.relaxed now.w-iterator now.available now.out answer →
+    Picks now.raw.now now.relaxed now.wanted.now (slots now.raw.now now.index) [] answer;
+}
+
+abbrev pub names {𝓁} : names-given {𝓁, _}
+names = record {
+  loop-f = λ now. foldl add_name now.out now.f-iterator ≡ foldl add_name [] now.raw.now;
 }
