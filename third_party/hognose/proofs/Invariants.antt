@@ -1,0 +1,142 @@
+-- Excerpt from hognose crypto. See ORIGIN.md.
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌%◌, ◌/◌, ◌+◌, ◌-◌, ◌*◌, ◌<◌
+from RattleGenerated.Prelude use ◌≤◌
+from Rattle.crypto.crate.given use bignum-pass-given,
+    bignum-zeros-given, bignum-reduce-given, bignum-mont_mul-given,
+    bignum-add_digits-given, bignum-sub_digits-given, bignum-below-given, bignum-one-given,
+    bignum-square_r-given, bignum-pow_digits-given, bignum-neg_inv-given,
+    rsa-pad4-given, rsa-from_bytes-given, rsa-to_bytes-given, rsa-encoding-given, rsa-same-given
+use Rattle.crypto.specs.Bignum as N
+from Rattle.core.specs.Numbers.Bits use big_endian, of_big_endian, of_little_endian
+from native.List use drop, get_or, take
+from std.Logic use ◌↔◌
+from RattleGenerated.Prelude use ◌^◌
+from native.List use length, replicate
+from std.List use List, foldl, ◌++◌, ◌∷◌, []
+from std.Path use ◌≡◌
+
+abbrev pub bignum-pass {𝓁} : bignum-pass-given {𝓁, _}
+bignum-pass = record {
+  loop-j = λ now. (1 ≤ now.j) × (now.j ≤ now.l) × (now.l ≡ length now.n.now) × (length now.b.now ≡ now.l)
+      × (length now.t.now ≡ now.l + 1) × (length now.out ≡ now.j - 1) × (now.carry < 2 ^ 34) × (now.m < 2 ^ 32)
+      × (now.m ≡ N.mdigit (get_or now.t.now 0 0) now.ai (get_or now.b.now 0 0) now.ninv)
+      × (2 ^ 32 * N.num now.out + 2 ^ (32 * now.j) * now.carry
+          ≡ N.num (take now.j now.t.now) + now.ai * N.num (take now.j now.b.now) + now.m * N.num (take now.j now.n.now));
+  loop-j-measure = λ now. now.l - now.j;
+}
+
+abbrev pub bignum-zeros {𝓁} : bignum-zeros-given {𝓁, _}
+bignum-zeros = record {
+  loop-i = λ now. (now.i ≤ now.k) × (length now.out ≡ now.i) × (N.num now.out ≡ 0);
+  loop-i-measure = λ now. now.k - now.i;
+}
+
+abbrev pub bignum-reduce {𝓁} : bignum-reduce-given {𝓁, _}
+bignum-reduce = record {
+  loop-j = λ now. (now.j ≤ now.l + 1) × (now.l ≡ length now.n.now) × (length now.t.now ≡ now.l + 1)
+      × (length now.d ≡ now.j) × (now.borrow ≤ 1) × (N.num now.d < 2 ^ (32 * now.j))
+      × (N.num (take now.j now.t.now) + 2 ^ (32 * now.j) * now.borrow ≡ N.num now.d + N.num (take now.j now.n.now));
+  loop-j-measure = λ now. now.l + 1 - now.j;
+}
+
+abbrev pub bignum-mont_mul {𝓁} : bignum-mont_mul-given {𝓁, _}
+bignum-mont_mul = record {
+  loop-i = λ now. (now.i ≤ now.l) × (now.l ≡ length now.n.now) × (length now.t ≡ now.l + 1)
+      × (N.num now.t < 2 * N.num now.n.now)
+      × (N.num now.t * 2 ^ (32 * now.i) % N.num now.n.now ≡ N.num (take now.i now.a.now) * N.num now.b.now % N.num now.n.now);
+  loop-i-measure = λ now. now.l - now.i;
+}
+
+abbrev pub bignum-add_digits {𝓁} : bignum-add_digits-given {𝓁, _}
+bignum-add_digits = record {
+  loop-j = λ now. (now.j ≤ now.l) × (now.l ≡ length now.x.now) × (length now.out ≡ now.j) × (now.carry ≤ 1)
+      × (N.num now.out + 2 ^ (32 * now.j) * now.carry ≡ N.num (take now.j now.x.now) + N.num (take now.j now.y.now));
+  loop-j-measure = λ now. now.l - now.j;
+}
+
+abbrev pub bignum-sub_digits {𝓁} : bignum-sub_digits-given {𝓁, _}
+bignum-sub_digits = record {
+  loop-j = λ now. (now.j ≤ now.l) × (now.l ≡ length now.x.now) × (length now.out ≡ now.j) × (now.borrow ≤ 1)
+      × (N.num now.out < 2 ^ (32 * now.j))
+      × (N.num (take now.j now.x.now) + 2 ^ (32 * now.j) * now.borrow ≡ N.num now.out + N.num (take now.j now.y.now));
+  loop-j-measure = λ now. now.l - now.j;
+}
+
+abbrev pub bignum-below {𝓁} : bignum-below-given {𝓁, _}
+bignum-below = record {
+  loop-j = λ now. (now.j ≤ now.l) × (now.l ≡ length now.x.now) × (now.borrow ≤ 1)
+      × (N.num (take now.j now.y.now) ≤ N.num (take now.j now.x.now) + 2 ^ (32 * now.j) * now.borrow)
+      × (N.num (take now.j now.x.now) + 2 ^ (32 * now.j) * now.borrow < N.num (take now.j now.y.now) + 2 ^ (32 * now.j));
+  loop-j-measure = λ now. now.l - now.j;
+}
+
+abbrev pub bignum-one {𝓁} : bignum-one-given {𝓁, _}
+bignum-one = record {
+  loop-i = λ now. (1 ≤ now.i) × (now.i ≤ now.l) × (length now.out ≡ now.i) × (N.num now.out ≡ 1);
+  loop-i-measure = λ now. now.l - now.i;
+}
+
+abbrev pub bignum-square_r {𝓁} : bignum-square_r-given {𝓁, _}
+bignum-square_r = record {
+  loop-i = λ now. (now.i ≤ 64 * now.l) × (now.l ≡ length now.n.now) × (length now.v ≡ now.l)
+      × (N.num now.v < N.num now.n.now) × (N.num now.v ≡ 2 ^ now.i % N.num now.n.now);
+  loop-i-measure = λ now. 64 * now.l - now.i;
+}
+
+abbrev pub bignum-pow_digits {𝓁} : bignum-pow_digits-given {𝓁, _}
+bignum-pow_digits = record {
+  loop-q = λ now. (now.q ≤ length now.e.now) × (now.l ≡ length now.n.now) × (length now.acc ≡ now.l)
+      × (N.num now.acc < N.num now.n.now)
+      × (N.num now.acc ≡ N.num now.x.now ^ N.num (drop now.q now.e.now) * 2 ^ (32 * now.l) % N.num now.n.now)
+      × (length now.xm ≡ now.l) × (N.num now.xm < N.num now.n.now)
+      × (N.num now.xm ≡ N.num now.x.now * 2 ^ (32 * now.l) % N.num now.n.now)
+      × (length now.o ≡ now.l) × (N.num now.o ≡ 1);
+  loop-q-measure = λ now. now.q;
+  loop-s = λ now. (now.s ≤ 32) × (now.q < length now.e.now) × (now.w ≡ get_or now.e.now now.q 0) × (now.w < 2 ^ 32)
+      × (now.l ≡ length now.n.now) × (length now.acc ≡ now.l) × (N.num now.acc < N.num now.n.now)
+      × (N.num now.acc ≡ N.num now.x.now ^ (N.num (drop (now.q + 1) now.e.now) * 2 ^ (32 - now.s) + now.w / 2 ^ now.s) * 2 ^ (32 * now.l) % N.num now.n.now)
+      × (length now.xm ≡ now.l) × (N.num now.xm < N.num now.n.now)
+      × (N.num now.xm ≡ N.num now.x.now * 2 ^ (32 * now.l) % N.num now.n.now)
+      × (length now.o ≡ now.l) × (N.num now.o ≡ 1);
+  loop-s-measure = λ now. now.s;
+}
+
+abbrev pub bignum-neg_inv {𝓁} : bignum-neg_inv-given {𝓁, _}
+bignum-neg_inv = record {
+  loop-i = λ now. (now.i ≤ 5) × (now.a < 2 ^ 32) × (now.x < 2 ^ 32);
+  loop-i-measure = λ now. 5 - now.i;
+}
+
+abbrev pub rsa-pad4 {𝓁} : rsa-pad4-given {𝓁, _}
+rsa-pad4 = record {
+  loop-i = λ now. (now.i ≤ now.z) × (now.out ≡ replicate now.i 0);
+  loop-i-measure = λ now. now.z - now.i;
+}
+
+abbrev pub rsa-from_bytes {𝓁} : rsa-from_bytes-given {𝓁, _}
+rsa-from_bytes = record {
+  loop-j = λ now. (now.j ≤ now.k) × (4 * now.k ≡ length now.b.now) × (length now.out ≡ now.j)
+      × (N.num now.out ≡ of_big_endian (drop (length now.b.now - 4 * now.j) now.b.now));
+  loop-j-measure = λ now. now.k - now.j;
+}
+
+abbrev pub rsa-to_bytes {𝓁} : rsa-to_bytes-given {𝓁, _}
+rsa-to_bytes = record {
+  loop-i = λ now. (now.i ≤ now.k) × (now.out ++ big_endian (now.k - now.i) (N.num now.m.now) ≡ big_endian now.k (N.num now.m.now));
+  loop-i-measure = λ now. now.k - now.i;
+}
+
+abbrev pub rsa-encoding {𝓁} : rsa-encoding-given {𝓁, _}
+rsa-encoding = record {
+  loop-i = λ now. (now.i ≤ now.f) × (now.out ≡ 0 ∷ 1 ∷ replicate now.i 255);
+  loop-i-measure = λ now. now.f - now.i;
+}
+
+abbrev pub rsa-same {𝓁} : rsa-same-given {𝓁, _}
+rsa-same = record {
+  loop-i = λ now. (now.i ≤ length now.a.now) × (length now.a.now ≡ length now.b.now) × (take now.i now.a.now ≡ take now.i now.b.now);
+  loop-i-measure = λ now. length now.a - now.i;
+}

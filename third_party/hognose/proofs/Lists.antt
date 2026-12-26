@@ -1,0 +1,16 @@
+-- Excerpt from hognose crypto. See ORIGIN.md.
+from RattleGenerated.Prelude use ThisTarget
+mod Lists ⦃this_target : ThisTarget⦄ where
+
+-- Short lists of numbers spelled out by their elements.
+
+from Prim.Native.Nat use suc, zero, ℕ
+from native.List use get_elem?, get_or, length
+from std.List use List, zip_with, ◌∷◌, []
+from std.Option use some, some-injective
+from std.Path use ◌≡◌
+
+pub got : (xs : List ℕ) (i x : ℕ) → get_elem? xs i ≡ some x → get_or xs i 0 ≡ x
+got [] i x p = absurd (cc p)
+got (y ∷ ys) zero x p = some-injective _ _ p
+got (y ∷ ys) (suc i) x p = got ys i x p

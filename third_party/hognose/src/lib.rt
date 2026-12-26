@@ -1,0 +1,6 @@
+// Excerpt from hognose crypto. See ORIGIN.md.
+#![total]
+#![targets("x86_64-linux")]
+
+mod bignum;
+pub mod rsa;
