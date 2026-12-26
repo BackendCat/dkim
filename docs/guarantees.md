@@ -81,3 +81,7 @@ a row of its own, held by tests.
 - **The mail byte for byte.** Relaxed signatures ignore folds, runs of spaces and empty lines at the end. The view shows the signed form.
 - **That a refused mail is forged.** Mailing lists and some servers change mails.
 - **Addresses outside ASCII (RFC 8616).** They are `UNCLEAR`. See [which From is clear](from.md#which-from-is-clear).
+
+## Rebuilding a release
+
+In a source checkout on Linux x86-64 with Bazelisk as bazel, Git, curl, zstd, GNU tar, gzip and a C toolchain, `tools/rebuild.sh vX.Y.Z` fetches the tag, checks the pinned Rattle compiler package, builds the program and compares the whole archive byte for byte with the download.
