@@ -1,0 +1,19 @@
+module(name = "dkim")
+
+bazel_dep(name = "rattle")
+local_path_override(module_name = "rattle", path = ".cache/upstream/rattle")
+bazel_dep(name = "rules_shell", version = "0.8.0")
+
+bazel_dep(name = "passhash")
+git_override(
+    module_name = "passhash",
+    remote = "https://github.com/BackendCat/passhash.git",
+    tag = "v0.2.0",
+)
+
+bazel_dep(name = "ratchet")
+git_override(
+    module_name = "ratchet",
+    remote = "https://github.com/BackendCat/ratchet.git",
+    tag = "v0.2.0",
+)
