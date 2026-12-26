@@ -40,8 +40,8 @@ address proves `Reading` and `Original` in [the specification](../evidence/specs
   whitespace removal cannot excuse an unsupported raw field.
 - A true comparison proves `Fits`. The signed domain satisfies `host`
   and the address domain equals its ASCII lower case form.
-- `evidence::below` is true only if one name is the other with labels and
-  a dot before it (`Below`). It says nothing of owners.
+- If `evidence::below` returns true, `Below` gives a possibly empty byte prefix, a dot and the parent name.
+  The caller checks labels. Ownership is unknown.
 
 [The same_reading lemma](../evidence/proofs/Lib.antt) says that two
 readings of the same lists agree on i, k and the address. The proof

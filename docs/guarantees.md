@@ -49,7 +49,7 @@ starts after them.
 | An RSA key below 2048 bits is named as weak | proof for `rsa::weak`; tests for the word and the status | `rsa/src/lib.rt`; `rsa-2047-e65537` |
 | No signature holds without a signed From field | proof | `Covers`; `no-from` |
 | The address that is printed is the one in the only From field, and that field is signed | proof for the field, the reading and its one result; tests for broken headers and encoded words | [`Reading`, `Original`, `same_reading`](proof.md#a-matching-from); `two-signed, hidden-fold, word-angle` |
-| "same domain" is said only if `d=` equals the domain of this address, and "above" or "below" only if one is the other with labels and a dot before it | proof for each relation; tests that the right one is asked and printed | `Fits`, `Below`; `above, below, end-of-a-label` |
+| "same domain" requires `d=` to match the From domain. "Above" and "below" require a suffix of a dot and the parent name | proof for the match or suffix, tests for labels, direction and output | `Fits`, `Below`, `above, below, end-of-a-label` |
 | Status 0 needs whole coverage, a strong key and the same domain, all in one signature | proof per decision step, tests for the full command | `check.py: coverage`, `separate-signers`, `near-and-part`, `from_judges.py` |
 
 **Notice what is missing**
