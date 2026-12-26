@@ -9,7 +9,7 @@
     word if you need to tell them apart;
   - 3, if a stranger's signature gave the 0 and the one that fits From leaves out a part;
   - 6, a new status: another domain signed (`OTHER`, as for most mailing lists), or From has no single clear address (`UNCLEAR`).
-- **What to do.** If you took 0 and 4 as good, you can go on, and strangers no longer pass. If you took every other status as an alarm, expect 6 for
+- **What to do.** If you took 0 and 4 as good, you can go on: now only the domain in From passes, or one above or below. If you took every other status as an alarm, expect 6 for
   honest mail from lists and sending services. Statuses 1, 2, 3 and 5 mean what they meant.
 - With `--by DOMAIN` the domain in From counts too. `--by` a sending service gives 6 for a mail from its customer.
 - Each signature gets a line with the address in From and how the signer stands to it. [The rule](docs/from.md).
