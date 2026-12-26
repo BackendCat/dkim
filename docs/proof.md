@@ -33,13 +33,15 @@ address proves `Reading` and `Original` in [the specification](../evidence/specs
 - Slot k contains that position and the very bytes used in the view.
   Every signed slot for that position equals k.
 - Applying `read_from` to those bytes returns this address. The code
-  implements [the mailbox grammar](from.md) by a series of exact
+  implements [the mailbox grammar](from.md#which-from-is-clear) by a series of exact
   equations. It consumes the entire field.
 - `Original` requires a raw field at the same i. Reading it in simple
   form must give the same local part and lower case domain. Canonical
   whitespace removal cannot excuse an unsupported raw field.
 - A true comparison proves `Fits`. The signed domain satisfies `host`
   and the address domain equals its ASCII lower case form.
+- `evidence::below` is true only if one name is the other with labels and
+  a dot before it (`Below`). It says nothing of owners.
 
 [The same_reading lemma](../evidence/proofs/Lib.antt) says that two
 readings of the same lists agree on i, k and the address. The proof
@@ -56,8 +58,9 @@ might display.
 - which record belongs to a signature, and the tags of the record besides k and p;
 - the tags i, q and z, and the form of a domain;
 - that a view is handed on as it came, with the right number of its field;
-- passing the raw fields of this mail, the header framing checks
-  and the conversion of the proved result to `View::author()`
+- passing the raw fields of this mail, the header framing checks, the look
+  into encoded words, which of the two names `below` is asked about, and the
+  conversion of the proved result to `View::author()`;
 - the limits, the reasons, the words and the status.
 
 A reader who agrees with the definitions in `evidence/specs`, `syntax/specs`, `wire/specs`, `rsa/specs` and `third_party/hognose/specs` needs none of the code beside them. For

@@ -1,163 +1,94 @@
-# Which domain signed this From?
+# Who signed, and whose address is in From
 
-## The acceptance rule
+A signature names a domain in `d=`. The mail shows an address in From. `dkim-check` compares the two, and this page
+says how.
 
-For a verification call, status 0 needs one signature that meets every
-condition below. Never combine the coverage of one signature with the
-domain of another.
+## The four answers
 
-1. The signature holds with the supplied record and time. The key is
-   Ed25519 or RSA with at least 2048 bits. If given, `--by` must name
-   this signer. It does not relax any check.
-2. The signature covers the entire canonical body and every occurrence
-   of From, Sender, Reply-To, To, Cc, Subject and Date. Fields such as
-   Content-Type can still be unsigned. See [the limits](guarantees.md).
-3. Exactly one field in the entire header is From. Its position occurs
-   exactly once among the signed fields. The original field and the
-   canonical bytes shown by `--show` must give the same mailbox below.
-4. The domain in that mailbox equals the signed `d=` domain, letter for
-   letter after folding ASCII capitals to lower case. Apply the same
-   domain grammar to both. Ignore neither a label nor a trailing dot.
-   The selector, `i=`, Sender, Return-Path and the display name have no
-   vote.
+| From | Signed by | Word | Status |
+|---|---|---|---|
+| `news@shop.example` | `shop.example` | `WHOLE`, or `WEAK` for an RSA key below 2048 bits | 0, or 4 |
+| `news@shop.example` | `mail.shop.example`, a domain below it | `NEAR` | 4 |
+| `news@mail.shop.example` | `shop.example`, a domain above it | `NEAR` | 4 |
+| `news@a.shop.example` | `b.shop.example` | `OTHER` | 6 |
+| `news@shop.example` | `bulkmail.example` | `OTHER` | 6 |
+| no single address that every reader finds | any | `UNCLEAR` | 6 |
 
-A person can check this with `dkim-check --show KEYS MAIL`. Match the
-number on the From line to the text of that field in the same block.
-The mailbox line preserves the local part and prints the domain in lower
-case. The header numbers start at zero.
+All of them need complete coverage. If something that readers see is not signed, the word is `PART` and the status 3.
 
-### One reading
+**`WHOLE` means the same domain, letter for letter,** with capitals and small letters equal. An `xn--` name is compared
+as it is written.
 
-This is a subset of [RFC 5322 sections 3.4 and 3.6.2](https://www.rfc-editor.org/rfc/rfc5322#section-3.4).
-Valid mail outside it can lose status 0. No recovery from a partial parse.
+**`NEAR` doesn't say that both have one owner.** Often they have: many sending services sign with a name below the
+domain of the sender. A domain above can always act for the names below it, since it hands them out. The other way
+round there is a risk. Some hosts give names below theirs to anybody, with their own DNS records, and then a stranger
+at `bob.host.example` can sign a mail from `x@host.example`. If you know which domain has to sign, say `--by`.
 
-- Read the header with the existing message parser. In any field, refuse
-  space or tab in the name, ASCII controls other than folding or tab in
-  the value, and DEL. Refuse a continuation consisting of whitespace or
-  starting after indentation with `From`, optional whitespace and a colon,
-  ignoring ASCII case. This applies even to unsigned fields.
-- In each form of the From field allow up to 998 bytes, including its
-  name, colon and internal folds, excluding the terminating CRLF. The
-  name is exactly `From` ignoring case. Require a single colon.
-  Trim outer whitespace from the value. Whitespace means space, tab
-  and folds supplied by the message parser.
-- Take a bare mailbox, or a mailbox enclosed in one pair of angle
-  brackets, with nothing after it. Before the brackets allow an optional
-  display name. Trim it and allow ASCII letters, digits, underscore,
-  hyphen and whitespace. One pair of double quotes can enclose that
-  same alphabet. No escapes, encoded words, comments or address in
-  the name. Never decode text to look for another mailbox.
-- Require one `@`, with no whitespace in the mailbox. On the left allow
-  1 to 64 bytes of nonempty atoms separated by single dots. An atom
-  contains ASCII letters, digits, underscore, plus or hyphen. No quoted
-  local part, groups, source routes, lists or missing domain.
-- On the right require 2 or more labels separated by single dots, up to
-  253 bytes altogether. Each label has 1 to 63 ASCII letters, digits or
-  hyphens. A hyphen cannot start or end it. No final dot, address literal
-  or empty label. A dot at the end of the user's `--by` argument is
-  accepted as DNS notation. That option never rewrites the mail.
+DMARC draws this line with a list of public suffixes or with more questions to DNS. The list gets old, and the
+questions need the network. So there is no such guess here. Two names side by side, as in the fourth row, are `OTHER`,
+although DMARC can accept them.
 
-Examples with `d=shop.example` and complete strong coverage
+`--by DOMAIN` chooses whose signatures count. It never changes a word.
 
-| From value | Result |
-|---|---|
-| `"Order Desk" <News+1@SHOP.EXAMPLE>` | WHOLE |
-| `news@store.shop.example` | OTHER |
-| `"a@bank.example" <news@shop.example>` | UNCLEAR |
-| `news@shop.example (Sales)` | UNCLEAR |
-| `a@shop.example, b@shop.example` | UNCLEAR |
-| `news@shop.example.` | UNCLEAR |
+### How often is it which?
 
-An unsigned extra From also breaks coverage and gives PART. A missing
-signed From cannot yield a holding signature. Malformed framing can
-make the whole message unreadable.
+Counted on 2026-12-26: 66 different mails of real senders in the public test suites of 15 mail projects, signed again
+with keys of our own and with the `d=`, `h=`, `c=`, `l=` and key size that they came with.
 
-### Letters
-
-Compare an ASCII `xn--` label literally, after case folding. This tests
-neither its Punycode validity nor its registration. For instance,
-`xn--bcher-kva.example` matches the same ASCII spelling. The corresponding
-`b` + U+00FC + `cher.example` is outside the grammar. There is no IDNA
-conversion, Unicode normalization or [RFC 8616](https://www.rfc-editor.org/rfc/rfc8616)
-internationalized address support.
-
-For a single rejected signed From of up to 998 bytes in valid UTF-8,
-the program reports up to 16 non-ASCII code points. It names some
-common characters. U+0430 CYRILLIC SMALL LETTER A can resemble U+0061
-LATIN SMALL LETTER A. U+03BF GREEK SMALL LETTER OMICRON can resemble
-U+006F LATIN SMALL LETTER O. U+202E RIGHT-TO-LEFT OVERRIDE changes
-display order. The program assigns no risk score. Even ASCII `1` and
-`l` can look alike. Pin the domain you expect.
-
-## Where readers disagreed
-
-These are observations in the cited studies at the time of measurement.
-They are not predictions for current versions or results of live delivery.
-The local cases use made-up messages.
-
-| Input | Reported behaviour | Regression |
+| Status | Mails | |
 |---|---|---|
-| Two From fields | Outlook and Mail.ru showed the upper field. iCloud and Yandex showed the lower one. QQ Mail and Coremail showed both in some cases. [Shen et al., figures 7-9 and section 6.1](https://www.usenix.org/system/files/sec21summer_shen-kaiwen.pdf) | `two-signed`, `twice-same`, `from` |
-| Two From fields | Windows Mail and iCloud web showed the lower field. macOS Mail showed both. [Chen et al., figure 5](https://www.usenix.org/sites/default/files/composition-kills.pdf#page=5) | `two-signed`, `hidden-fold`, `spaced-name` |
-| Several mailboxes | Tutanota web showed the last while its server used the leading address. iCloud web showed none. Gmail and Mail.ru servers rejected the message. [Chen et al., figure 7](https://www.usenix.org/sites/default/files/composition-kills.pdf#page=6) | `two-mailboxes`, `two-domains`, `null-member` |
-| Missing From | Gmail web could show Resent-From. Some clients used Sender. [Chen et al., figure 6](https://www.usenix.org/sites/default/files/composition-kills.pdf#page=5) | `missing-from`, `no-from` |
+| 0 | 22 | |
+| 4 | 17 | 14 for a weak key, 3 for a near signer |
+| 3 | 11 | Sender, To, Reply-To or Date isn't signed |
+| 6 | 16 | 13 `OTHER`: lists, sending services in their own name, and mails broken for a test. 3 `UNCLEAR`: two with an address outside ASCII, one with a broken encoded word |
 
-The espoofer research by Chen et al. and the Weak Links paper by Shen
-et al. also motivate `encoded-address`, `display-address`, `route`,
-`comment-inside`, `nul-byte` and `invisible`. The reader refuses these
-forms even if a particular client would make an unambiguous choice.
-The proof concerns [the specified reading](proof.md), with no theorem
-about arbitrary client software.
+It is a small sample and not a random one. It shows that 4, 3 and 6 are ordinary, and that none of them means "forged".
+In SpamAssassin's public corpus of 4,150 wanted mails, from 2002, the rule below reads 97 % of the From fields.
 
-## What an offline verifier can infer
+## Which From is clear
 
-**Strict alignment** compares the two domains directly. The program
-always requires this for success. It needs no extra DNS record for that
-comparison. DMARC uses `adkim=s` to request strict DKIM alignment.
-Its default is relaxed. A domain match here says nothing about which
-policy the domain published, SPF or the receiver's delivery decision.
+From is the field that attackers write. The rule takes what ordinary mail has, and nothing that two programs could
+read in two ways. It is a part of [RFC 5322, section 3.4](https://www.rfc-editor.org/rfc/rfc5322#section-3.4).
 
-**Relaxed alignment** compares Organizational Domains. It can accept a
-subdomain. It is unrelated to DKIM's relaxed whitespace rules.
-This verifier never infers a common organization from a shared suffix.
-Two customers such as `alice.host.example` and `bob.host.example` might
-control separate keys. Mistaking them for one owner can approve another
-customer's mail. Refusing a legitimate subdomain costs manual review.
+- **One From field** in the whole header, signed once. In every field, whitespace before the colon, control characters
+  and lines of only whitespace make From unclear. So does a folded line that begins with `From:` and has an `@`
+  before the next `;`, since some programs take it for a field.
+- **At most 998 bytes,** and no second colon.
+- **`name <address>`, `address`, or the old `address (name)`,** with nothing behind it.
+- **The address:** letters, digits and `_ + - ' =` in parts between single dots, at most 64 bytes. Then one `@`, and a domain
+  of two or more labels, at most 253 bytes. No quotes, comments inside, routes, groups, lists or numbers in brackets.
+- **The name:** printable ASCII without `" < > @ \`, and without quotes around it also none of `( ) , : ; [ ]`. In quotes it can be
+  the address itself, since some programs write that.
+- **Encoded words** (`=?utf-8?B?...?=`) are decoded, only to look for `@`, `<`, `>` and control characters. With one of these From is
+  unclear. So it is for character sets in which an ASCII byte can be half of a character, such as ISO-2022-JP, Shift_JIS, Big5 and GBK.
 
-- [RFC 7489 sections 3.1 and 3.2](https://www.rfc-editor.org/rfc/rfc7489#section-3.1)
-  used a public suffix list. A historical comparison can be replayed
-  against a specified [PSL snapshot](https://publicsuffix.org/list/).
-  Record its source, date, digest and section choices. Include private
-  hosting boundaries and apply wildcard and exception rules. Compare
-  the public suffix plus the adjacent label on its left for each name.
-  A suffix by itself has no such label. An old or incomplete list can
-  miss a new tenant boundary. No age threshold guarantees completeness.
-  Describe the result relative to the snapshot. Do not promote it to
-  status 0. Policy selection would also need the applicable DMARC record.
-- [RFC 9989 section 4.10](https://www.rfc-editor.org/rfc/rfc9989#section-4.10)
-  (DMARCbis, May 2026) supersedes RFC 7489. Policy discovery and
-  organizational boundaries are distinct. A policy at the exact author
-  domain can settle policy discovery and still leave the boundary open.
-  With no applicable policy DMARC does not apply.
-- For relaxed alignment walk from the author domain and each relevant
-  signer as needed. Query `_dmarc` at the full name, then its ancestors,
-  keeping at most seven rightmost labels for the next step. At most
-  eight queries per walk. Discard wrong versions and discard competing
-  DMARC records at a name. Apply the RFC's validity and stopping rules.
-  A valid `psd=n` identifies the organization. An ancestor with `psd=y`
-  puts the boundary one label below it. Otherwise use the valid record
-  with the fewest labels, falling back to the starting domain if no
-  boundary was found. See [section 4.10.2](https://www.rfc-editor.org/rfc/rfc9989#section-4.10.2).
-- Offline replay would need a trusted capture at receipt of the relevant
-  TXT record sets including aliases, negative answers (NODATA or NXDOMAIN),
-  TTLs, query times and validation status. Keep transient errors distinct
-  from absence. Missing, expired at evaluation time or conflicting evidence
-  should leave the offline answer unknown. A single TXT line beside the
-  DKIM keys generally cannot establish both boundaries. This program
-  accepts no DMARC data and performs no DNS walk.
+An address outside ASCII is unclear, and the program names the characters, such as `U+0430 CYRILLIC SMALL LETTER A`.
+[RFC 8616](https://www.rfc-editor.org/rfc/rfc8616) addresses are not supported.
 
-For receiver policy, see [mailauth](https://github.com/postalsys/mailauth),
-[authheaders](https://github.com/ValiMail/authentication-headers) and
-[OpenDMARC](https://github.com/trusteddomainproject/OpenDMARC).
-Their address handling differs. [The comparison runner](../tests/mail/from_judges.py)
-sets strict alignment with local records.
+**The name is never judged.** `"Your Bank" <x@evil.example>`, signed by `evil.example`, is `WHOLE`. So are a domain as
+name, letters that look like others, and a name so long that a window hides the address. Read the address that the
+program prints.
+
+## Where mail programs disagree
+
+Two studies tried such mails in many programs. Programs have changed since then.
+
+| From | What they saw |
+|---|---|
+| Two From fields | Servers checked the upper one. iCloud's page and Windows Mail showed the lower one, macOS Mail both. [Chen et al. 2020, section 5.1](https://www.usenix.org/system/files/sec20-chen-jianjun.pdf) |
+| Two addresses | Tutanota's server took the upper one and its page showed the lower one. Gmail and Mail.ru refused the mail. The same, section 5.2 |
+| An address in an encoded word, before the real one | Gmail's page, Outlook's page, and Apple Mail on macOS and iOS showed the encoded one. The same, figure 8b |
+| `<x@evil.example>a@bank.example` | Thunderbird on Linux showed the bank. The same, figure 8f |
+| No From, but Resent-From or Sender | Gmail's page showed Resent-From, six others Sender. The same, section 5.1 |
+| Control characters and Unicode that end a text early | Several services checked one part and showed another. [Shen et al. 2021, section 4.2](https://www.usenix.org/system/files/sec21summer_shen-kaiwen.pdf) |
+
+An address as the *name* is another matter. Thunderbird decided in 2017 to go on showing it, with the real address
+beside it ([bug 1423440](https://bugzilla.mozilla.org/show_bug.cgi?id=1423440)). Where only the name is shown, as often on phones, people
+see just the lie. That is why such a name is `UNCLEAR` here, unless it equals the address.
+
+## What this is not
+
+It is no DMARC check. It doesn't know what policy a domain has published, and doesn't look at SPF.
+[mailauth](https://github.com/postalsys/mailauth), [authheaders](https://github.com/ValiMail/authentication-headers) and
+[OpenDMARC](https://github.com/trusteddomainproject/OpenDMARC) do that where mail arrives.
+[A test](../tests/mail/from_judges.py) compares our answers with the first two.

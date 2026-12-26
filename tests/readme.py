@@ -1,4 +1,4 @@
-"""Checks that README.md shows the example as its file has it, that each call it shows prints just that, and that it
+"""Checks that docs/library.md shows the example as its file has it, that each call in README.md prints just that, and that it
 names no option that the program doesn't have.
 
     python3 tests/readme.py [PROGRAM]
@@ -12,11 +12,11 @@ import sys
 root = Path(__file__).resolve().parent.parent
 text = (root / "README.md").read_text()
 
-blocks = re.findall(r"<!-- example: (\S+) (\d+)-(\d+) -->\n```\w*\n(.*?)```\n", text, re.DOTALL)
+blocks = re.findall(r"<!-- example: (\S+) (\d+)-(\d+) -->\n```\w*\n(.*?)```\n", (root / "docs/library.md").read_text(), re.DOTALL)
 assert len(blocks) == 1, blocks
 for name, first, last, shown in blocks:
     lines = (root / name).read_text().splitlines(keepends=True)
-    assert "".join(lines[int(first) - 1:int(last)]) == shown, f"README.md does not show {name} as it is"
+    assert "".join(lines[int(first) - 1:int(last)]) == shown, f"docs/library.md does not show {name} as it is"
 
 usage = re.search(r'USAGE: &str = "\\\n(.*?)\n";', (root / "cli/src/main.rs").read_text(), re.DOTALL)[1]
 calls = re.findall(r"^(?:\$ )?(dkim-check .*)", text, re.MULTILINE)

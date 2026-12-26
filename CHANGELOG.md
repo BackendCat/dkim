@@ -1,25 +1,26 @@
 # Changelog
 
-## 0.2.0-dev - unreleased
+## 0.2.0 - 2026-12-26
 
-- Breaking change for verification scripts. Status 0 now needs one strong
-  signature with complete coverage and a [matching From](docs/from.md).
-  The change is deliberate. Treating a signature from an unrelated domain
-  as success let scripts accept a false claim about the sender.
-- Status 6 means complete coverage with another domain (`OTHER`) or no
-  single supported address (`UNCLEAR`). A mailing list or legitimate
-  subdomain may get 6. A weak key needs alignment to get 4. Partial
-  coverage still gives 3. A nonzero status does not establish forgery.
-- `--by` still filters by signing domain. It never waives alignment.
-  To inspect coverage independently use `View::whole()` in the library.
-  `View::author()` gives the field number, local part, domain and match
-  when the address has a supported reading.
+**Breaks scripts: status 0 now also needs that the signature is by the domain in From.** In 0.1.0, any domain could sign and get 0.
+
+- **What a script sees.** A mail that gave 0 or 4 can now give:
+  - 4 with the new word `NEAR`: the signer is a domain above or below, as `mail.shop.example` for `shop.example`. 4 still means `WEAK` too, so read the
+    word if you need to tell them apart;
+  - 3, if a stranger's signature gave the 0 and the one that fits From leaves out a part;
+  - 6, a new status: another domain signed (`OTHER`, as for most mailing lists), or From has no single clear address (`UNCLEAR`).
+- **What to do.** If you took 0 and 4 as good, you can go on, and strangers no longer pass. If you took every other status as an alarm, expect 6 for
+  honest mail from lists and sending services. Statuses 1, 2, 3 and 5 mean what they meant.
+- With `--by DOMAIN` the domain in From counts too. `--by` a sending service gives 6 for a mail from its customer.
+- Each signature gets a line with the address in From and how the signer stands to it. [The rule](docs/from.md).
+- Library: `View::author()` gives the address and a `Signer`: `Same`, `Above`, `Below` or `Other`. `View::whole()` is as before and doesn't look at From.
+- New proofs: the address is the one in the only From field, which is signed, and the domains stand to each other as it says.
 
 ## 0.1.0 - 2026-12-26
 
-Initial release. [docs/guarantees.md](docs/guarantees.md) lists what it promises, and what holds each promise.
+The first version. [docs/guarantees.md](docs/guarantees.md) lists what it promises, and what holds each promise.
 
-- `dkim-check` says for each DKIM signature of a mail what it covers and what it doesn't. Status 0 requires a signature covering the
+- `dkim-check` says for each DKIM signature of a mail what it covers and what it doesn't. Its status is 0 only if one signature covers the
   whole body and each From, Sender, Reply-To, To, Cc, Subject and Date.
 - It verifies rsa-sha256 with keys from 1024 to 4096 bits, and ed25519-sha256. An RSA key below 2048 bits is named as weak.
 - It reads key records as `dig` prints them, and names what to ask `dig` for. It never uses the network itself.

@@ -26,7 +26,7 @@ commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` and with its compiler in `ratt
 
 ```sh
 bazel build //...                 # with all proofs
-bazel test //tests/mail           # 195 mails, each judged again by check.py from the mail alone
+bazel test //tests/mail           # 218 mails, each judged again by check.py from the mail alone
 python3 tests/planted.py          # plants faults, which the proofs or the mails have to notice
 python3 tests/readme.py bazel-bin/cli/dkim-check
 python3 tests/mail/records.py bazel-bin/cli/dkim-check   # damaged key records
@@ -47,10 +47,10 @@ python3 tests/corpora.py bazel-bin/cli/dkim-check .cache/corpora  # the signed m
 `tests/mail/prepare.py FOLDER` makes `cases.json` anew, with new keys. FOLDER has the texts of RFC 6376 and RFC 8463 from the RFC Editor, named `6376` and `8463`.
 
 For [the From rule](docs/from.md), `python3 tests/planted.py --from`
-selects ten faults. The signed mail comparison uses a fixed seed and
+selects 17 faults. The signed mail comparison uses a fixed seed and
 ephemeral keys. It supplies local TXT records including strict DKIM
 alignment. The two DKIM checks must pass. Mailauth must also agree on
-supported addresses. The test checks the specific difference for
+clear addresses. The test checks the specific difference for
 authheaders 0.16.3, which stops a domain at a hyphen. The runner prints
 the results for unsupported forms separately. In the mailauth column,
 `unreadable` denotes no DMARC status in the response.

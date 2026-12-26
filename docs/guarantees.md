@@ -1,7 +1,7 @@
 # What dkim promises
 
-The rows are about version 0.2.0-dev. *Proof*: AnTT checked the theorem that is named, for every input. [proof.md](proof.md) says what the
-theorems say. Tests are in `tests/`; `cases.json` holds 195 mails by name, and `check.py` works out from the mail alone what may be said of each.
+The rows are about version 0.2.0. *Proof*: AnTT checked the theorem that is named, for every input. [proof.md](proof.md) says what the
+theorems say. Tests are in `tests/`; `cases.json` holds 218 mails by name, and `check.py` works out from the mail alone what may be said of each.
 
 Every proof has the form "if a signature holds, then ...". A program that refuses everything would keep them all. That good mail is taken is
 a row of its own, held by tests.
@@ -18,8 +18,9 @@ a row of its own, held by tests.
 | A signature by an RSA key holds only with the full PKCS #1 v1.5 encoding, and with an odd modulus of 1024 to 4096 bits | proof; 6202 cases of Wycheproof; 10 or 11 wrong encodings each at 1024, 1536 and 2048 bits, judged by OpenSSL | `Valid` in `rsa/specs`; `cases.json: rsa-1024-tail` and others |
 | An RSA key below 2048 bits is named as weak | proof for `rsa::weak`; tests for the word and the status | `rsa/src/lib.rt`; `rsa-2047-e65537` |
 | No signature holds without a signed From field | proof | `Covers`; `no-from` |
-| A reported address belongs to the unique signed From and the reported match uses that signature's d= | proof for both forms, tests for framing and display | [Reading, Original, Fits and same_reading](proof.md#a-matching-from) |
-| Status 0 needs full coverage, a strong key and an exact [From match](from.md) in one signature | tests for the conjunction and exit status | `check.py`, `from_judges.py`, `readme.py` |
+| The address that is printed is the one in the only From field, and that field is signed | proof for the field, the reading and its one result; tests for broken headers and encoded words | [`Reading`, `Original`, `same_reading`](proof.md#a-matching-from); `two-signed, hidden-fold, word-angle` |
+| "same domain" is said only if `d=` equals the domain of this address, and "above" or "below" only if one is the other with labels and a dot before it | proof for each relation; tests that the right one is asked and printed | `Fits`, `Below`; `above, below, end-of-a-label` |
+| Status 0 needs whole coverage, a strong key and the same domain, all in one signature | tests | `check.py: coverage`, `separate-signers`, `near-and-part`, `from_judges.py` |
 
 **Notice what is missing**
 
@@ -69,10 +70,9 @@ a row of its own, held by tests.
 
 ## What we do not promise
 
-- **Who used the signing domain.** Status 0 compares the signed From domain.
-  It cannot authenticate the local account or display name. Someone can sign
-  with their own domain and put a bank's name beside their own address.
-  Use `--by` to require an expected domain. There is no DMARC policy evaluation.
+- **Who wrote it.** The domain answers for the mail, not the person before the `@`. The name beside the address is never judged: anybody can sign
+  with a domain of their own and write a bank's name there. `--by` asks for the domain that you expect. No DMARC policy is looked at.
+- **That `NEAR` is one owner.** Some hosts give names below theirs to anybody. See [the four answers](from.md#the-four-answers).
 - **That the mail was meant for you, or is new.** A signed mail can be sent again to anybody. Look at To and Date.
 - **That a key fetched today says something about an old mail.** `revoked` and `no-key` don't mean forged. A signature that holds with a key whose
   secret was published later proves nothing. Keep the record that you got with the mail.
@@ -80,4 +80,4 @@ a row of its own, held by tests.
   The program names it, without another status.
 - **The mail byte for byte.** Relaxed signatures ignore folds, runs of spaces and empty lines at the end. The view shows the signed form.
 - **That a refused mail is forged.** Mailing lists and some servers change mails.
-- **Internationalised names (RFC 8616)** in Unicode. See [the ASCII rule](from.md#letters).
+- **Addresses outside ASCII (RFC 8616).** They are `UNCLEAR`. See [which From is clear](from.md#which-from-is-clear).
