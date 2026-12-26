@@ -3,8 +3,11 @@
 The public mail fixtures and their joined records are in
 `mail/cases.json`. The builder target `//tests/mail` runs the compiled
 command in both output modes. For each passing view the Python judge
-reconstructs header selection, checks every omitted index and hashes the
-bytes from the escaped output. It uses the Python standard library.
+reconstructs header selection, checks every omitted index and computes
+the canonical fields, erased signature and body independently. It checks
+the displayed bytes, prefix length, total length and digest. The base
+case also checks the README example, a 1 MiB unsigned suffix and a
+malformed key file. The judge uses the Python standard library.
 
 To regenerate the mail fixtures, install dkimpy 1.1.8, PyNaCl and
 cryptography in a disposable Python environment and mailauth 8.2.3 for

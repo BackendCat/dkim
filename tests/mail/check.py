@@ -17,6 +17,27 @@ def unescape(line):
                   line.encode("ascii"))
 
 
+def canonical_field(field, mode, active=False):
+    name, value = field.split(b":", 1)
+    if active:
+        value = re.sub(rb"(^|;)([ \t\r\n]*b[ \t\r\n]*=)[^;]*", rb"\1\2", value)
+    if mode == b"simple":
+        return name + b":" + value
+    unfolded = value.replace(b"\r\n", b"")
+    return name.strip().lower() + b":" + re.sub(rb"[ \t]+", b" ", unfolded).strip(b" ")
+
+
+def canonical_body(body, mode):
+    lines = body.split(b"\r\n")
+    if mode == b"relaxed":
+        lines = [re.sub(rb"[ \t]+", b" ", line).rstrip(b" ") for line in lines]
+    while lines and not lines[-1]:
+        lines.pop()
+    if not lines and mode == b"relaxed":
+        return b""
+    return b"\r\n".join(lines) + b"\r\n"
+
+
 def coverage(wire, text):
     headers = wire.split(b"\r\n\r\n", 1)[0]
     raw = re.split(b"\r\n(?![ \t])", headers.rstrip(b"\r\n"))
@@ -34,6 +55,8 @@ def coverage(wire, text):
                     sig.split(b":", 1)[1].split(b";") if part.strip())
         tags = {k.strip(): v.strip() for k, v in tags.items()}
         assert tags[b"b"] == b""
+        modes = tags.get(b"c", b"simple").split(b"/")
+        assert sig == canonical_field(raw[index], modes[0], active=True), block
         slots = dict(enumerate(names))
         del slots[index]
         chosen = []
@@ -46,13 +69,15 @@ def coverage(wire, text):
         for i, name in chosen:
             assert lines[3 + shown] == f"signed #{i} {name.decode()}", block
             field = unescape(lines[4 + shown][8:])
-            assert field.split(b":", 1)[0].rstrip().lower() == name, block
+            assert field == canonical_field(raw[i], modes[0]), block
             shown += 2
         assert lines[3 + shown:-1] == [f"unsigned #{i} {name.decode()}" for i, name in slots.items()], block
         assert lines[-1].startswith("  body ")
         body = unescape(lines[-1][7:])
         assert hashlib.sha256(body).digest() == base64.b64decode(tags[b"bh"])
         length, total = map(int, re.search(r"body=(\d+)/(\d+)", lines[0]).groups())
+        full = canonical_body(wire.partition(b"\r\n\r\n")[2], (modes + [b"simple"])[1])
+        assert total == len(full) and body == full[:length], block
         assert len(body) == length == int(tags.get(b"l", total)) <= total
         assert f"unsigned-body=[{length},{total})" in lines[0]
 
@@ -77,6 +102,17 @@ def check(binary, item, folder):
         quiet = subprocess.check_output(args[:-1], input=item["wire"].encode("latin1"), timeout=15)
         assert b"hello" not in quiet and b"event" not in quiet
         assert "hello" in text and "event" in text
+        # The README example combines two independent omissions.
+        sample = b"Subject: extra\r\n" + item["wire"].encode() + b"bye\r\n"
+        summary = subprocess.check_output(args[:-1], input=sample, timeout=15)
+        assert b"pass #1" in summary and b"unsigned #0 subject" in summary
+        assert b"body=7/12 unsigned-body=[7,12)" in summary
+        large = item["wire"].encode() + (b"q" * 254 + b"\r\n") * 4096
+        visible = subprocess.check_output(args, input=large, timeout=15)
+        assert b"body=7/1048583" in visible and b"q" * 100 not in visible
+        path.write_text("broken record\n")
+        bad = subprocess.run(args, input=sample, capture_output=True, timeout=15)
+        assert bad.returncode == 2 and not bad.stdout
 
 
 def main():
