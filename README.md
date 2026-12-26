@@ -3,10 +3,13 @@
 Your invoice says the bank account has changed, but the email passed DKIM.
 `dkim-check` shows which headers and how much of the message the signature leaves unsigned.
 
+Even `WHOLE` only ties the signed text to a domain. It cannot identify a person or confirm a payment instruction.
+Old mail can be replayed. An unsigned Content-Type can change what you see.
+
 To use it in your own Rattle project, copy the [complete example](docs/first-use.md) and build it. Before you move to a newer version, read [what can change](docs/guarantees.md#using-another-release).
 
 The command uses a [Rattle](https://github.com/anthropics/rattle) library. For a valid signature, its proofs cover the signed text, unsigned fields and byte counts after DKIM normalizes the body.
-The proved decision can only turn a failure into success for one counted signature with full coverage, a strong key and the same domain as From.
+The decision rule requires one signature that counts and meets all three conditions for success. It must cover the body and the fields listed below, use a strong key and match the domain in From.
 
 [![proved build](https://github.com/BackendCat/dkim/actions/workflows/proved.yml/badge.svg)](https://github.com/BackendCat/dkim/actions/workflows/proved.yml)
 [![Rattle at commit 3237c14](https://img.shields.io/badge/Rattle-3237c14-5cc8b8)](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56)
@@ -59,7 +62,7 @@ For these files set `file` as in [Download and check](docs/portable.md#download-
 
 ### Proved build
 
-For x86-64 Linux. The last line checks the mail from above and gives the same answer:
+For x86-64 Linux. The last line checks the mail from above and gives the same answer. Expect status 3 for the unsigned text.
 
 <!-- script -->
 ```sh
@@ -75,14 +78,19 @@ curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.3.1/dkim-chec
 
 ## Use
 
-You need the mail as it arrived, with all its header fields: most mail programs have "Save as" or "Show original" for it. The keys are in DNS, and `dig` fetches them:
+You need the mail as it arrived, with all its header fields: most mail programs have "Save as" or "Show original" for it. Save it as `mail.eml` in a new folder. Use `dig` with a trusted DNS resolver.
+In Bash, this checks the message only if the lookup command succeeds. It refuses to overwrite saved keys.
 
 ```sh
-dkim-check --names mail.eml | dig +noall +answer -f - > mail.keys
+(
+  set -o pipefail
+  set -o noclobber
+  dkim-check --names mail.eml | dig +noall +answer -f - > mail.keys
+) &&
 dkim-check mail.keys mail.eml
 ```
 
-**Get the keys when the mail arrives, and keep `mail.keys` beside it.** Domains remove their keys, so a key fetched today can fail a real mail of last year. Some also publish old secret keys, and then a mail that fits one proves nothing. If a signature has an end date, `--time SECONDS` says when the mail arrived.
+**Get the keys when the mail arrives, and keep `mail.keys` beside it.** Domains remove their keys, so a key fetched today can fail a real mail of last year. Some domains even publish old secret keys. Anyone can then sign new mail with those keys. The program checks dates against the clock now. Use `--time SECONDS` for a known arrival time in Unix seconds.
 
 If forwarding broke a signature, compare the received copy with the one before forwarding.
 
@@ -94,7 +102,9 @@ Standard error names changed fields and the first differing body byte, counting 
 **Only received.eml is verified.** A difference may be in unsigned text.
 [What the comparison includes](docs/forwarding.md#compare-two-copies).
 
-In a script, say whose signature you want:
+In a script, give the signing domain you expect and check the exit status.
+The program prints every signature, even when `--by` excludes it. A printed `WHOLE` alone can mislead.
+Give `--by` and `--time` at most once each. With several valid values the last valid value wins.
 
 ```sh
 dkim-check --by shop.example mail.keys mail.eml > verdict.txt
@@ -112,17 +122,17 @@ dkim-check --by shop.example mail.keys mail.eml > verdict.txt
 | 1 | `FAILS`, `NONE`, `UNSIGNED`, `UNREADABLE` | Nothing holds. |
 | 2 | | The call is wrong, or a file can't be read or written. |
 
-If several hold, the upper row counts. No status means "forged". With `--by`, other signatures are printed and don't count. `--show` prints the signed text, without what was added.
+Of the signatures that count, the first matching row in the table sets the status. No status means "forged". `--show` prints the signed text, without what was added.
 
 **In 0.1.0, status 0 didn't look at From.** [What changed](CHANGELOG.md) says what to do with a script.
 
-Honest mail gives all of these. A post to a mailing list that adds a footer has 6: the author's signature fails, and the list's is by another domain. [How often is it which](docs/from.md#how-often-is-it-which), and [what forwarding does](docs/forwarding.md).
+Even genuine mail can fail these checks. The example list adds a footer and gives status 6 because the author's signature fails, and the list's is by another domain. [How often each result occurs](docs/from.md#how-often-is-it-which), and [what forwarding does](docs/forwarding.md).
 
 **A signature is by a domain, not by a person,** and the name beside the address is never judged: `"Your Bank" <x@evil.example>`, signed by `evil.example`, is `WHOLE`. Read the address that is printed. [How the two domains are compared](docs/from.md).
 
 ## The library
 
-`dkim::verify` hands you a `Verdict` for each signature. If it holds, its `View` has the text that was verified, the fields that weren't, and the address in From with how the signer stands to it. [An example, and the lines for `MODULE.bazel`](docs/library.md).
+`dkim::verify` hands you a `Verdict` for each signature. If it holds, its `View` has the text that was verified, the fields that weren't, and the address in From along with the relationship between its domain and the signing domain. [An example, and the lines for `MODULE.bazel`](docs/library.md).
 
 ## Guarantees
 
@@ -130,7 +140,7 @@ In a build with proofs, AnTT checks that for every mail, key record and time:
 
 - **What a view shows was signed.** Its fields and its body are what the key of the record verified, taken from this mail by the rules of RFC 6376.
 - **Nothing is left out in silence.** `unsigned` is true for exactly the fields that are not signed, and the length of the whole body is right.
-- **`whole` is true only if** the whole body and each field that readers see are covered.
+- **`whole` is true only if** the whole body and each field listed in the status table for `WHOLE` are covered.
 - **The address is the signed one.** It stands in the only From field, and is compared with the domain that signed.
 
 This is true *if* a signature holds. That a good one holds is tested, with 30,000 made-up mails against dkimpy and mailauth. Each step from a finding to a word and status is proved. Tests cover record selection, encoded names, reasons, the inputs to that step and passing the status to the caller. [Each promise and what holds it](docs/guarantees.md).
