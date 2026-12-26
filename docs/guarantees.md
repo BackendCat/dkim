@@ -13,16 +13,19 @@ a row of its own, held by tests.
 | Supply bytes, time and trustworthy key records. | caller and system trusted |
 | Frame the mail, choose records and pass fields to the checks. | tested |
 | Check a signature, signed fields, coverage, strength and From alignment. | proved for the inputs of the functions below |
-| Turn the view or failure into one finding. Decide whether it counts for `--by`. | tested |
-| Choose the word and update the best status for that finding. | proved by [consider](../cli/decision/src/lib.rt) |
+| Turn the view or failure into one finding. Supply the normalized domains. | tested |
+| Compare the domains, choose the word and update the best status. | proved by [consider](../cli/decision/src/lib.rt) |
 | Start at 1, visit every result, print, handle write failures and exit. | tested, with system calls trusted |
 
-The word describes the current signature even if it does not count.
+A finding counts exactly if the requested domain is empty (no `--by`)
+or equals the supplied signing domain byte for byte. A failure without
+a domain supplies an empty one. The word describes the current
+signature even if it does not count.
 A counted result competes with the previous status in this order, best
 first. WHOLE gives 0, WEAK or NEAR 4, PART 3, OTHER or UNCLEAR 6, a
 missing key 5 and other failures 1. Both kinds of failure say FAILS.
 A step introduces 0 exactly when a counted signature holds, covers
-the whole, has the same domain and is strong. A wrong domain comparison
+the whole, has the same domain and is strong. A wrong input domain
 or an incorrect starting status can still produce a false yes.
 
 ## Promises
@@ -49,7 +52,7 @@ or an incorrect starting status can still produce a false yes.
 | The view gives the covered and total byte counts after body canonicalization. A trailing empty line can leave both counts unchanged | proof; tests for the program | `Covers`; `tail` |
 | `whole` requires that the body and each From, Sender, Reply-To, To, Cc, Subject and Date is covered | proof for `whole`; tests for the word and the status | `evidence::whole`, `check.py: coverage` |
 | With two readable copies and working output, `--compare` reports changed field names and body offsets on standard error. Only the received copy determines the verdict. | tests | `tests/mail/compare.py`, `check.py: copies` |
-| With `--by DOMAIN`, a signature by somebody else never counts | tests | `check.py: files` |
+| With `--by DOMAIN`, a signature by somebody else never counts | proof for the comparison, tests for the command | `check.py: files` |
 | A reason tells apart: the body was changed, a signed field was changed, expired, from the future, no key, key taken back, key only for tests | tests. No proof covers the reasons | `changed-body, changed-header, expired, not-yet, revoked, testing` |
 
 **Good mail is taken**

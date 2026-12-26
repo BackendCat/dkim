@@ -54,7 +54,9 @@ might display.
 ## The word and status in check mode
 
 [grade](../cli/decision/specs/Lib.antt) assigns a word and a status to
-a single finding. The word is a list of ASCII bytes. If this finding
+a single finding. The word is a list of ASCII bytes. The comparison
+counts the finding if and only if the supplied pin is empty or matches
+the signing domain exactly. The CLI normalizes both names. If the finding
 counts, `best` chooses between its status and the previous one. Otherwise
 the status stays the same. [consider](../cli/decision/src/lib.rt) proves
 both results and that zero comes only from an earlier zero or one
