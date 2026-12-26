@@ -1,7 +1,7 @@
 # What dkim promises
 
-The rows are about version 0.4.0. *Proof*: AnTT checked the theorem that is named, for every input. [proof.md](proof.md) says what the
-theorems say. Tests are in `tests/`; `cases.json` holds 218 mails by name, and `check.py` works out from the mail alone what may be said of each.
+In 0.4.0, *proof* means AnTT checked the [theorem](proof.md) for all inputs.
+For 218 cases in `tests/mail/cases.json`, `check.py` checks coverage and status using the mail, keys, time, program output and expected results.
 
 The signature proofs have the form "if a signature holds, then ...". A program that refuses everything would keep them all. That good mail is taken is
 a row of its own, held by tests.
