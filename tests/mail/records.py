@@ -58,8 +58,9 @@ def main():
             else:  # A line of dig.
                 keys.write_bytes(damage(rng, line.encode()) + b"\n")
             run = subprocess.run([program, "--by", "bulkmail.example", keys, EXAMPLES / "newsletter.eml"], capture_output=True, timeout=20)
-            assert run.returncode in (0, 1, 2, 5), (run.returncode, run.stderr, keys.read_bytes())
-            if run.returncode == 0:
+            assert run.returncode in (1, 2, 5, 6), (run.returncode, run.stderr, keys.read_bytes())
+            if run.returncode == 6:
+                assert run.stdout.startswith(b"OTHER field"), run.stdout
                 text = keys.read_bytes()
                 p = re.search(rb"p\s*=([^;]*)", re.sub(rb'"\s*"|\\(?=\D)', b"", text))[1]
                 assert base64.b64decode(re.sub(rb"[^A-Za-z0-9+/=]", b"", p)) == der, text

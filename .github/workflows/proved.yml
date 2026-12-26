@@ -73,11 +73,12 @@ jobs:
           (cd .scratch/release && sha256sum -c ./*.sha256)
           tar -xf .scratch/release/*.tar.gz -C "$RUNNER_TEMP"
           program="$RUNNER_TEMP/dkim-check-$VERSION-linux-x86_64/dkim-check"
-          python -m pip install --quiet dkimpy==1.1.8 PyNaCl==1.6.2 cryptography==51.0.1
+          python -m pip install --quiet dkimpy==1.1.8 PyNaCl==1.6.2 cryptography==51.0.1 authheaders==0.16.3
           npm install --silent --prefix .cache/node mailauth@8.2.3
           export NODE_PATH=$PWD/.cache/node/node_modules
           python tests/readme.py "$program"
           python tests/mail/judges.py "$program" 5000
+          python tests/mail/from_judges.py "$program" 20000
           python tests/mail/records.py "$program" 5000
           python tests/hostile.py "$program"
           python tests/corpora.py "$program" .cache/corpora
