@@ -4,6 +4,7 @@ Your invoice says the bank account has changed, but the email passed DKIM.
 `dkim-check` shows which headers and how much of the message the signature leaves unsigned.
 
 The command uses a [Rattle](https://github.com/anthropics/rattle) library. For a valid signature, its proofs cover the signed text, unsigned fields and byte counts after DKIM normalizes the body.
+The proved decision can only turn a failure into success for one counted signature with full coverage, a strong key and the same domain as From.
 
 [![proved build](https://github.com/BackendCat/dkim/actions/workflows/proved.yml/badge.svg)](https://github.com/BackendCat/dkim/actions/workflows/proved.yml)
 [![Rattle at commit 3237c14](https://img.shields.io/badge/Rattle-3237c14-5cc8b8)](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56)
@@ -122,7 +123,7 @@ In a build with proofs, AnTT checks that for every mail, key record and time:
 - **`whole` is true only if** the whole body and each field that readers see are covered.
 - **The address is the signed one.** It stands in the only From field, and is compared with the domain that signed.
 
-This is true *if* a signature holds. That a good one holds is tested, with 30,000 made-up mails against dkimpy and mailauth. The choice of the record, the look into encoded names, the reasons, the words and the status are tested, not proved. [Each promise and what holds it](docs/guarantees.md).
+This is true *if* a signature holds. That a good one holds is tested, with 30,000 made-up mails against dkimpy and mailauth. Each step from a finding to a word and status is proved. Tests cover record selection, encoded names, reasons, the inputs to that step and passing the status to the caller. [Each promise and what holds it](docs/guarantees.md).
 
 ## Limits
 

@@ -51,9 +51,18 @@ readings under this rule cannot both exist. This is a soundness claim.
 It does not assert completeness for RFC 5322 or what another parser
 might display.
 
+## The word and status in check mode
+
+[grade](../cli/decision/specs/Lib.antt) assigns a word and a status to
+a single finding. The word is a list of ASCII bytes. If this finding
+counts, `best` chooses between its status and the previous one. Otherwise
+the status stays the same. [consider](../cli/decision/src/lib.rt) proves
+both results and that zero comes only from an earlier zero or one
+counted, whole, strong signature by the same domain.
+
 ## Where the proof ends
 
-`src/` and `cli/` have no theorems. There, tests hold:
+Tests cover these steps in `src/` and `cli/src/`.
 
 - which record belongs to a signature, and the tags of the record besides k and p;
 - the tags i, q and z, and the form of a domain;
@@ -61,7 +70,7 @@ might display.
 - passing the raw fields of this mail, the header framing checks, the look
   into encoded words, which of the two names `below` is asked about, and the
   conversion of the proved result to `View::author()`;
-- the limits, the reasons, the words and the status.
+- the limits, the reasons, the inputs to each decision, printing and the process exit status.
 
 A reader who agrees with the definitions in `evidence/specs`, `syntax/specs`, `wire/specs`, `rsa/specs` and `third_party/hognose/specs` needs none of the code beside them. For
 example, if `lower` in `wire/specs` had the wrong letters, the proofs would hold all the same. The tests with other programs are there for this.

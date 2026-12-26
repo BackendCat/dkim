@@ -3,8 +3,27 @@
 The rows are about version 0.3.0. *Proof*: AnTT checked the theorem that is named, for every input. [proof.md](proof.md) says what the
 theorems say. Tests are in `tests/`; `cases.json` holds 218 mails by name, and `check.py` works out from the mail alone what may be said of each.
 
-Every proof has the form "if a signature holds, then ...". A program that refuses everything would keep them all. That good mail is taken is
+The signature proofs have the form "if a signature holds, then ...". A program that refuses everything would keep them all. That good mail is taken is
 a row of its own, held by tests.
+
+## From a message to exit status
+
+| Step in check mode | How we know |
+|---|---|
+| Supply bytes, time and trustworthy key records. | caller and system trusted |
+| Frame the mail, choose records and pass fields to the checks. | tested |
+| Check a signature, signed fields, coverage, strength and From alignment. | proved for the inputs of the functions below |
+| Turn the view or failure into one finding. Decide whether it counts for `--by`. | tested |
+| Choose the word and update the best status for that finding. | proved by [consider](../cli/decision/src/lib.rt) |
+| Start at 1, visit every result, print, handle write failures and exit. | tested, with system calls trusted |
+
+The word describes the current signature even if it does not count.
+A counted result competes with the previous status in this order, best
+first. WHOLE gives 0, WEAK or NEAR 4, PART 3, OTHER or UNCLEAR 6, a
+missing key 5 and other failures 1. Both kinds of failure say FAILS.
+A step introduces 0 exactly when a counted signature holds, covers
+the whole, has the same domain and is strong. A wrong domain comparison
+or an incorrect starting status can still produce a false yes.
 
 ## Promises
 
@@ -20,7 +39,7 @@ a row of its own, held by tests.
 | No signature holds without a signed From field | proof | `Covers`; `no-from` |
 | The address that is printed is the one in the only From field, and that field is signed | proof for the field, the reading and its one result; tests for broken headers and encoded words | [`Reading`, `Original`, `same_reading`](proof.md#a-matching-from); `two-signed, hidden-fold, word-angle` |
 | "same domain" is said only if `d=` equals the domain of this address, and "above" or "below" only if one is the other with labels and a dot before it | proof for each relation; tests that the right one is asked and printed | `Fits`, `Below`; `above, below, end-of-a-label` |
-| Status 0 needs whole coverage, a strong key and the same domain, all in one signature | tests | `check.py: coverage`, `separate-signers`, `near-and-part`, `from_judges.py` |
+| Status 0 needs whole coverage, a strong key and the same domain, all in one signature | proof per decision step, tests for the full command | `check.py: coverage`, `separate-signers`, `near-and-part`, `from_judges.py` |
 
 **Notice what is missing**
 
@@ -57,7 +76,7 @@ a row of its own, held by tests.
 
 | What has to hold | Held by | Where |
 |---|---|---|
-| Two signatures are never added up: a status speaks of one signature | the code: each is judged alone; tests with two | `separate-signers`, `mixed`, `rfc8463` |
+| Two signatures are never added up: a status speaks of one signature | proof for one update, tests with two | `separate-signers`, `mixed`, `rfc8463` |
 | A file of keys that lost lines, or a `dig` that found no server, never makes a signature hold. The status is then 5 | tests with an empty file, and once by hand with `dig` and no server | `check.py: files` |
 | A verdict that can't be written is status 2, not 0 | tests | `check.py: files` |
 
