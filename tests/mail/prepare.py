@@ -16,12 +16,12 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 HERE = Path(__file__).parent
 CASES = []
-NOW = int(time.time())
+NOW = int(time.time()) + 120
 OWNER = "test._domainkey.example.org"
 
 
 def case(name, wire, keys, passes, *expected, hidden=(), now=NOW, oracle=True):
-    CASES.append(dict(name=name, wire=wire.decode("ascii"), keys=keys, now=now,
+    CASES.append(dict(name=name, wire=wire.decode("latin1"), keys=keys, now=now,
                       passes=passes, expected=expected, hidden=hidden, oracle=oracle))
 
 
@@ -40,7 +40,10 @@ def examples(folder):
     old = mail(6376, 3596, 3617)
     simple = old.split(b"\r\n\r\n", 1)[1]
     assert base64.b64encode(hashlib.sha256(simple).digest()) == b"4bLNXImK9drULnmePzZNEBleUanJCX5PIsDIFoH4KTQ="
-    case("rfc6376", old, {"brisbane._domainkey.example.com": txt(6376, 4018, 4022)}, 0)
+    old_keys = {"brisbane._domainkey.example.com": txt(6376, 4018, 4022)}
+    case("rfc6376-a1", mail(6376, 3543, 3553), {}, 0, "unsigned message", oracle=False)
+    case("rfc6376", old, old_keys, 0, "rsa-policy")
+    case("rfc6376-a3", mail(6376, 3666, 3692), old_keys, 0, "fail #2 rsa-policy")
 
     keys = {"brisbane._domainkey.football.example.com": txt(8463, 324, 324),
             "test._domainkey.football.example.com": txt(8463, 327, 330)}
@@ -99,6 +102,32 @@ def generated():
     case("ed25519", ed + raw, ed_keys, 1, "a=ed25519-sha256")
     case("mixed", ed + signed, {**ed_keys, **keys}, 2, "pass #0", "pass #1")
     custom(seed, ed_keys)
+    pkcs = key.public_key().public_bytes(encoding.Encoding.DER, encoding.PublicFormat.PKCS1)
+    case("bare-rsa", signed, {OWNER.upper() + ".": "p=" + base64.b64encode(pkcs).decode()},
+         1, "d=example.org", oracle=False)
+    for name, bad in [("der-extra", der + b"\0"), ("der-short", der[:-1]),
+                      ("der-oid", der.replace(bytes.fromhex("2a8648"), bytes.fromhex("2a8649")))]:
+        case(name, signed, {OWNER: "p=" + base64.b64encode(bad).decode()}, 0, oracle=False)
+    case("multiple-txt", signed, {**keys, OWNER + ".": keys[OWNER]}, 0, "multiple-keys", oracle=False)
+    case("key-version", signed, {OWNER: keys[OWNER].replace("v=DKIM1; k=rsa", "k=rsa; v=DKIM1")},
+         0, "key-version", oracle=False)
+    case("duplicate-public", signed, {OWNER: keys[OWNER] + "; p=abcd"}, 0, oracle=False)
+    case("extra-hash-star", signed, {OWNER: keys[OWNER] + "; h=*:sha256"}, 0, oracle=False)
+    case("bad-key-flags", signed, {OWNER: keys[OWNER] + "; t=*"}, 0, oracle=False)
+    case("testing", signed, {OWNER: keys[OWNER] + "; t=y"}, 1, "testing=true", oracle=False)
+    case("mixed-errors", b"DKIM-Signature: bad\r\n" + signed, keys, 1, "fail #0", "pass #1", oracle=False)
+    case("bare-lf", signed.replace(b"\r\n", b"\n"), keys, 0, "message-syntax", oracle=False)
+    case("orphan", b" bad\r\n" + signed, keys, 0, "message-syntax", oracle=False)
+    case("bad-name", b"X\r\n : bad\r\n" + signed, keys, 0, "message-syntax", oracle=False)
+    case("nul-header", b"X: bad\x00name\r\n" + signed, keys, 0, "message-syntax", oracle=False)
+    case("non-ascii", sign(sender + b"Subject: \x1b\xff\\\r\n\r\n\x00\xff\r\n"), keys,
+         1, r"\x1b\xff\\", r"\x00\xff", oracle=False)
+    for size, exponent in [(2048, 3), (4096, 65537)]:
+        other = rsa.generate_private_key(public_exponent=exponent, key_size=size)
+        pem = other.private_bytes(encoding.Encoding.PEM, encoding.PrivateFormat.TraditionalOpenSSL,
+                                  encoding.NoEncryption())
+        pub = other.public_key().public_bytes(encoding.Encoding.DER, encoding.PublicFormat.SubjectPublicKeyInfo)
+        case(f"rsa-{size}-e{exponent}", sign(raw), {OWNER: "p=" + base64.b64encode(pub).decode()}, 1)
     case("revoked", signed, {OWNER: "v=DKIM1; p="}, 0, oracle=False)
     case("wrong-owner", signed, {"other._domainkey.example.org": keys[OWNER]}, 0, oracle=False)
     case("wrong-hash", signed, {OWNER: keys[OWNER] + "; h=sha1"}, 0, oracle=False)
@@ -136,6 +165,32 @@ def custom(seed, keys):
     check("wrong-identity", b"i=a@other.example.org.invalid", 0)
     check("parent", b"i=a@sub.example.org", 1)
     check("query", b"q=other", 0)
+    check("query-empty", b"q=bad::dns/txt", 0)
+    check("copy-malformed", b"z=From", 0)
+    check("copy-bad-escape", b"z=Subject:=GG", 0)
+    check("copy-diagnostic", b"z=From:other=40example.org|Subject:copied", 1)
+    check("quoted-identity", b'i="a@b"@example.org', 1)
+    check("bad-local", b"i=a..b@example.org", 0)
+    check("bad-escape", b"i=a=zz@example.org", 0)
+    check("empty-local", b"i=@example.org", 1)
+    check("boundary", b"i=a@notexample.org", 0)
+    check("query-extension", b"q=other/one:dns/txt", 1)
+    check("bad-mode", b"c=relaxed/unknown", 0)
+    check("bad-length", b"l=+7", 0)
+    check("whitespace", b"l=7;  ", 1)
+    check("max-count", b"l=18446744073709551615", 0)
+    check("wrap-count", b"l=18446744073709551623", 0)
+    case("folded-b", sign(b"x=101").replace(b"; b=", b"; b=\r\n ").replace(b"; x=", b" \t; x="),
+         keys, 1, "b=; x=", now=100, oracle=False)
+    case("partial-crlf", sign(b"l=6", b"hello\r"), keys, 1, r"body hello\x0d", oracle=False)
+    case("empty-relaxed", sign(b"c=simple/relaxed", b"").replace(body, b" \t\r\n\r\n"),
+         keys, 1, "body=0/0", oracle=False)
+    case("empty-h", sign(b"l=7", names=b"from:"), keys, 0, oracle=False)
+    case("missing-from", sign(b"l=7", selected=b"").replace(sender, b""), keys, 0, oracle=False)
+    case("active-excluded", sign(b"l=7", names=b"from:dkim-signature"), keys, 1, oracle=False)
+    other = b"DKIM-Signature: bad\r\n"
+    lower = sign(b"l=7", names=b"from:dkim-signature", selected=sender + other)
+    case("signed-prior", other + lower, keys, 1, "signed #0 dkim-signature", "pass #1", oracle=False)
     case("strict-key", sign(b"i=a@sub.example.org"), {k: v + "; t=s" for k, v in keys.items()}, 0, oracle=False)
     case("zero", sign(b"l=0", b""), keys, 1, "body=0/7", hidden=["hello"], oracle=False)
     case("partial", sign(b"l=3", b"hel"), keys, 1, "body=3/7", "hel", hidden=["hello"], oracle=False)
