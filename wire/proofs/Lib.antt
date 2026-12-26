@@ -1,0 +1,12 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound
+from Rattle.wire.crate.needs use bottom-loop-i-init-goal
+from Rattle.core.specs.Lemmas.Auto use with_elements
+from std.List use append_assoc, append-nil
+
+pub ruleset default_tactic = (with_elements, append_assoc, append-nil)
+
+pub bottom-loop-i-init {𝓁} : bottom-loop-i-init-goal {𝓁}
+bottom-loop-i-init known =
+  (omega, λ j after found. absurd (omega (at_bound known.args.names.now j found, known.len-i.ensures.value)))

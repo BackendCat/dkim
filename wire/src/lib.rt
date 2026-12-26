@@ -1,0 +1,120 @@
+//! Canonicalization on network-normal bytes. The parser checks line endings.
+
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { from native.List use get_elem? };
+ghost { from std.List use foldl };
+
+pub fn name(raw: &[u8]) -> Vec<u8>
+    ensures { result ≡ specs.name raw.now }
+{
+    let mut out = Vec::new();
+    for &b in raw {
+        if b != 32 && b != 9 {
+            out.push(if b >= 65 && b <= 90 { b + 32 } else { b });
+        }
+    }
+    out
+}
+
+pub fn field(key: &[u8], value: &[u8], relaxed: bool) -> Vec<u8>
+    ensures { result ≡ specs.field relaxed key.now value.now }
+{
+    if relaxed {
+        let mut out = name(key);
+        out.push(58);
+        let (text, _, _) = scan(value, true, true);
+        out.extend_from_slice(&text);
+        out
+    } else {
+        let mut out = Vec::new();
+        out.extend_from_slice(key);
+        out.push(58);
+        out.extend_from_slice(value);
+        out
+    }
+}
+
+pub fn body(raw: &[u8], relaxed: bool) -> Vec<u8>
+    ensures { result ≡ specs.body relaxed raw.now }
+{
+    let (mut out, _, end) = scan(raw, false, relaxed);
+    if relaxed && end == 0 {
+        return Vec::new();
+    }
+    out.truncate(end);
+    out.push(13);
+    out.push(10);
+    out
+}
+
+fn scan(raw: &[u8], header: bool, relaxed: bool) -> (Vec<u8>, bool, usize)
+    ensures { result ≡ foldl (specs.step header relaxed) specs.start raw.now }
+{
+    let mut out = Vec::new();
+    let mut space = false;
+    let mut end = 0;
+    for &b in raw {
+        if b == 13 || (header && b == 10) {
+            continue;
+        }
+        if b == 10 {
+            out.push(13);
+            out.push(10);
+            space = false;
+        } else if relaxed && (b == 32 || b == 9) {
+            space = true;
+        } else {
+            if space && !(header && out.len() == 0) {
+                out.push(32);
+            }
+            out.push(b);
+            space = false;
+            end = out.len();
+        }
+    }
+    (out, space, end)
+}
+
+/// RFC 6376 section 5.4.2. A consumed slot has the empty name.
+pub fn bottom(names: &[Vec<u8>], wanted: &[u8]) -> Option<usize>
+    ensures hit { (i : ℕ) → result ≡ Some i → get_elem? names.now i ≡ Some wanted.now }
+    ensures last { (i j : ℕ) → result ≡ Some i → i < j → get_elem? names.now j ≢ Some wanted.now }
+    ensures miss { result ≡ None → (j : ℕ) → get_elem? names.now j ≢ Some wanted.now }
+{
+    let mut i = names.len();
+    while i > 0 {
+        i -= 1;
+        if names[i].as_slice() == wanted {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn tag_name(bytes: &[u8]) -> bool
+    ensures { result ≡ specs.tag_name bytes.now }
+{
+    let mut seen = false;
+    let mut valid = true;
+    for &b in bytes {
+        let letter = (b >= 65 && b <= 90) || (b >= 97 && b <= 122);
+        let extra = (b >= 48 && b <= 57) || b == 95;
+        valid = valid && (letter || (seen && extra));
+        seen = true;
+    }
+    seen && valid
+}
+
+pub fn lines(raw: &[u8]) -> bool
+    ensures { result ≡ specs.lines raw.now }
+{
+    let mut cr = false;
+    let mut valid = true;
+    for &b in raw {
+        valid = valid && if cr { b == 10 } else { b != 10 };
+        cr = b == 13;
+    }
+    !cr && valid
+}

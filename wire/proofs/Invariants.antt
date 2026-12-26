@@ -1,0 +1,40 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.wire.crate.given use bottom-given, lines-given, name-given, scan-given, tag_name-given
+from Rattle.wire.specs use line_step, name_step, start, step, tag_step
+from RattleGenerated.Prelude use Some, ℕ, ◌≤◌, ◌≢◌, length
+from native.List use get_elem?
+from std.Bool use false, true
+from std.List use foldl, []
+from std.Path use ◌≡◌
+
+abbrev pub name {𝓁} : name-given {𝓁, _}
+name = record {
+  loop-b = λ now. foldl name_step now.out now.b-iterator ≡ foldl name_step [] now.raw.now;
+}
+
+abbrev pub scan {𝓁} : scan-given {𝓁, _}
+scan = record {
+  loop-b = λ now. foldl (step now.header now.relaxed) (now.out, now.space, now.end) now.b-iterator
+    ≡ foldl (step now.header now.relaxed) start now.raw.now;
+}
+
+abbrev pub bottom {𝓁} : bottom-given {𝓁, _}
+bottom = record {
+  loop-i = λ now. (now.i ≤ length now.names.now) ×
+    ((j : ℕ) → now.i ≤ j → get_elem? now.names.now j ≢ Some now.wanted.now);
+  loop-i-measure = λ now. now.i;
+}
+
+abbrev pub tag_name {𝓁} : tag_name-given {𝓁, _}
+tag_name = record {
+  loop-b = λ now. foldl tag_step (now.seen, now.valid) now.b-iterator
+    ≡ foldl tag_step (false, true) now.bytes.now;
+}
+
+abbrev pub lines {𝓁} : lines-given {𝓁, _}
+lines = record {
+  loop-b = λ now. foldl line_step (now.cr, now.valid) now.b-iterator
+    ≡ foldl line_step (false, true) now.raw.now;
+}

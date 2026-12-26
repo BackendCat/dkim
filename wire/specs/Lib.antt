@@ -1,0 +1,67 @@
+from Prim.Native.Nat use ℕ, ◌+◌
+from native.Bool use eqb, leb
+from native.List use length, take
+from std.Bool use Bool, cond, false, true, not, ◌&&◌, ◌||◌
+from std.List use List, foldl, [], ◌++◌, ◌∷◌
+
+abbrev pub wsp : ℕ → Bool
+wsp b = eqb b 32 || eqb b 9
+
+-- RFC 6376 section 3.4.2. Field names have no internal whitespace.
+abbrev pub lower : ℕ → ℕ
+lower b = cond (leb 65 b && leb b 90) (b + 32) b
+
+abbrev pub name_step : List ℕ → ℕ → List ℕ
+name_step out b = cond (wsp b) out (out ++ [ lower b ])
+
+abbrev pub name : List ℕ → List ℕ
+name = foldl name_step []
+
+-- RFC 6376 sections 3.4.2-4. On CRLF input, LF represents a line end.
+-- A pending space survives when another character follows in this line.
+-- Remember the end of the last nonempty line before dropping empty lines.
+abbrev pub Scan : Type 0
+Scan = List ℕ × Bool × ℕ
+
+abbrev pub start : Scan
+start = ([], false, 0)
+
+abbrev pub step : Bool → Bool → Scan → ℕ → Scan
+step header relaxed s b =
+  let space = s.1 && not (header && eqb (length s.0) 0) in
+  let out = (cond space (s.0 ++ [ 32 ]) s.0) ++ [ b ] in
+  cond (eqb b 13 || (header && eqb b 10)) s
+    (cond (eqb b 10) (s.0 ++ [ 13, 10 ], false, s.2)
+      (cond (relaxed && wsp b) (s.0, true, s.2) (out, false, length out)))
+
+abbrev pub body : Bool → List ℕ → List ℕ
+body relaxed raw =
+  let s = foldl (step false relaxed) start raw in
+  cond (relaxed && eqb s.2 0) [] (take s.2 s.0 ++ [ 13, 10 ])
+
+-- No trailing CRLF here. Section 3.7 adds it between the selected fields.
+abbrev pub field : Bool → List ℕ → List ℕ → List ℕ
+field relaxed key value =
+  cond relaxed (name key ++ [ 58 ] ++ (foldl (step true true) start value).0)
+    (key ++ [ 58 ] ++ value)
+
+-- RFC 6376 section 3.2. State is (nonempty, valid so far).
+abbrev pub tag_step : Bool × Bool → ℕ → Bool × Bool
+tag_step s b =
+  let letter = (leb 65 b && leb b 90) || (leb 97 b && leb b 122) in
+  let extra = (leb 48 b && leb b 57) || eqb b 95 in
+  (true, s.1 && (letter || (s.0 && extra)))
+
+abbrev pub tag_name : List ℕ → Bool
+tag_name bytes =
+  let s = foldl tag_step (false, true) bytes in
+  s.0 && s.1
+
+-- Every CR is followed by LF. Every LF has a preceding CR.
+abbrev pub line_step : Bool × Bool → ℕ → Bool × Bool
+line_step s b = (eqb b 13, s.1 && cond s.0 (eqb b 10) (not (eqb b 10)))
+
+abbrev pub lines : List ℕ → Bool
+lines raw =
+  let s = foldl line_step (false, true) raw in
+  not s.0 && s.1
