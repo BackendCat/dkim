@@ -1,7 +1,7 @@
 # dkim
 
-The bank account changed on an invoice that passed DKIM.<br>
-Use `dkim-check` to see where the signed text ends before acting on the new instructions.
+A valid DKIM signature can leave header fields or the end of a message unsigned.<br>
+Mail administrators can use `dkim-check` to check the original message offline against DNS records saved on arrival.
 
 Even `WHOLE` only ties the signed text to a domain. It cannot identify a person or confirm a payment instruction.
 Old mail can be replayed. An unsigned Content-Type can change what you see.
@@ -19,7 +19,7 @@ The [Rattle](https://github.com/anthropics/rattle) library proves which text was
 ## Example
 
 The [download](#install) includes a [sample invoice](examples/invoice.eml) and saved DNS records.
-From its `examples` folder run the check offline. `PART` (exit 3) means the signature holds but leaves visible text unsigned.
+From its `examples` folder run the check offline. Here `PART` (exit 3) means the signature holds but leaves a second Subject and the last 70 bytes of the body unsigned.
 
 <!-- output of the next script -->
 ```text
@@ -117,7 +117,7 @@ dkim-check --by shop.example mail.keys mail.eml > verdict.txt
 | 0 | `WHOLE` | It covers the whole body and each From, Sender, Reply-To, To, Cc, Subject and Date, and it is by the domain of the address in From. |
 | 4 | `WEAK` | The same, but with an RSA key of 1024 to 2047 bits. Much real mail has one. |
 | 4 | `NEAR` | It covers all of that, but is by a domain above or below: `mail.shop.example` for `shop.example`. Often one owner, not always. |
-| 3 | `PART` | It holds, but something that readers see is not signed. |
+| 3 | `PART` | The signature holds but leaves part of the body or at least one of the fields listed under `WHOLE` unsigned. |
 | 6 | `OTHER` | It covers all of that, but is by another domain, as for most mailing lists. |
 | 6 | `UNCLEAR` | It covers all of that, but From has no single, plain address. |
 | 5 | `FAILS` | Nothing holds, and a key is missing. Nothing is known then. |
