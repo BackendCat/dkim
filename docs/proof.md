@@ -74,5 +74,5 @@ Tests cover these steps in `src/` and `cli/src/`.
   conversion of the proved result to `View::author()`;
 - the limits, the reasons, the inputs to each decision, printing and the process exit status.
 
-A reader who agrees with the definitions in `evidence/specs`, `syntax/specs`, `wire/specs`, `rsa/specs` and `third_party/hognose/specs` needs none of the code beside them. For
-example, if `lower` in `wire/specs` had the wrong letters, the proofs would hold all the same. The tests with other programs are there for this.
+Read `evidence/specs`, `syntax/specs`, `wire/specs`, `rsa/specs` and `third_party/hognose/specs` with the Ed25519 and SHA-256 imports.
+For words and statuses, add `cli/decision/specs`. A proof can pass even if `lower` maps the wrong letters. Comparison tests can catch this.
