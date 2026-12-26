@@ -38,25 +38,56 @@ def canonical_body(body, mode):
     return b"\r\n".join(lines) + b"\r\n"
 
 
-def coverage(wire, text):
+SHOWN = [b"from", b"sender", b"reply-to", b"to", b"cc", b"subject", b"date"]
+STATUS = {"WHOLE": 0, "WEAK": 4, "PART": 3}
+
+
+def modulus_bits(txt):
+    """The size of an RSA key: the longest INTEGER in it."""
+    der = base64.b64decode(re.search(r"\bp=([^;]*)", txt)[1])
+    best = 0
+    for at in range(len(der) - 4):
+        if der[at] == 2 and der[at + 1] in (0x81, 0x82):
+            wide = der[at + 1] - 0x80
+            size = int.from_bytes(der[at + 2:at + 2 + wide], "big")
+            if at + 2 + wide + size <= len(der):
+                best = max(best, int.from_bytes(der[at + 2 + wide:at + 2 + wide + size], "big").bit_length())
+    return best
+
+
+def text_after(lines, title):
+    """The bytes below a title. `|` is a line, and `+` a last one that has no end."""
+    at = lines.index(title) + 1
+    out = []
+    while at < len(lines) and lines[at][:4] in ("  | ", "  + "):
+        out.append((lines[at][2], unescape(lines[at][4:])))
+        at += 1
+    return out
+
+
+def coverage(wire, text, keys):
+    """Works out from the mail alone what each verdict that holds may say. Gives the status."""
     headers = wire.split(b"\r\n\r\n", 1)[0]
     raw = re.split(b"\r\n(?![ \t])", headers.rstrip(b"\r\n"))
     names = [line.split(b":", 1)[0].rstrip().lower() for line in raw]
-    for block in re.split(r"(?m)^(?=pass #|fail #)", text):
-        if not block.startswith("pass #"):
-            continue
+    words = []
+    for block in re.split(r"(?m)^(?=[A-Z]+ )", text):
         lines = block.splitlines()
-        index = int(lines[0].split("#")[1].split()[0])
+        if not lines or lines[0].split()[0] not in ("WHOLE", "WEAK", "PART", "TEST"):
+            continue
+        word, index, domain, selector, bits = re.fullmatch(
+            r"(\w+) field (\d+): signed by (\S+) \(key (\S+), \w+ (\d+) bits\)", lines[0]).groups()
+        index = int(index)
         assert names[index] == b"dkim-signature"
-        assert lines[1] == f"signature #{index} b=excluded"
-        assert lines[2].startswith("  signature-field ")
-        sig = unescape(lines[2][18:])
+        sig = b"\r\n".join(part for _, part in text_after(lines, "  text of the signature field:"))
         tags = dict(part.strip().split(b"=", 1) for part in
                     sig.split(b":", 1)[1].split(b";") if part.strip())
         tags = {k.strip(): v.strip() for k, v in tags.items()}
         assert tags[b"b"] == b""
+        assert tags[b"d"].decode().lower() == domain and tags[b"s"].decode().lower() == selector
         modes = tags.get(b"c", b"simple").split(b"/")
         assert sig == canonical_field(raw[index], modes[0], active=True), block
+
         slots = dict(enumerate(names))
         del slots[index]
         chosen = []
@@ -65,54 +96,102 @@ def coverage(wire, text):
             if matches:
                 i = max(matches)
                 chosen.append((i, slots.pop(i)))
-        shown = 0
-        for i, name in chosen:
-            assert lines[3 + shown] == f"signed #{i} {name.decode()}", block
-            field = unescape(lines[4 + shown][8:])
+        assert "  signed: " + ", ".join(f"{n.decode()} ({i})" for i, n in chosen) in lines, block
+        for i, _ in chosen:
+            field = b"\r\n".join(part for _, part in text_after(lines, f"  text of field {i}:"))
             assert field == canonical_field(raw[i], modes[0]), block
-            shown += 2
-        assert lines[3 + shown:-1] == [f"unsigned #{i} {name.decode()}" for i, name in slots.items()], block
-        assert lines[-1].startswith("  body ")
-        body = unescape(lines[-1][7:])
+        assert len([line for line in lines if line.startswith("  text of field")]) == len(chosen)
+
+        body = b"".join(part + b"\r\n" * (mark == "|") for mark, part in text_after(lines, "  signed text of the body:"))
         assert hashlib.sha256(body).digest() == base64.b64decode(tags[b"bh"])
-        length, total = map(int, re.search(r"body=(\d+)/(\d+)", lines[0]).groups())
         full = canonical_body(wire.partition(b"\r\n\r\n")[2], (modes + [b"simple"])[1])
-        assert total == len(full) and body == full[:length], block
-        assert len(body) == length == int(tags.get(b"l", total)) <= total
-        assert f"unsigned-body=[{length},{total})" in lines[0]
+        assert body == full[:len(body)] and len(body) == int(tags.get(b"l", len(full))) <= len(full)
+        seen = [f"  NOT SIGNED: {n.decode()} ({i})" for i, n in slots.items() if n in SHOWN]
+        if len(body) < len(full):
+            seen.append(f"  NOT SIGNED: the last {len(full) - len(body)} of {len(full)} bytes of the body. Anybody can have added them")
+        else:
+            assert f"  signed: the whole body, {len(full)} bytes" in lines, block
+        assert [line for line in lines if line.startswith("  NOT SIGNED")] == seen, block
+        rest = [f"{n.decode()} ({i})" for i, n in slots.items() if n not in SHOWN]
+        assert [line for line in lines if "seldom shown" in line] == [
+            "  not signed, and seldom shown: " + ", ".join(rest)] * bool(rest), block
+
+        txt = {k.lower().rstrip("."): v for k, v in keys.items()}[f"{selector}._domainkey.{domain}"]
+        size = 256 if "ed25519" in txt else modulus_bits(txt)
+        assert size == int(bits), (size, bits)
+        test = re.search(r"\bt=[^;]*\by\b", txt)
+        right = "TEST" if test else "PART" if seen else "WEAK" if "ed25519" not in txt and size < 2048 else "WHOLE"
+        assert word == right, (word, right)
+        words.append(word)
+    for word, status in STATUS.items():
+        if word in words:
+            return words, status
+    return words, 5 if ": no-key: " in text else 1
 
 
 def check(binary, item, folder):
-    path = folder / "records"
-    path.write_text("".join(f"{owner}\t{txt}\n" for owner, txt in item["keys"].items()))
-    args = [binary, path, str(item["now"]), "--show"]
-    run = subprocess.run(args, input=item["wire"].encode("latin1"), capture_output=True, timeout=15)
+    keys = folder / "keys"
+    mail = folder / "mail"
+    keys.write_text("".join(f"{owner}\t{txt}\n" for owner, txt in item["keys"].items()))
+    wire = item["wire"].encode("latin1")
+    mail.write_bytes(wire)
+    args = [binary, keys, mail, "--time", str(item["now"]), "--show"]
+    run = subprocess.run(args, capture_output=True, timeout=15)
     text = run.stdout.decode("ascii")
-    passed = sum(line.startswith("pass #") for line in text.splitlines())
-    assert run.returncode == (0 if item["passes"] else 1), (run.returncode, run.stderr, text)
-    assert passed == item["passes"], text
+    if b"\r" not in wire:
+        wire = wire.replace(b"\n", b"\r\n")
+    words, status = coverage(wire, text, item["keys"])
+    assert len(words) == item["passes"], text
+    assert run.returncode == status, (run.returncode, status, run.stderr, text)
     for term in item["expected"]:
         assert term in text, (term, text)
     for term in item["hidden"]:
         assert term not in text, (term, text)
-    coverage(item["wire"].encode("latin1"), text)
     if item["name"] == "both":
-        assert text.index("signed #3 subject") < text.index("signed #2 subject")
+        assert "subject (3), subject (2)" in text
     if item["name"] == "base":
-        quiet = subprocess.check_output(args[:-1], input=item["wire"].encode("latin1"), timeout=15)
+        quiet = subprocess.check_output(args[:-1], timeout=15)
         assert b"hello" not in quiet and b"event" not in quiet
         assert "hello" in text and "event" in text
-        # The README example combines two independent omissions.
-        sample = b"Subject: extra\r\n" + item["wire"].encode() + b"bye\r\n"
-        summary = subprocess.check_output(args[:-1], input=sample, timeout=15)
-        assert b"pass #1" in summary and b"unsigned #0 subject" in summary
-        assert b"body=7/12 unsigned-body=[7,12)" in summary
-        large = item["wire"].encode() + (b"q" * 254 + b"\r\n") * 4096
-        visible = subprocess.check_output(args, input=large, timeout=15)
-        assert b"body=7/1048583" in visible and b"q" * 100 not in visible
-        path.write_text("broken record\n")
-        bad = subprocess.run(args, input=sample, capture_output=True, timeout=15)
-        assert bad.returncode == 2 and not bad.stdout
+        files(args, wire, keys, mail)
+
+
+def files(args, wire, keys, mail):
+    """The input as people have it: from a pipe, large, empty, in LF, with keys as dig prints them."""
+    def run(*call, **options):
+        return subprocess.run([args[0], *call], capture_output=True, timeout=15, **options)
+
+    time = args[3:5]
+    assert run(keys, "-", *time, input=wire).returncode == 0
+    assert run(keys, "-", *time, input=wire.replace(b"\r\n", b"\n")).returncode == 0
+    large = run(keys, "-", *time, "--show", input=wire + (b"q" * 254 + b"\r\n") * 4096)
+    assert b"the last 1048576 of 1048583 bytes" in large.stdout and b"q" * 100 not in large.stdout
+    assert large.returncode == 3
+    # A file that isn't there, no mail, no such option: no word that looks like a verdict.
+    for call in ([keys, "-"], [keys, "nothing"], ["nothing", mail], [keys], [keys, mail, "--all"],
+                 [keys, mail, "--time"], [keys, mail, "--time", "1s"]):
+        bad = run(*call, input=b"")
+        assert bad.returncode == 2 and not bad.stdout and bad.stderr, call
+    with open("/dev/full", "wb") as full:
+        assert subprocess.run(args, stdout=full, stderr=subprocess.DEVNULL, timeout=15).returncode == 2
+
+    owner, txt = keys.read_text().rstrip("\n").split("\t")
+    names = run("--names", mail)
+    assert names.stdout.decode() == owner + " TXT\n" and names.returncode == 0
+    parts = [txt[i:i + 200].replace(";", "\\;") for i in range(0, len(txt), 200)]
+    answer = " ".join(f'"{part}"' for part in parts)
+    keys.write_text(f";; a comment\n{owner}.\t\t300\tIN\tCNAME\tk1.example.net.\nk1.example.net.\t60\tIN\tTXT\t{answer}\n")
+    assert run(keys, mail, *time).returncode == 0
+    keys.write_text(f"{owner}. IN TXT {answer}\n" * 2)
+    assert run(keys, mail, *time).returncode == 0
+    keys.write_text(f"{owner} {txt}\n{owner} {txt}; n=other\n")
+    twice = run(keys, mail, *time)
+    assert twice.returncode == 1 and b"two-keys" in twice.stdout
+    keys.write_text("")
+    none = run(keys, mail, *time)
+    assert none.returncode == 5 and b"no-key" in none.stdout
+    keys.write_text(f'{owner}. IN TXT "cut\n')
+    assert run(keys, mail, *time).returncode == 2
 
 
 def main():

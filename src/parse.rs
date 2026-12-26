@@ -1,4 +1,4 @@
-use crate::Checked;
+use crate::{Checked, Reason, MOST_TAGS};
 
 fn wsp(b: u8) -> bool {
     b == b' ' || b == b'\t'
@@ -28,7 +28,10 @@ pub struct Tags {
 
 impl Tags {
     pub fn parse(raw: &[u8]) -> Checked<Self> {
-        let (pairs, _) = syntax::tags(raw).ok_or("tag-list")?;
+        if raw.iter().filter(|&&b| b == b';').count() >= MOST_TAGS {
+            return Err(Reason::TooMuch);
+        }
+        let (pairs, _) = syntax::tags(raw).ok_or(Reason::Malformed("tag-list"))?;
         Ok(Self { pairs })
     }
 
@@ -37,7 +40,7 @@ impl Tags {
     }
 
     pub fn require(&self, name: &[u8]) -> Checked<&[u8]> {
-        self.get(name).ok_or("missing-tag")
+        self.get(name).ok_or(Reason::Malformed("missing-tag"))
     }
 
     pub fn begins_with(&self, name: &[u8]) -> bool {
@@ -46,7 +49,7 @@ impl Tags {
 }
 
 pub fn decode(bytes: &[u8]) -> Checked<Vec<u8>> {
-    syntax::decode(bytes).ok_or("base64")
+    syntax::decode(bytes).ok_or(Reason::Malformed("base64"))
 }
 
 pub fn word(value: &[u8]) -> bool {
@@ -76,27 +79,27 @@ fn nibble(b: Option<u8>) -> Checked<u8> {
     match b {
         Some(c @ b'0'..=b'9') => Ok(c - 48),
         Some(c @ b'A'..=b'F') => Ok(c - 65 + 10),
-        _ => Err("quoted-printable"),
+        _ => Err(Reason::Malformed("quoted-printable")),
     }
 }
 
 pub fn identity(value: &[u8]) -> Checked<Vec<u8>> {
     let address = quoted(value)?;
-    let at = address.iter().rposition(|&b| b == b'@').ok_or("identity")?;
+    let at = address.iter().rposition(|&b| b == b'@').ok_or(Reason::Malformed("identity"))?;
     let local = &address[..at];
     if local.starts_with(b"\"") {
         if local.len() < 2 || !local.ends_with(b"\"") {
-            return Err("quoted-local");
+            return Err(Reason::Malformed("quoted-local"));
         }
         let mut escaped = false;
         for &b in &local[1..local.len() - 1] {
             if !(32..=126).contains(&b) || (!escaped && b == b'"') {
-                return Err("quoted-local");
+                return Err(Reason::Malformed("quoted-local"));
             }
             escaped = !escaped && b == b'\\';
         }
         if escaped {
-            return Err("quoted-local");
+            return Err(Reason::Malformed("quoted-local"));
         }
     } else if !local.is_empty() {
         for atom in local.split(|&b| b == b'.') {
@@ -105,7 +108,7 @@ pub fn identity(value: &[u8]) -> Checked<Vec<u8>> {
                     .iter()
                     .any(|b| !b.is_ascii_alphanumeric() && !b"!#$%&'*+-/=?^_`{|}~".contains(b))
             {
-                return Err("local-part");
+                return Err(Reason::Malformed("local-part"));
             }
         }
     }
@@ -121,24 +124,24 @@ pub fn optional(tags: &Tags) -> Checked<()> {
                 found = true;
             } else if let Some(slash) = position(method, b'/') {
                 if !word(&method[..slash]) || method[slash + 1..].contains(&b'|') {
-                    return Err("query-method");
+                    return Err(Reason::Malformed("query-method"));
                 }
                 quoted(&method[slash + 1..])?;
             } else if !word(method) {
-                return Err("query-method");
+                return Err(Reason::Malformed("query-method"));
             }
         }
         if !found {
-            return Err("query");
+            return Err(Reason::Malformed("query"));
         }
     }
     // Diagnostic copies never participate in h selection.
     if let Some(copies) = tags.get(b"z") {
         for copy in copies.split(|&b| b == b'|') {
-            let colon = position(copy, b':').ok_or("copy-colon")?;
+            let colon = position(copy, b':').ok_or(Reason::Malformed("copy-colon"))?;
             let name = trim(&copy[..colon]);
             if name.is_empty() || name.iter().any(|&b| b < 33 || b > 126) {
-                return Err("copy-name");
+                return Err(Reason::Malformed("copy-name"));
             }
             quoted(&copy[colon + 1..])?;
         }

@@ -1,25 +1,97 @@
-//! DKIM evidence for a single signature at a time.
+//! What a DKIM signature covers, one signature at a time.
+//!
+//! `owners` names the DNS records that a mail needs, `records` reads them as `dig` prints them,
+//! and `verify` gives a `Verdict` for each signature. Nothing here asks the network or a clock.
 
 mod key;
 mod parse;
+mod records;
 
 use key::Key;
 use parse::Tags;
+pub use records::records;
 
-type Checked<T> = Result<T, &'static str>;
+type Checked<T> = Result<T, Reason>;
 
-pub enum Verdict {
-    Pass(View),
-    Fail(usize, &'static str),
+/// Signatures whose key is there and that are checked in full, counted from the top of the mail.
+pub const MOST_SIGNATURES: usize = 20;
+/// Lines of the header.
+pub const MOST_LINES: usize = 200_000;
+/// Tags in a signature or in a key record.
+pub const MOST_TAGS: usize = 100;
+/// Names in `h=` times fields of the mail, for one signature.
+pub const MOST_SEARCH: usize = 10_000_000;
+
+/// Why a mail can't be read at all.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unreadable {
+    /// A line end is not CRLF. `from_lf` helps if the whole file has LF.
+    LineEnds,
+    /// The first line is the `From ` line of a mailbox file.
+    Mailbox,
+    /// A line of the header is no field.
+    Header,
+    /// More than `MOST_LINES`.
+    TooLong,
 }
 
-/// Positions count whole fields in wire order, starting at zero.
-/// Bytes in the view have already been canonicalized.
+/// Why a signature doesn't count.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reason {
+    /// The signature field breaks RFC 6376. The word says where.
+    Malformed(&'static str),
+    /// Signed with SHA-1, which RFC 8301 forbids verifiers to accept.
+    Sha1,
+    /// Neither rsa-sha256 nor ed25519-sha256.
+    Algorithm,
+    /// The records have none for this signature, so nothing is known.
+    NoKey,
+    /// The records have two different ones for the same name.
+    TwoKeys,
+    /// The record has an empty key: the domain took it back.
+    Revoked,
+    /// The record can't be used for this signature. The word says why.
+    Key(&'static str),
+    /// An RSA key below 1024 or above 4096 bits, or with an exponent that isn't allowed.
+    KeySize,
+    /// Signed more than 300 seconds after the given time.
+    Future,
+    /// Expired more than 300 seconds before the given time.
+    Expired,
+    /// The signature doesn't cover a From field, which RFC 6376 demands.
+    NoFrom,
+    /// `l=` is more than the body has, so a part of the body is missing.
+    BodyCut,
+    /// The signed part of the body is not what was signed.
+    BodyChanged,
+    /// The body is as signed, but a signed field was changed, or the key is another one.
+    HeaderChanged,
+    /// Over `MOST_SIGNATURES`, `MOST_TAGS` or `MOST_SEARCH`. Nothing is known.
+    TooMuch,
+}
+
+/// A signature that doesn't count, with what it says of itself. Nobody has confirmed `domain`.
+pub struct Failure {
+    pub signature: usize,
+    pub domain: Option<String>,
+    pub selector: Option<String>,
+    pub reason: Reason,
+}
+
+pub enum Verdict {
+    Holds(View),
+    Fails(Failure),
+}
+
+/// What one signature covers. Positions count whole fields from the top of the mail, from zero.
+/// All text in here is in the canonical form that was signed.
 pub struct View {
     index: usize,
     domain: String,
     selector: String,
-    algorithm: String,
+    algorithm: &'static str,
+    bits: usize,
+    weak: bool,
     testing: bool,
     names: Vec<Vec<u8>>,
     fields: Vec<(usize, Vec<u8>)>,
@@ -29,9 +101,11 @@ pub struct View {
 }
 
 impl View {
+    /// The position of the signature field.
     pub fn signature(&self) -> usize {
         self.index
     }
+    /// Who signed. Compare it with the address in From, or it says nothing about the sender.
     pub fn domain(&self) -> &str {
         &self.domain
     }
@@ -39,93 +113,231 @@ impl View {
         &self.selector
     }
     pub fn algorithm(&self) -> &str {
-        &self.algorithm
+        self.algorithm
     }
+    pub fn key_bits(&self) -> usize {
+        self.bits
+    }
+    /// An RSA key below 2048 bits. RFC 8301 wants it verified, and signers to stop using it.
+    pub fn weak(&self) -> bool {
+        self.weak
+    }
+    /// The domain is only trying DKIM. RFC 6376 section 3.6.1: treat the mail as unsigned.
     pub fn testing(&self) -> bool {
         self.testing
     }
+    /// Whether the signature covers the whole canonical body and each From, Sender, Reply-To,
+    /// To, Cc, Subject and Date of the mail.
+    pub fn whole(&self) -> bool {
+        evidence::whole(&self.names, &self.fields, self.body.len(), self.total)
+    }
+    /// The names of all fields of the mail, in small letters.
     pub fn names(&self) -> &[Vec<u8>] {
         &self.names
     }
+    /// The signed fields with their positions, in the order of the signature.
     pub fn fields(&self) -> &[(usize, Vec<u8>)] {
         &self.fields
     }
+    /// Whether the field at `i` is there, is not signed, and is not this signature.
     pub fn unsigned(&self, i: usize) -> bool {
         evidence::unsigned(&self.fields, self.index, self.names.len(), i)
     }
+    /// Whether readers see a field with the name at `i`: one of those that `whole` asks for.
+    pub fn shown(&self, i: usize) -> bool {
+        i < self.names.len() && evidence::shown(&self.names[i])
+    }
+    /// The signature field itself, as it was signed: with an empty `b=`.
     pub fn signed_signature(&self) -> &[u8] {
         &self.tag
     }
+    /// The signed beginning of the canonical body.
     pub fn body(&self) -> &[u8] {
         &self.body
     }
+    /// The length of the whole canonical body. What is behind `body()` is not signed.
     pub fn canonical_length(&self) -> usize {
         self.total
     }
 }
 
-/// Records are (full DNS owner, joined TXT). Time is in Unix seconds.
-/// Deliver each result immediately so that views need not accumulate.
+/// Puts CRLF for each LF of a mail that was saved with the line ends of Unix. A mail that has a
+/// CR anywhere comes back as it is.
+pub fn from_lf(mail: &[u8]) -> Vec<u8> {
+    if mail.contains(&13) {
+        return mail.to_vec();
+    }
+    let mut out = Vec::with_capacity(mail.len() + mail.len() / 32);
+    for &b in mail {
+        if b == 10 {
+            out.push(13);
+        }
+        out.push(b);
+    }
+    out
+}
+
+type Fields = Vec<(Vec<u8>, Vec<u8>)>;
+
+fn read(mail: &[u8]) -> Result<Fields, Unreadable> {
+    let mut lines = 0;
+    let mut start = true;
+    for &b in mail {
+        if b == 10 {
+            if start {
+                break;
+            }
+            lines += 1;
+            start = true;
+        } else if b != 13 {
+            start = false;
+        }
+    }
+    if lines > MOST_LINES {
+        return Err(Unreadable::TooLong);
+    }
+    match syntax::message(mail) {
+        Some((fields, _)) => Ok(fields),
+        None if mail.starts_with(b"From ") => Err(Unreadable::Mailbox),
+        None if !wire::lines(mail) => Err(Unreadable::LineEnds),
+        None => Err(Unreadable::Header),
+    }
+}
+
+/// The DNS names whose TXT records `verify` needs, each once, at most `MOST_SIGNATURES`. They
+/// have letters, digits, `-`, `_` and `.` only, so they can go to another program.
+pub fn owners(mail: &[u8]) -> Result<Vec<String>, Unreadable> {
+    let mut out: Vec<String> = Vec::new();
+    for (name, value) in &read(mail)? {
+        if out.len() < MOST_SIGNATURES && wire::name(name) == b"dkim-signature" {
+            if let Ok(claim) = Claim::read(value) {
+                if !out.contains(&claim.owner) {
+                    out.push(claim.owner);
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// Checks each signature, from the top, and hands its verdict to `emit` at once. Gives how many
+/// there are. `records` are pairs of DNS name and TXT, `now` is the Unix time of arrival.
 pub fn verify(
-    raw: &[u8],
+    mail: &[u8],
     records: &[(String, String)],
     now: u64,
     mut emit: impl FnMut(Verdict),
-) -> Checked<usize> {
-    let (fields, _) = syntax::message(raw).ok_or("message-syntax")?;
+) -> Result<usize, Unreadable> {
+    let fields = read(mail)?;
     let mut count = 0;
-    let names = wire::names(&fields);
-    for (i, name) in names.iter().enumerate() {
-        if name == b"dkim-signature" {
-            count += 1;
-            match check(raw, i, &fields[i].1, records, now) {
-                Ok(view) => emit(Verdict::Pass(view)),
-                Err(reason) => emit(Verdict::Fail(i, reason)),
-            }
+    let mut budget = MOST_SIGNATURES;
+    for (i, (name, value)) in fields.iter().enumerate() {
+        if wire::name(name) != b"dkim-signature" {
+            continue;
         }
+        count += 1;
+        let (domain, selector, result) = match Claim::read(value) {
+            Err(reason) => (None, None, Err(reason)),
+            Ok(claim) => {
+                let result = check(mail, i, fields.len(), &claim, records, now, &mut budget);
+                (Some(claim.domain), Some(claim.selector), result)
+            }
+        };
+        emit(match result {
+            Ok(view) => Verdict::Holds(view),
+            Err(reason) => Verdict::Fails(Failure { signature: i, domain, selector, reason }),
+        });
     }
     Ok(count)
 }
 
+/// What a signature says of itself before anything is checked.
+struct Claim {
+    tags: Tags,
+    domain: String,
+    selector: String,
+    owner: String,
+}
+
+impl Claim {
+    fn read(value: &[u8]) -> Checked<Self> {
+        let tags = Tags::parse(value)?;
+        let domain = dns_name(tags.require(b"d")?)?;
+        let selector = dns_name(tags.require(b"s")?)?;
+        if !domain.contains('.') {
+            return Err(Reason::Malformed("domain"));
+        }
+        let owner = format!("{}._domainkey.{}", selector, domain);
+        if owner.len() > 253 {
+            return Err(Reason::Malformed("owner-length"));
+        }
+        Ok(Self { tags, domain, selector, owner })
+    }
+}
+
 fn check(
-    raw: &[u8],
+    mail: &[u8],
     index: usize,
-    value: &[u8],
+    fields: usize,
+    claim: &Claim,
     records: &[(String, String)],
     now: u64,
+    budget: &mut usize,
 ) -> Checked<View> {
-    let tags = Tags::parse(value)?;
-    let algorithm = tags.require(b"a")?;
-    if algorithm != b"rsa-sha256" && algorithm != b"ed25519-sha256" {
-        return Err("algorithm");
+    let tags = &claim.tags;
+    if tags.require(b"v")? != b"1" {
+        return Err(Reason::Malformed("version"));
     }
-    let now = usize::try_from(now).map_err(|_| "receipt-time")?;
-    let domain = dns_name(tags.require(b"d")?)?;
-    let selector = dns_name(tags.require(b"s")?)?;
-    if !domain.contains('.') {
-        return Err("domain");
+    let algorithm = match tags.require(b"a")? {
+        b"rsa-sha256" => "rsa-sha256",
+        b"ed25519-sha256" => "ed25519-sha256",
+        b"rsa-sha1" => return Err(Reason::Sha1),
+        _ => return Err(Reason::Algorithm),
+    };
+    parse::optional(tags)?;
+    let child = subdomain(tags.get(b"i"), &claim.domain)?;
+    let txt = lookup(records, &claim.owner)?;
+    let (key, testing) = key::record(txt, algorithm.as_bytes(), child)?;
+
+    let wanted = tags.require(b"h")?.iter().filter(|&&b| b == b':').count() + 1;
+    if *budget == 0 || wanted.saturating_mul(fields) > MOST_SEARCH {
+        return Err(Reason::TooMuch);
     }
-    let owner = format!("{}._domainkey.{}", selector, domain);
-    if owner.len() > 253 {
-        return Err("owner-length");
-    }
-    parse::optional(&tags)?;
-    let child = subdomain(tags.get(b"i"), &domain)?;
-    let txt = lookup(records, &owner)?;
-    let (key, testing) = key::record(txt, algorithm, child)?;
-    let (selected, tag, body, total, names, signed_domain, signed_selector) = match key {
-        Key::Rsa(n, e) => evidence::rsa_view(raw, index, now, txt, &n, &e),
-        Key::Ed(k) => evidence::ed_view(raw, index, now, txt, &k),
-    }
-    .ok_or("signature-or-body")?;
-    if dns_name(&signed_domain)? != domain || dns_name(&signed_selector)? != selector {
-        return Err("owner-mismatch");
+    *budget -= 1;
+    let now = usize::try_from(now).map_err(|_| Reason::Future)?;
+    let (result, bits, weak) = match &key {
+        Key::Rsa(n, e) => {
+            let bits = n.len() * 8 - n[0].leading_zeros() as usize;
+            (evidence::rsa_view(mail, index, now, txt, n, e), bits, rsa::weak(n))
+        }
+        Key::Ed(k) => (evidence::ed_view(mail, index, now, txt, k), 256, false),
+    };
+    let (selected, tag, body, total, names, signed_domain, signed_selector) = match result {
+        Ok(view) => view,
+        Err(refusal) => {
+            return Err(match refusal {
+                evidence::Refusal::Key => Reason::Key("encoding"),
+                evidence::Refusal::Form => Reason::Malformed("tag-value"),
+                evidence::Refusal::Early => Reason::Future,
+                evidence::Refusal::Late => Reason::Expired,
+                evidence::Refusal::NoFrom => Reason::NoFrom,
+                evidence::Refusal::Length => Reason::BodyCut,
+                evidence::Refusal::Body => Reason::BodyChanged,
+                evidence::Refusal::Signature => Reason::HeaderChanged,
+            })
+        }
+    };
+    // The names behind the proof are those that chose the record.
+    if dns_name(&signed_domain)? != claim.domain || dns_name(&signed_selector)? != claim.selector {
+        return Err(Reason::Malformed("owner"));
     }
     Ok(View {
         index,
-        domain,
-        selector,
-        algorithm: ascii(algorithm)?,
+        domain: claim.domain.clone(),
+        selector: claim.selector.clone(),
+        algorithm,
+        bits,
+        weak,
         testing,
         fields: selected,
         names,
@@ -135,22 +347,28 @@ fn check(
     })
 }
 
-fn ascii(bytes: &[u8]) -> Checked<String> {
-    String::from_utf8(bytes.to_vec()).map_err(|_| "ascii")
-}
-
+/// A name of letters, digits and `-`, and `_`, which some domains use though RFC 6376 has none.
 fn dns_name(bytes: &[u8]) -> Checked<String> {
+    let mut out = String::new();
     for label in bytes.split(|&b| b == b'.') {
         if label.is_empty()
             || label.len() > 63
             || label[0] == b'-'
             || label[label.len() - 1] == b'-'
-            || label.iter().any(|&b| !b.is_ascii_alphanumeric() && b != b'-')
         {
-            return Err("dns-name");
+            return Err(Reason::Malformed("dns-name"));
+        }
+        if !out.is_empty() {
+            out.push('.');
+        }
+        for &b in label {
+            if !b.is_ascii_alphanumeric() && b != b'-' && b != b'_' {
+                return Err(Reason::Malformed("dns-name"));
+            }
+            out.push(b.to_ascii_lowercase() as char);
         }
     }
-    Ok(ascii(bytes)?.to_ascii_lowercase())
+    Ok(out)
 }
 
 fn subdomain(identity: Option<&[u8]>, domain: &str) -> Checked<bool> {
@@ -158,7 +376,7 @@ fn subdomain(identity: Option<&[u8]>, domain: &str) -> Checked<bool> {
         let host = dns_name(&parse::identity(value)?)?;
         if host != domain {
             if !host.ends_with(&format!(".{}", domain)) {
-                return Err("identity-domain");
+                return Err(Reason::Malformed("identity-domain"));
             }
             return Ok(true);
         }
@@ -167,14 +385,15 @@ fn subdomain(identity: Option<&[u8]>, domain: &str) -> Checked<bool> {
 }
 
 fn lookup<'a>(records: &'a [(String, String)], owner: &str) -> Checked<&'a [u8]> {
-    let mut answer = None;
+    let mut answer: Option<&'a [u8]> = None;
     for (name, txt) in records {
         if name.strip_suffix('.').unwrap_or(name).eq_ignore_ascii_case(owner) {
-            if answer.is_some() {
-                return Err("multiple-keys");
+            // The same record twice is one record.
+            if answer.is_some_and(|other| other != txt.as_bytes()) {
+                return Err(Reason::TwoKeys);
             }
             answer = Some(txt.as_bytes());
         }
     }
-    answer.ok_or("no-key")
+    answer.ok_or(Reason::NoKey)
 }
