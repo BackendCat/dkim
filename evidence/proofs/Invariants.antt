@@ -1,0 +1,17 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.evidence.crate.given use signed-given, selected-given
+from Rattle.evidence.specs use selected as contains, include_field
+from std.List use foldl, []
+from std.Path use ◌≡◌
+
+abbrev pub signed {𝓁} : signed-given {𝓁, _}
+signed = record {
+  loop-field = λ now. foldl include_field now.out now.field-iterator ≡ foldl include_field [] now.fields.now;
+}
+
+abbrev pub selected {𝓁} : selected-given {𝓁, _}
+selected = record {
+  loop-field = λ now. contains now.index now.field-iterator ≡ contains now.index now.fields.now;
+}

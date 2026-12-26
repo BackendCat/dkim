@@ -1,0 +1,37 @@
+from Prim.Native.Nat use ℕ, ◌≤◌
+from Rattle.ed25519.specs use Accepts
+from Rattle.rsa.specs use Valid
+from Rattle.sha256.specs use sha256
+from native.Bool use eqb
+from native.List use length, take
+from std.Bool use Bool, false, ◌||◌
+from std.List use List, foldl, [], ◌++◌, ◌∷◌
+from std.Path use ◌≡◌
+
+abbrev pub Bytes : Type 0
+Bytes = List ℕ
+
+abbrev pub Field : Type 0
+Field = ℕ × Bytes
+
+abbrev pub selected : ℕ → List Field → Bool
+selected i [] = false
+selected i (f ∷ fs) = eqb i f.0 || selected i fs
+
+-- RFC 6376 section 3.7. The signature field has no final CRLF.
+abbrev pub include_field : Bytes → Field → Bytes
+include_field out f = out ++ f.1 ++ [ 13, 10 ]
+
+abbrev pub signed : List Field → Bytes → Bytes
+signed fields tag = foldl include_field [] fields ++ tag
+
+abbrev pub Body : Bytes → ℕ → Bytes → Type 0
+Body body count expected = (count ≤ length body) × (sha256 (take count body) ≡ expected)
+
+abbrev pub Rsa : List Field → Bytes → Bytes → ℕ → Bytes → Bytes → Bytes → Bytes → Type 0
+Rsa fields tag body count expected n e signature =
+  Body body count expected × Valid n e signature (signed fields tag)
+
+abbrev pub Ed : List Field → Bytes → Bytes → ℕ → Bytes → Bytes → Bytes → Type 0
+Ed fields tag body count expected key signature =
+  Body body count expected × Accepts key (sha256 (signed fields tag)) signature

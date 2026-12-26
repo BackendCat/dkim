@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "evidence",
+    visibility = ["//:__pkg__"],
+    deps = [
+        "//rsa",
+        "@passhash//hashing/sha256",
+        "@ratchet//curve/ed25519",
+        "@rattle//library/std",
+    ],
+)

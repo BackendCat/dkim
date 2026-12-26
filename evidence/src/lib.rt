@@ -1,0 +1,57 @@
+//! Verify the same ordered canonical fields and prefix that the caller can display.
+#![targets("x86_64-linux")]
+#![total]
+
+pub fn rsa_signed(fields: &[(usize, Vec<u8>)], tag: &[u8], body: &[u8], count: usize,
+                  expected: &[u8], n: &[u8], e: &[u8], signature: &[u8]) -> bool
+    ensures { result ≡ true → specs.Rsa fields.now tag.now body.now count expected.now n.now e.now signature.now }
+{
+    if !matches_body(body, count, expected) {
+        return false;
+    }
+    rsa::verify(n, e, signature, &signed(fields, tag))
+}
+
+pub fn ed_signed(fields: &[(usize, Vec<u8>)], tag: &[u8], body: &[u8], count: usize,
+                 expected: &[u8], key: &[u8; 32], signature: &[u8; 64]) -> bool
+    ensures { result ≡ true → specs.Ed fields.now tag.now body.now count expected.now key.now signature.now }
+{
+    if !matches_body(body, count, expected) {
+        return false;
+    }
+    ed25519::verify(key, &sha256::sha256(&signed(fields, tag)), signature)
+}
+
+fn matches_body(body: &[u8], count: usize, expected: &[u8]) -> bool
+    ensures { result ≡ true → specs.Body body.now count expected.now }
+{
+    if count > body.len() {
+        return false;
+    }
+    let digest = sha256::sha256(&body[..count]);
+    digest.as_slice() == expected
+}
+
+fn signed(fields: &[(usize, Vec<u8>)], tag: &[u8]) -> Vec<u8>
+    ensures { result ≡ specs.signed fields.now tag.now }
+{
+    let mut out = Vec::new();
+    for field in fields {
+        out.extend_from_slice(&field.1);
+        out.push(13);
+        out.push(10);
+    }
+    out.extend_from_slice(tag);
+    out
+}
+
+pub fn selected(fields: &[(usize, Vec<u8>)], index: usize) -> bool
+    ensures { result ≡ specs.selected index fields.now }
+{
+    for field in fields {
+        if index == field.0 {
+            return true;
+        }
+    }
+    false
+}
