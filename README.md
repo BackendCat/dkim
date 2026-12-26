@@ -1,7 +1,9 @@
 # dkim
 
-Checks the DKIM signatures of a mail and says what they do **not** cover, in [Rattle](https://github.com/anthropics/rattle): a terminal program and a library.<br>
-A signature can hold although somebody added to the mail. Then the usual answer "pass" is true and still misleads.
+Your invoice says the bank account has changed, but the email passed DKIM.
+`dkim-check` shows which headers and how much of the message the signature leaves unsigned.
+
+The command uses a [Rattle](https://github.com/anthropics/rattle) library. For a valid signature, its proofs cover the signed text, unsigned fields and byte counts after DKIM normalizes the body.
 
 [![proved build](https://github.com/BackendCat/dkim/actions/workflows/proved.yml/badge.svg)](https://github.com/BackendCat/dkim/actions/workflows/proved.yml)
 [![Rattle at commit 3237c14](https://img.shields.io/badge/Rattle-3237c14-5cc8b8)](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56)
@@ -13,7 +15,21 @@ A signature can hold although somebody added to the mail. Then the usual answer 
 
 ## Example
 
-A shop signed this mail, up to "as always". Somebody else added the extra Subject and the last two. The key of the shop still fits.
+`PART` means the signature holds but leaves visible text unsigned. Here the last 70 bytes give a new account, 99-88-77.
+[Install](#install) includes the invoice and its DNS records (`keys`).
+
+<!-- output of the next script -->
+```text
+$ dkim-check keys invoice.eml
+PART field 1: signed by shop.example (key mail, RSA 2048 bits)
+  From (2): billing@shop.example - same domain
+  NOT SIGNED: subject (0), added beside a signed one
+  NOT SIGNED: the last 70 of 161 bytes of the body. Anybody can have added them
+  signed: from (2), to (3), subject (4), date (5), message-id (6)
+```
+
+The shop signed the old number, 11-22-33. The extra Subject is unsigned too.
+Here is [the invoice](examples/invoice.eml), shortened. Field numbers start at 0.
 
 ```text
 Subject: Your invoice 1042 - NEW ACCOUNT
@@ -28,17 +44,7 @@ PLEASE NOTE: our account is now 99-88-77. Do not use
 the old one.
 ```
 
-<!-- output of the next script -->
-```text
-$ dkim-check keys invoice.eml
-PART field 1: signed by shop.example (key mail, RSA 2048 bits)
-  From (2): billing@shop.example - same domain
-  NOT SIGNED: subject (0), added beside a signed one
-  NOT SIGNED: the last 70 of 161 bytes of the body. Anybody can have added them
-  signed: from (2), to (3), subject (4), date (5), message-id (6)
-```
-
-dkimpy 1.1.8 says `True` for it, and mailauth 8.2.3 says `pass`, with the number of signed bytes beside it. The mail is [in the repository](examples/invoice.eml), a bit shortened above. The numbers count its fields from 0.
+dkimpy 1.1.8 says `True` for it, and mailauth 8.2.3 says `pass`, with the number of signed bytes beside it.
 
 ## Install
 
@@ -115,7 +121,9 @@ This is true *if* a signature holds. That a good one holds is tested, with 30,00
 - **At most** 100 MB, 200,000 lines of header, 100 tags and 20 signatures that are checked in full. Such a mail took 12 seconds and 290 MB.
 - **An unsigned Content-Type** doesn't change the status, since many senders don't sign it. It gets its own line.
 
-**What else is there?** In Thunderbird take [DKIM Verifier](https://github.com/lieser/dkim_verifier), which warns of unsigned parts. On a mail server take [OpenDKIM](https://github.com/trusteddomainproject/OpenDKIM), or [mailauth](https://github.com/postalsys/mailauth) and [mail-auth](https://github.com/stalwartlabs/mail-auth), which also do SPF, DMARC and ARC.
+## Compared to
+
+In Thunderbird take [DKIM Verifier](https://github.com/lieser/dkim_verifier), which warns of unsigned parts. On a mail server take [OpenDKIM](https://github.com/trusteddomainproject/OpenDKIM), or [mailauth](https://github.com/postalsys/mailauth) and [mail-auth](https://github.com/stalwartlabs/mail-auth), which also do SPF, DMARC and ARC.
 
 ## Documentation
 
@@ -123,6 +131,8 @@ This is true *if* a signature holds. That a good one holds is tested, with 30,00
 - [What it promises, and what it doesn't](docs/guarantees.md)
 - [How to report a hole](SECURITY.md)
 - [How to build, prove and test](CONTRIBUTING.md)
+
+Did it find something, or miss something? [Tell us](https://github.com/BackendCat/dkim/issues)
 
 ## License
 
