@@ -1,4 +1,4 @@
-use dkim::{Failure, Reason, Unreadable, Verdict, View};
+use dkim::{Failure, Reason, Verdict, View};
 use std::fmt::Write as _;
 use std::io::{Read, Write as _};
 
@@ -153,41 +153,7 @@ fn fails(out: &mut String, failure: &Failure) {
     if let (Some(domain), Some(selector)) = (&failure.domain, &failure.selector) {
         let _ = write!(out, "says {} (key {}): ", domain, selector);
     }
-    let text = match failure.reason {
-        Reason::Malformed(place) => {
-            let _ = writeln!(out, "malformed: the field breaks RFC 6376 ({})", place);
-            return;
-        }
-        Reason::Key(place) => {
-            let _ = writeln!(out, "key-unusable: the key record doesn't fit ({})", place);
-            return;
-        }
-        Reason::Sha1 => "sha1: signed with SHA-1, which RFC 8301 forbids to accept",
-        Reason::Algorithm => "algorithm: neither rsa-sha256 nor ed25519-sha256",
-        Reason::NoKey => "no-key: KEYS has no record for it, so nothing is known",
-        Reason::TwoKeys => "two-keys: KEYS has different records for its name",
-        Reason::Revoked => "revoked: the domain took this key back. An old mail can still be real",
-        Reason::KeySize => "key-size: an RSA key below 1024 or above 4096 bits, or an odd exponent",
-        Reason::Future => "future: signed after the given time",
-        Reason::Expired => "expired: before the given time. --time says when the mail arrived",
-        Reason::NoFrom => "no-from: it doesn't cover the From field",
-        Reason::BodyCut => "body-cut: it covers more than the body has",
-        Reason::BodyChanged => "body-changed: the body is not what was signed",
-        Reason::HeaderChanged => {
-            "header-changed: the body is as signed, but a signed field or the key is not"
-        }
-        Reason::TooMuch => "too-much: over the limits, so nothing is known",
-    };
-    let _ = writeln!(out, "{}", text);
-}
-
-fn unreadable(why: Unreadable) -> &'static str {
-    match why {
-        Unreadable::LineEnds => "line-ends: some lines end in CRLF and some don't",
-        Unreadable::Mailbox => "mailbox: the first line is not a field. Delete the line 'From ...'",
-        Unreadable::Header => "header: a line before the first empty one is not a field",
-        Unreadable::TooLong => "too-long: more than 200,000 lines before the first empty one",
-    }
+    let _ = writeln!(out, "{}", failure.reason);
 }
 
 fn read(name: &str) -> Result<Vec<u8>, String> {
@@ -216,7 +182,15 @@ fn mail(name: &str) -> Result<Vec<u8>, String> {
     if bytes.contains(&13) { Ok(bytes) } else { Ok(dkim::from_lf(&bytes)) }
 }
 
-/// Text for the output, and the status.
+/// Prints what is there, so that the texts of several signatures don't pile up. False if it can't.
+fn print(out: &mut String) -> bool {
+    let mut to = std::io::stdout();
+    let done = to.write_all(out.as_bytes()).and_then(|_| to.flush()).is_ok();
+    out.clear();
+    done
+}
+
+/// Text for the output that isn't printed yet, and the status.
 fn run(args: &[String]) -> Result<(String, i32), String> {
     let mut names = false;
     let mut show = false;
@@ -254,7 +228,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
         if files.len() != 1 {
             return Err("--names needs one MAIL".to_string());
         }
-        let owners = dkim::owners(&mail(files[0])?).map_err(|why| unreadable(why).to_string())?;
+        let owners = dkim::owners(&mail(files[0])?).map_err(|why| why.to_string())?;
         let status = if owners.is_empty() { 1 } else { 0 };
         let text: String = owners.iter().map(|owner| format!("{} TXT\n", owner)).collect();
         return Ok((text, status));
@@ -282,6 +256,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     let mut missing = false;
     let mut counted = false;
     let mut held = false;
+    let mut written = true;
     let result = dkim::verify(&mail, &records, now, |verdict| match verdict {
         Verdict::Holds(view) => {
             held = true;
@@ -295,6 +270,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
                 }
             }
             holds(&mut out, &view, show);
+            written = print(&mut out) && written;
         }
         Verdict::Fails(failure) => {
             if by.is_none() || by == failure.domain {
@@ -306,7 +282,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     });
     match result {
         Err(why) => {
-            let _ = writeln!(out, "UNREADABLE {}", unreadable(why));
+            let _ = writeln!(out, "UNREADABLE {}", why);
         }
         Ok(0) => out.push_str("UNSIGNED the mail has no DKIM signature\n"),
         Ok(_) => match &by {
@@ -318,6 +294,9 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
             ),
             _ => {}
         },
+    }
+    if !written {
+        return Err(UNWRITTEN.to_string());
     }
     let status = if whole {
         0
@@ -333,19 +312,18 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     Ok((out, status))
 }
 
+const UNWRITTEN: &str = "can't write the verdict";
 const VERSION: &str = "0.1.0";
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let status = match run(&args) {
-        Ok((text, status)) => {
-            let mut out = std::io::stdout();
-            match out.write_all(text.as_bytes()).and_then(|_| out.flush()) {
-                Ok(()) => status,
-                Err(_) => {
-                    eprintln!("dkim-check: can't write the verdict");
-                    2
-                }
+        Ok((mut text, status)) => {
+            if print(&mut text) {
+                status
+            } else {
+                eprintln!("dkim-check: {}", UNWRITTEN);
+                2
             }
         }
         Err(why) => {

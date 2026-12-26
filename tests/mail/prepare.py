@@ -11,8 +11,9 @@ from pathlib import Path
 
 import dkim
 import nacl.signing
-from cryptography.hazmat.primitives import serialization as encoding
-from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import hashes, serialization as encoding
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 HERE = Path(__file__).parent
 CASES = []
@@ -214,6 +215,50 @@ def custom(seed, keys):
     case("extension-change", sign(b"x_tag=1").replace(b"x_tag=1", b"x_tag=2"), keys, 0, oracle=False)
 
 
+def encodings():
+    """Signatures over a wrong encoding (RFC 8017 section 9.2), which only the owner of a key can make."""
+    sender = b"From: a@example.org\r\n"
+    body = b"hello\r\n"
+    for size in (1024, 1536, 2048):
+        key = rsa.generate_private_key(public_exponent=65537, key_size=size)
+        n, d, k = key.public_key().public_numbers().n, key.private_numbers().d, size // 8
+        pub = key.public_key().public_bytes(encoding.Encoding.DER, encoding.PublicFormat.SubjectPublicKeyInfo)
+        keys = {OWNER: "p=" + base64.b64encode(pub).decode()}
+        digest = base64.b64encode(hashlib.sha256(body).digest())
+        header = b"DKIM-Signature: v=1; a=rsa-sha256; s=test; d=example.org; h=from; bh=" + digest + b"; b="
+        done = hashlib.sha256(sender + header).digest()
+        info = bytes.fromhex("3031300d060960864801650304020105000420") + done
+        bare = bytes.fromhex("302f300b0609608648016503040201") + b"\x04\x20" + done
+        wrong = info[:-1] + bytes([info[-1] ^ 1])
+
+        def padded(text):
+            return b"\0\1" + b"\xff" * (k - 3 - len(text)) + b"\0" + text
+
+        good = pow(int.from_bytes(padded(info), "big"), d, n)
+        forms = {
+            "right": padded(info), "other-digest": padded(wrong), "without-null": padded(bare),
+            "digest-alone": padded(done), "type-2": b"\0\2" + padded(info)[2:],
+            "short-padding": b"\0\1" + b"\xff" * 7 + b"\0" + info + b"\0" * (k - 10 - len(info)),
+            "tail": b"\0\1" + b"\xff" * 8 + b"\0" + info + b"\0" * (k - 11 - len(info)),
+            "hole": padded(info)[:9] + b"\xfe" + padded(info)[10:],
+        }
+        signed = {name: pow(int.from_bytes(form, "big"), d, n).to_bytes(k, "big") for name, form in forms.items()}
+        signed["longer"] = b"\0" + good.to_bytes(k, "big")
+        signed["zero"] = bytes(k)
+        signed["modulus"] = n.to_bytes(k, "big")
+        if good + n < 1 << size:
+            signed["plus-modulus"] = (good + n).to_bytes(k, "big")
+        for name, signature in signed.items():
+            try:
+                key.public_key().verify(signature, sender + header, padding.PKCS1v15(), hashes.SHA256())
+                openssl = True
+            except InvalidSignature:
+                openssl = False
+            assert openssl == (name == "right"), (size, name, openssl)
+            wire = header + base64.b64encode(signature) + b"\r\n" + sender + b"\r\n" + body
+            case(f"rsa-{size}-{name}", wire, keys, int(openssl), "" if openssl else "header-changed", oracle=False)
+
+
 def compare():
     judges = [item for item in CASES if item["oracle"]]
     answers = subprocess.check_output(["node", HERE / "mailauth.cjs"], input=json.dumps(judges).encode())
@@ -240,5 +285,6 @@ def compare():
 if __name__ == "__main__":
     examples(Path(sys.argv[1]))
     generated()
+    encodings()
     compare()
     (HERE / "cases.json").write_text(json.dumps(CASES, indent=2) + "\n")

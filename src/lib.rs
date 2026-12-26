@@ -22,7 +22,8 @@ pub const MOST_TAGS: usize = 100;
 /// Names in `h=` times fields of the mail, for one signature.
 pub const MOST_SEARCH: usize = 10_000_000;
 
-/// Why a mail can't be read at all.
+/// Why a mail can't be read at all. Later versions can have more.
+#[non_exhaustive]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Unreadable {
     /// A line end is not CRLF. `from_lf` helps if the whole file has LF.
@@ -35,7 +36,8 @@ pub enum Unreadable {
     TooLong,
 }
 
-/// Why a signature doesn't count.
+/// Why a signature doesn't count. Later versions can have more.
+#[non_exhaustive]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Reason {
     /// The signature field breaks RFC 6376. The word says where.
@@ -68,6 +70,47 @@ pub enum Reason {
     HeaderChanged,
     /// Over `MOST_SIGNATURES`, `MOST_TAGS` or `MOST_SEARCH`. Nothing is known.
     TooMuch,
+}
+
+/// A fixed word, a colon, and what it means.
+impl std::fmt::Display for Reason {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Reason::Malformed(place) => {
+                return write!(f, "malformed: the field breaks RFC 6376 ({})", place);
+            }
+            Reason::Key(place) => {
+                return write!(f, "key-unusable: the key record doesn't fit ({})", place);
+            }
+            Reason::Sha1 => "sha1: signed with SHA-1, which RFC 8301 forbids to accept",
+            Reason::Algorithm => "algorithm: neither rsa-sha256 nor ed25519-sha256",
+            Reason::NoKey => "no-key: there is no record for it, so nothing is known",
+            Reason::TwoKeys => "two-keys: there are different records for its name",
+            Reason::Revoked => "revoked: the domain took this key back. An old mail can still be real",
+            Reason::KeySize => "key-size: an RSA key below 1024 or above 4096 bits, or a bad exponent",
+            Reason::Future => "future: signed after the given time",
+            Reason::Expired => "expired: it ended before the given time, which is when the mail arrived",
+            Reason::NoFrom => "no-from: it doesn't cover the From field",
+            Reason::BodyCut => "body-cut: it covers more than the body has",
+            Reason::BodyChanged => "body-changed: the body is not what was signed",
+            Reason::HeaderChanged => {
+                "header-changed: the body is as signed, but a signed field or the key is not"
+            }
+            Reason::TooMuch => "too-much: over the limits, so nothing is known",
+        })
+    }
+}
+
+/// A fixed word, a colon, and what it means.
+impl std::fmt::Display for Unreadable {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Unreadable::LineEnds => "line-ends: some lines end in CRLF and some don't",
+            Unreadable::Mailbox => "mailbox: the first line is not a field. Delete the line 'From ...'",
+            Unreadable::Header => "header: a line before the first empty one is not a field",
+            Unreadable::TooLong => "too-long: more than 200,000 lines before the first empty one",
+        })
+    }
 }
 
 /// A signature that doesn't count, with what it says of itself. Nobody has confirmed `domain`.
