@@ -75,6 +75,8 @@ def generated():
          "from (2)", hidden=["b@example.org"])
     case("changed-body", signed.replace(b"hello", b"world"), keys, 0, "body-changed", hidden=["world", "event"])
     case("changed-header", signed.replace(b"event", b"other"), keys, 0, "header-changed")
+    case("mime", b"Content-Type: text/html\r\nX-Hop: 1\r\n" + signed, keys, 1, "WHOLE", "  not signed: content-type (0). ",
+         "seldom shown: x-hop (1)")
     case("reordered", signed.replace(sender + subject, subject + sender), keys, 1,
          "from (2)", "subject (1)")
 

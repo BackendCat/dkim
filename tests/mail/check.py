@@ -39,6 +39,7 @@ def canonical_body(body, mode):
 
 
 SHOWN = [b"from", b"sender", b"reply-to", b"to", b"cc", b"subject", b"date"]
+FORM = [b"content-type", b"content-transfer-encoding", b"mime-version"]
 STATUS = {"WHOLE": 0, "WEAK": 4, "PART": 3}
 
 
@@ -112,7 +113,10 @@ def coverage(wire, text, keys):
         else:
             assert f"  signed: the whole body, {len(full)} bytes" in lines, block
         assert [line for line in lines if line.startswith("  NOT SIGNED")] == seen, block
-        rest = [f"{n.decode()} ({i})" for i, n in slots.items() if n not in SHOWN]
+        form = [f"{n.decode()} ({i})" for i, n in slots.items() if n in FORM]
+        assert [line for line in lines if line.startswith("  not signed: ")] == [
+            "  not signed: " + ", ".join(form) + ". Changing it can make the same body look different"] * bool(form), block
+        rest = [f"{n.decode()} ({i})" for i, n in slots.items() if n not in SHOWN + FORM]
         assert [line for line in lines if "seldom shown" in line] == [
             "  not signed, and seldom shown: " + ", ".join(rest)] * bool(rest), block
 
@@ -167,9 +171,16 @@ def files(args, wire, keys, mail):
     large = run(keys, "-", *time, "--show", input=wire + (b"q" * 254 + b"\r\n") * 4096)
     assert b"the last 1048576 of 1048583 bytes" in large.stdout and b"q" * 100 not in large.stdout
     assert large.returncode == 3
+    # The status is for one domain. A forger's own signature must not count for somebody else.
+    mine = run(keys, mail, *time, "--by", "Example.ORG.")
+    assert mine.returncode == 0 and b"Compare" not in mine.stdout
+    for other in ("example.com", "sub.example.org", "ample.org"):
+        none = run(keys, mail, *time, "--by", other)
+        assert none.returncode == 1 and f"NONE of the signatures says {other}" in none.stdout.decode()
     # A file that isn't there, no mail, no such option: no word that looks like a verdict.
     for call in ([keys, "-"], [keys, "nothing"], ["nothing", mail], [keys], [keys, mail, "--all"],
-                 [keys, mail, "--time"], [keys, mail, "--time", "1s"]):
+                 [keys, mail, "--time"], [keys, mail, "--time", "1s"],
+                 [keys, mail, "--by"], [keys, mail, "--by", "a@example.org"], [keys, mail, "--by", ""]):
         bad = run(*call, input=b"")
         assert bad.returncode == 2 and not bad.stdout and bad.stderr, call
     with open("/dev/full", "wb") as full:

@@ -1,0 +1,27 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=club.example;
+ i=@club.example; q=dns/txt; s=list; t=1798256261; h=from : to :
+ subject : date : message-id;
+ bh=WJ5IpEIQjCOnNu5AQnOu8F62w06q9H0fregF2Wcko/I=;
+ b=jBW21IJQHjDf0pdGRwZsSSD1Rio4pRGmBfEpKMy4NvtDlSWgSVlGREnWkbpPyMNFhvNlA
+ bImtEhewR4zIlff6x+z+gB3ewjnrmJMlOJownIuonPD8XiyO3wZ5mjvrJg3OMXvx6rITdNL
+ shPaD9U4RAxUtXufXp3ba8qLmIPsHCWWjLEI8UPHLecAeMkQcKhhOkJ4QYMcVw30ZsyIvqb
+ bmmbxMlOm2SqPqQ4gqZj6lX/z+P0lOmYGF3SM3sJfGUJvNpJNvsP9Kr5unEG5dQxm1pZ2Js
+ AdF5wQPDN/sjY2PAGdbS40XmoW8TYYNZIVrlVpjA5Z95OwXgQmhE1/yBqvOg==
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=shop.example;
+ i=@shop.example; q=dns/txt; s=mail; t=1798256261; h=from : to :
+ subject : date : message-id;
+ bh=KOl0L+M20RvBwXYNcL4y79XDaomXcToKJtU3DpOLmbk=;
+ b=AHbbyQ0Nu2Z27NYRy7wmgt/CIs3MfO5X7VaBDgXk88DeE7F53js2DMVItgCLmum28hwAC
+ y6MlU6J3gtUPnScc2yr2CwF14yp4artVhwYObv//p1iClGfJ8lARd6yNtBJXRoAfnu2ermz
+ o+2CUDjmIdn7xiW8G/+09MPVK0SScp8EDhxmGtKyrdXzAjVyMVLW8NxSOp0YDu2d7bSj9KT
+ 814W+AA2VziNsnsbpRb2QKvwhBlxGX+SxpXKaMyRvD6bTQrs9u18tm+uyMSOEolgTtXKung
+ 6z/XWWEr3cJLNRcXQibt+USUx5g4S2t7MX9ya/pBjSR0BJBfdHyjHtvUQ9ow==
+From: Ann <ann@shop.example>
+To: tea@club.example
+Subject: [tea] Which kettle?
+Date: Sat, 26 Dec 2026 09:00:00 +0000
+Message-ID: <8@shop.example>
+
+Which kettle do you use?
+-- 
+To leave the list, write to tea-leave@club.example

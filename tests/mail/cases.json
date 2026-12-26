@@ -3,7 +3,7 @@
     "name": "rfc6376-a1",
     "wire": "From: Joe SixPack <joe@football.example.com>\r\nTo: Suzie Q <suzie@shopping.example.net>\r\nSubject: Is dinner ready?\r\nDate: Fri, 11 Jul 2003 21:00:37 -0700 (PDT)\r\nMessage-ID: <20030712040037.46341.5F8J@football.example.com>\r\n\r\nHi.\r\n\r\nWe lost the game.  Are you hungry yet?\r\n\r\nJoe.\r\n",
     "keys": {},
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "UNSIGNED"
@@ -17,7 +17,7 @@
     "keys": {
       "brisbane._domainkey.example.com": "v=DKIM1; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDwIRP/UC3SBsEmGqZ9ZJW3/DkMoGeLnQg1fWn7/zYtIxN2SnFCjxOCKG9v3b4jYfcTNh5ijSsq631uBItLa7od+v/RtdC2UzJ1lWT947qR+Rcac2gbto/NMqJ0fzfVjH4OuKhitdY9tf6mcwGjaNBcWToIMmPSPDdQPNUYckcQ2QIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "body-changed"
@@ -31,7 +31,7 @@
     "keys": {
       "brisbane._domainkey.example.com": "v=DKIM1; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDwIRP/UC3SBsEmGqZ9ZJW3/DkMoGeLnQg1fWn7/zYtIxN2SnFCjxOCKG9v3b4jYfcTNh5ijSsq631uBItLa7od+v/RtdC2UzJ1lWT947qR+Rcac2gbto/NMqJ0fzfVjH4OuKhitdY9tf6mcwGjaNBcWToIMmPSPDdQPNUYckcQ2QIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "FAILS field 2",
@@ -47,7 +47,7 @@
       "brisbane._domainkey.football.example.com": "v=DKIM1; k=ed25519; p=11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
       "test._domainkey.football.example.com": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDkHlOQoBTzWRiGs5V6NpP3idY6Wk08a5qhdR6wy5bdOKb2jLQiY/J16JYi0Qvx/byYzCNb3W91y3FutACDfzwQ/BC/e/8uBsCR+yz1Lxj+PL6lHvqMKrM3rG4hstT5QjvHO9PzoxZyVYLzBfO2EeC3Ip3G+2kryOTIKT+l/K4w3QIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 2,
     "expected": [
       "WHOLE field 0",
@@ -59,11 +59,11 @@
   },
   {
     "name": "base",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "the whole body, 7 bytes",
@@ -75,11 +75,11 @@
   },
   {
     "name": "tail",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\nbye\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\nbye\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "PART",
@@ -92,11 +92,11 @@
   },
   {
     "name": "subject",
-    "wire": "Subject: extra\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "Subject: extra\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "NOT SIGNED: subject (0)",
@@ -109,11 +109,11 @@
   },
   {
     "name": "identical",
-    "wire": "Subject: event\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "Subject: event\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "NOT SIGNED: subject (0)",
@@ -124,11 +124,11 @@
   },
   {
     "name": "from",
-    "wire": "From: b@example.org\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "From: b@example.org\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "NOT SIGNED: from (0)",
@@ -141,11 +141,11 @@
   },
   {
     "name": "changed-body",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nworld\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nworld\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "body-changed"
@@ -158,11 +158,11 @@
   },
   {
     "name": "changed-header",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: other\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: other\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "header-changed"
@@ -171,12 +171,28 @@
     "oracle": true
   },
   {
-    "name": "reordered",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nSubject: event\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "name": "mime",
+    "wire": "Content-Type: text/html\r\nX-Hop: 1\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
+    "passes": 1,
+    "expected": [
+      "WHOLE",
+      "  not signed: content-type (0). ",
+      "seldom shown: x-hop (1)"
+    ],
+    "hidden": [],
+    "oracle": true
+  },
+  {
+    "name": "reordered",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nSubject: event\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "keys": {
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
+    },
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "from (2)",
@@ -187,11 +203,11 @@
   },
   {
     "name": "both",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from : subject\r\n : subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=Np/t4hGgmnwj4m/XH5/hY+bbholLfEoTtdPDXVCnGlIeZT+6Kmwnl8y1GKo4bjc//Eti1\r\n HwNqhdzrNQdCmJeiDWT4VNZJW7RVV4Runvkt541wrJ1Pw3OPdnxFc+7keflLvci8J4idMzt\r\n L2Fr43Q0MRnbg64F80ie96Bhis/e2crgwX+Y69q6nzgKlNoHoUehPpdbGMLQT45ju7UD8zd\r\n 8d7FsIaOSQ3VcUt7T8aqf/80Lfp2iUhF25+iCJdRs5HopCuvSB1QnqqMdqdNUDYMEgQQQnG\r\n V10GyjgOCy6dBqCrdtnoEymH0g+eTBwuJj8qnVd1WDsBJSdnlr5OQOKQxrNA==\r\nFrom: a@example.org\r\nSubject: early\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from : subject\r\n : subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=M9/AuUisqdGbm5+eimlXESdnE4vbkCVV01UrO4iRWgnfKQXe6nG95FKltigoWIMAfcJfO\r\n 6cDtAGPwHeSHI8gKVw+yV2m9qaXL1K7riGOxpJUPDFxVfj+GjMCETQt5TVWu6DvwWuPb/Ur\r\n 8+y3blyw1y3o86wPz5xA/v9/NEnyDg629bLHXbFFZl9kVwGFzYRzudDvwzoemPvfG2i3e7x\r\n ietinrcnpGtkoS52w/gh0kP5uUhtC9LoXri20mkTwwzIYtRkq4Ww4z/8V2KuwKqj5WLrv/7\r\n 2/X+G3dqo7uOvdpsEFo+vWilkpfnJ/1y6jsbCENDkJ56Bfnkmyix8/Rus6MA==\r\nFrom: a@example.org\r\nSubject: early\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "subject (3)",
@@ -202,11 +218,11 @@
   },
   {
     "name": "swapped",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from : subject\r\n : subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=Np/t4hGgmnwj4m/XH5/hY+bbholLfEoTtdPDXVCnGlIeZT+6Kmwnl8y1GKo4bjc//Eti1\r\n HwNqhdzrNQdCmJeiDWT4VNZJW7RVV4Runvkt541wrJ1Pw3OPdnxFc+7keflLvci8J4idMzt\r\n L2Fr43Q0MRnbg64F80ie96Bhis/e2crgwX+Y69q6nzgKlNoHoUehPpdbGMLQT45ju7UD8zd\r\n 8d7FsIaOSQ3VcUt7T8aqf/80Lfp2iUhF25+iCJdRs5HopCuvSB1QnqqMdqdNUDYMEgQQQnG\r\n V10GyjgOCy6dBqCrdtnoEymH0g+eTBwuJj8qnVd1WDsBJSdnlr5OQOKQxrNA==\r\nFrom: a@example.org\r\nSubject: event\r\nSubject: early\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from : subject\r\n : subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=M9/AuUisqdGbm5+eimlXESdnE4vbkCVV01UrO4iRWgnfKQXe6nG95FKltigoWIMAfcJfO\r\n 6cDtAGPwHeSHI8gKVw+yV2m9qaXL1K7riGOxpJUPDFxVfj+GjMCETQt5TVWu6DvwWuPb/Ur\r\n 8+y3blyw1y3o86wPz5xA/v9/NEnyDg629bLHXbFFZl9kVwGFzYRzudDvwzoemPvfG2i3e7x\r\n ietinrcnpGtkoS52w/gh0kP5uUhtC9LoXri20mkTwwzIYtRkq4Ww4z/8V2KuwKqj5WLrv/7\r\n 2/X+G3dqo7uOvdpsEFo+vWilkpfnJ/1y6jsbCENDkJ56Bfnkmyix8/Rus6MA==\r\nFrom: a@example.org\r\nSubject: event\r\nSubject: early\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -214,11 +230,11 @@
   },
   {
     "name": "absent",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from : subject\r\n : subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=Q/0TuNeuV+3VyWgjE976iyemNQICT0nKmHH25Fy4TKfOUWZDrJ1z9SsCoFax7Qx+6Wi75\r\n ZHZsPEYBVWQmAR+cdMK+N4+/UY/t3Zgs85AgBmMFAOMrSGI2G2zGUEMji1OtcU4aaFyEPq3\r\n 64ljPrPF1xx4bXDB+KlFmPz5R3VfJBzPm+WG/pqlRykFNeJbZwt/6gzZHZodAXeVVRtPK99\r\n ZpbY2jrZ5HB1DargTiKLywCw3LFNs2qtd/UUqSwQiwJV3pQ3vh4fFlqZ9K5DLS/2+VoyPM7\r\n /BQfGsf9JM7tfJ/lKFFP7+RgMDJMZo+7MdA4lZMKmZIC3eIzTnNbzkUmL9ww==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from : subject\r\n : subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=SVPaMyfGRiTU96bvSDxsWJ7ovodAxTOYGxwgE+qZdUAVXcgrZD41nx8GCt11qfKi1YKvb\r\n 0IHPtB1J7q/UwltkBzQaG4bqxcW57hcwqc6O1PNvfrWCApdKxk195sH2+YW3xBiKQ4YFLhN\r\n HAyONSLdYY42Pi2iHQ/l3fScFmZGbrnEVDGfsaARMdE6lN2MovZIgoA22SHoJ0nAW7LGLIL\r\n ZkU7UD0Unc2PJ8QE0i/p+R2XcTALJF+uoYZSDEVkPFgCModnsPAE1wNb/6uUrmKb0gzJwJ7\r\n NWjuLZmk0thFfjGKXkLAPNhnQ0evQ7gkENxrUcOKdJhZxgMgVQECy1kZe4bw==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "subject (2)"
@@ -228,11 +244,11 @@
   },
   {
     "name": "oversigned",
-    "wire": "Subject: event\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from : subject\r\n : subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=Q/0TuNeuV+3VyWgjE976iyemNQICT0nKmHH25Fy4TKfOUWZDrJ1z9SsCoFax7Qx+6Wi75\r\n ZHZsPEYBVWQmAR+cdMK+N4+/UY/t3Zgs85AgBmMFAOMrSGI2G2zGUEMji1OtcU4aaFyEPq3\r\n 64ljPrPF1xx4bXDB+KlFmPz5R3VfJBzPm+WG/pqlRykFNeJbZwt/6gzZHZodAXeVVRtPK99\r\n ZpbY2jrZ5HB1DargTiKLywCw3LFNs2qtd/UUqSwQiwJV3pQ3vh4fFlqZ9K5DLS/2+VoyPM7\r\n /BQfGsf9JM7tfJ/lKFFP7+RgMDJMZo+7MdA4lZMKmZIC3eIzTnNbzkUmL9ww==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "Subject: event\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from : subject\r\n : subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=SVPaMyfGRiTU96bvSDxsWJ7ovodAxTOYGxwgE+qZdUAVXcgrZD41nx8GCt11qfKi1YKvb\r\n 0IHPtB1J7q/UwltkBzQaG4bqxcW57hcwqc6O1PNvfrWCApdKxk195sH2+YW3xBiKQ4YFLhN\r\n HAyONSLdYY42Pi2iHQ/l3fScFmZGbrnEVDGfsaARMdE6lN2MovZIgoA22SHoJ0nAW7LGLIL\r\n ZkU7UD0Unc2PJ8QE0i/p+R2XcTALJF+uoYZSDEVkPFgCModnsPAE1wNb/6uUrmKb0gzJwJ7\r\n NWjuLZmk0thFfjGKXkLAPNhnQ0evQ7gkENxrUcOKdJhZxgMgVQECy1kZe4bw==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -240,11 +256,11 @@
   },
   {
     "name": "full",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=test; t=1798255889; h=from : subject;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=ibwDuT2FjUotIzi9kR1xMgt8PGqCAvaovuQv2vO1TTkMPCwWtrGQEKaJ0/oqR24rwa/Vh\r\n fw+EkDDCeTTJT7wyb9JQAT1M0p4miYOycTKc3dVLADgDLzWFbQkDkd+H8QTgF8hDan2et5D\r\n XepqlJE9MCAU1MZaziDSgFeIVOcM+yu6CeumwxASdamMZboc05PDRrVJMFB3Tyh+SB5u+/8\r\n YYgKw5PmRIuMEnAMEApj/jRCBk/Yd3nwPScMgru+J+DHG7jlLhz0b99I5YnMrzd0gXPLHuW\r\n BbW52kajYofPyryOBjmueHTxRdbWyIKj5AHLAdtfInLSq/GFQNgNfSQOOcPA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\nbye\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=test; t=1798256270; h=from : subject;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=SJR3DKqOlzCC1jLL4+0CU7OmWgM6fqDcFV+L7eBwlfE8eLHRl+3wVcwxqOWzbpowpAVE4\r\n Ibx/1840+zM8G1zBSlvqT5EoF8Cqo1VuRfkqXeCp5bgbujQ5QE/NGes/M5TkYpLdiUvrElK\r\n Guwz3u2Si2R5irp6GSHc2GsQi0vyTTO3b6x8EbbVB1clfDw/VjjY2RCqOgfMiWK5UJjBVCa\r\n P8bk8l1hMHFcuoH/yCA+LZmCr97l1BB0TOwCfg7m0H7b4lBjRf/IuH42uESDHcIxmwesQUI\r\n bfbKHIu8GkjN5MDSoN2YwSPpla9vvyF8XLR/R9XhEN42js0J2iK1w29AkXug==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\nbye\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -252,11 +268,11 @@
   },
   {
     "name": "empty",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=2; q=dns/txt; s=test; t=1798255889; h=from;\r\n bh=frcCV1k9oG9oKj3dpUqdJg1PxRT2RSN/XKdLCPjaYaY=;\r\n b=Mf2t/KF6p7voDL+Kq89WP+7f1i82ndy9XJmWdf4I2mCxq45lI511aBcjENFBPGVP+kuIo\r\n 6b29bYS2e80qoww3K8aujyP7GO6jllikAPvr95eBW7XAO3PGiv6WheldwLSh2mrQcb6SI82\r\n S1lf8cGSxzjsroF/k+gOtAK2vw9Y9l7b4aqjA1uGIlLtumhyt2vTLuxSmNmrsIC290Yup9D\r\n 6BCMStI1tNiNxpAMtkbROxhzb1yBHWJGX3sM/quJMmXm3Z1Ki0EDvdFX/l3AV1Ie6kIDQbM\r\n IWs5oGmkgUgCxsscfAxbkjIM4RNF35LJ14m0tySZXoc+0KVR8jLckgFc74WQ==\r\nFrom: a@example.org\r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=2; q=dns/txt; s=test; t=1798256270; h=from;\r\n bh=frcCV1k9oG9oKj3dpUqdJg1PxRT2RSN/XKdLCPjaYaY=;\r\n b=takVLLSL4csOH9JcqZb1QRj57WoTFX5sHVSMtM7T46x+sSqvspCbg8+A81ryJYjSaAmsu\r\n joZhSnAP3jgAHT7Y3abz8q8zaTKFE9lpBSe5nRZhpUJrF6S1wEUjdj2SO9VHmuUcxmuLYlx\r\n NUY/zEZK1aKm6+wxluG/I+hkot1Vc0QpR7C9HB+if5DtR+WCcRUQv3TsKGGDjY6pDU1zakE\r\n SZgC623Ldq+dldYGDG7iy0sZYWI+IkuagZ+USoYFKRrFyFuy234qfMsXuUCPYKGrHhjF7/m\r\n 0TI3wehc6lv0zpYk7kSXwpNpkkRsbm9Y1cZYTla7GWTSnk22NmumQuVAwwHg==\r\nFrom: a@example.org\r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "the whole body, 2 bytes"
@@ -266,11 +282,11 @@
   },
   {
     "name": "simple-simple",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=MoN+XKRx9NdRMrppUTgdyCVGUZRQiGMDSLoFpXeeqv8OzSB9sbWCmemC0LJWRdMEcK0b+\r\n SqAhLFTwQ6rBrDugf/wX5gf8Y03//U0P2TTFC0JI7kXmL3Tgw6R77EmmslbRChTIqosxEEA\r\n tHIfY3fbx7XyG9Rslv0U84Vi7aqZqiBiZqzN3BKCOBrvxIW1BjoOxKb6h6Wu2RozKa4nn/g\r\n cBjWz+KuScsA7kiGjrjWtQwyssaAA6PYeMYoVb9qFMvEiZvCZj5UEiUFqIGxLKLObpZvSim\r\n CYVewuWPT7WrpVw6l5Z+tEiEoAiSOEDq+hQwKfsvFRdF8yLz7HNwZaPRdkEQ==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a  b  \r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=Oi3vDIVSQ34d8DDS0AXfsCoYSwJhwS1t7amY9/MtyqRnzJenS/B+PR3m0uUSWWbcORJvr\r\n Zr9MGvjn4u5MGMtfrYv7H+tM8AAuotkFav9cNxmBpw+/0Sr7URGcVLpxzP1dJaVVL3RhzHE\r\n GWVaN/eOJJgkm7PGRZ1E4iZm9StGQCJw3eS7QX+mKop/tJP3YLqaEz9oXgyWIZdQH47T4PC\r\n YUpik6XYrY3QREEaThh/06sTnERmtlbz02HMA/AIYGWgA/zTnQpJ/yADsFRqfcBoC3Q+0HI\r\n g4GFv+l775gdxjL6IvqjbIPTlU3dFePf+EsntImK6piZjfnIv/1TkIJ9yWvw==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a  b  \r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "the whole body, 10 bytes"
@@ -280,11 +296,11 @@
   },
   {
     "name": "simple-simple-fold",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=MoN+XKRx9NdRMrppUTgdyCVGUZRQiGMDSLoFpXeeqv8OzSB9sbWCmemC0LJWRdMEcK0b+\r\n SqAhLFTwQ6rBrDugf/wX5gf8Y03//U0P2TTFC0JI7kXmL3Tgw6R77EmmslbRChTIqosxEEA\r\n tHIfY3fbx7XyG9Rslv0U84Vi7aqZqiBiZqzN3BKCOBrvxIW1BjoOxKb6h6Wu2RozKa4nn/g\r\n cBjWz+KuScsA7kiGjrjWtQwyssaAA6PYeMYoVb9qFMvEiZvCZj5UEiUFqIGxLKLObpZvSim\r\n CYVewuWPT7WrpVw6l5Z+tEiEoAiSOEDq+hQwKfsvFRdF8yLz7HNwZaPRdkEQ==\r\nFrom: a@example.org\r\nSubject:  a b \t\r\n\r\n\t a  b  \r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=Oi3vDIVSQ34d8DDS0AXfsCoYSwJhwS1t7amY9/MtyqRnzJenS/B+PR3m0uUSWWbcORJvr\r\n Zr9MGvjn4u5MGMtfrYv7H+tM8AAuotkFav9cNxmBpw+/0Sr7URGcVLpxzP1dJaVVL3RhzHE\r\n GWVaN/eOJJgkm7PGRZ1E4iZm9StGQCJw3eS7QX+mKop/tJP3YLqaEz9oXgyWIZdQH47T4PC\r\n YUpik6XYrY3QREEaThh/06sTnERmtlbz02HMA/AIYGWgA/zTnQpJ/yADsFRqfcBoC3Q+0HI\r\n g4GFv+l775gdxjL6IvqjbIPTlU3dFePf+EsntImK6piZjfnIv/1TkIJ9yWvw==\r\nFrom: a@example.org\r\nSubject:  a b \t\r\n\r\n\t a  b  \r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -292,11 +308,11 @@
   },
   {
     "name": "simple-simple-spaces",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=MoN+XKRx9NdRMrppUTgdyCVGUZRQiGMDSLoFpXeeqv8OzSB9sbWCmemC0LJWRdMEcK0b+\r\n SqAhLFTwQ6rBrDugf/wX5gf8Y03//U0P2TTFC0JI7kXmL3Tgw6R77EmmslbRChTIqosxEEA\r\n tHIfY3fbx7XyG9Rslv0U84Vi7aqZqiBiZqzN3BKCOBrvxIW1BjoOxKb6h6Wu2RozKa4nn/g\r\n cBjWz+KuScsA7kiGjrjWtQwyssaAA6PYeMYoVb9qFMvEiZvCZj5UEiUFqIGxLKLObpZvSim\r\n CYVewuWPT7WrpVw6l5Z+tEiEoAiSOEDq+hQwKfsvFRdF8yLz7HNwZaPRdkEQ==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a b\r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=Oi3vDIVSQ34d8DDS0AXfsCoYSwJhwS1t7amY9/MtyqRnzJenS/B+PR3m0uUSWWbcORJvr\r\n Zr9MGvjn4u5MGMtfrYv7H+tM8AAuotkFav9cNxmBpw+/0Sr7URGcVLpxzP1dJaVVL3RhzHE\r\n GWVaN/eOJJgkm7PGRZ1E4iZm9StGQCJw3eS7QX+mKop/tJP3YLqaEz9oXgyWIZdQH47T4PC\r\n YUpik6XYrY3QREEaThh/06sTnERmtlbz02HMA/AIYGWgA/zTnQpJ/yADsFRqfcBoC3Q+0HI\r\n g4GFv+l775gdxjL6IvqjbIPTlU3dFePf+EsntImK6piZjfnIv/1TkIJ9yWvw==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a b\r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -304,11 +320,11 @@
   },
   {
     "name": "simple-relaxed",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=hMx41vbwQLPbAMUYj1HHr2YlrlgBF3pg1Q0V/ZwI1s1xgK7vi6WBQ4trBLedfySQFsHfU\r\n O9EJG+72GuqlqBHEgrxJFUIMadSh2uoCZb7EQYJ/G9zNu3s0n+4l6Jp+88+FnVQmfFj48lK\r\n C9n0bT87juv2Xl2c1rgiv/EvJ7CgOBgbgf5HVMGjn4wJ6lfgUzaM6bV+NY0gkK25vSKLz1s\r\n X8KJYH0bkXcpnbeCAZWpR41mM7F6DmAiqZjx4NZMMMH2zrxYc6kK4b0TlTTo4QgscD4JVAa\r\n FvpzUbXwBGVW7jU406xfnviXndTfVoydXpMtFpoIo+nBk3TSaH26QlZ94fFw==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a  b  \r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=oeeyy2OKl29CL6I0lt54rZT8du4JPxv1z3FWaUyYLkT8uwHVSbMfOY9+b6FajFsmtMHLs\r\n LRkffEf9DPuwrnhitswJUVBLIqHi89sNNHbmwirY76Rqr7Kv9agskaLAk2XIig42CRuBxWI\r\n gWawSP3FDCOfrzA8v2OKY9SFcQLQ9eVHdvr+xafGGvWl34lDukkLFUzbmKUxTi373YJvXOD\r\n iGJrZxvjiwTGX1HzBw6BWWs2OLOWdkhY4qcptN++If5bB3JmiCuPayglelkguepVgNhatJ5\r\n pTXSGeN1E953ZeLvwxwxFWcEIngTZtyB1zyJF0sLCS0qigOS5IGUJqtO7V1w==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a  b  \r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "the whole body, 6 bytes"
@@ -318,11 +334,11 @@
   },
   {
     "name": "simple-relaxed-fold",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=hMx41vbwQLPbAMUYj1HHr2YlrlgBF3pg1Q0V/ZwI1s1xgK7vi6WBQ4trBLedfySQFsHfU\r\n O9EJG+72GuqlqBHEgrxJFUIMadSh2uoCZb7EQYJ/G9zNu3s0n+4l6Jp+88+FnVQmfFj48lK\r\n C9n0bT87juv2Xl2c1rgiv/EvJ7CgOBgbgf5HVMGjn4wJ6lfgUzaM6bV+NY0gkK25vSKLz1s\r\n X8KJYH0bkXcpnbeCAZWpR41mM7F6DmAiqZjx4NZMMMH2zrxYc6kK4b0TlTTo4QgscD4JVAa\r\n FvpzUbXwBGVW7jU406xfnviXndTfVoydXpMtFpoIo+nBk3TSaH26QlZ94fFw==\r\nFrom: a@example.org\r\nSubject:  a b \t\r\n\r\n\t a  b  \r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=oeeyy2OKl29CL6I0lt54rZT8du4JPxv1z3FWaUyYLkT8uwHVSbMfOY9+b6FajFsmtMHLs\r\n LRkffEf9DPuwrnhitswJUVBLIqHi89sNNHbmwirY76Rqr7Kv9agskaLAk2XIig42CRuBxWI\r\n gWawSP3FDCOfrzA8v2OKY9SFcQLQ9eVHdvr+xafGGvWl34lDukkLFUzbmKUxTi373YJvXOD\r\n iGJrZxvjiwTGX1HzBw6BWWs2OLOWdkhY4qcptN++If5bB3JmiCuPayglelkguepVgNhatJ5\r\n pTXSGeN1E953ZeLvwxwxFWcEIngTZtyB1zyJF0sLCS0qigOS5IGUJqtO7V1w==\r\nFrom: a@example.org\r\nSubject:  a b \t\r\n\r\n\t a  b  \r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -330,11 +346,11 @@
   },
   {
     "name": "simple-relaxed-spaces",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=hMx41vbwQLPbAMUYj1HHr2YlrlgBF3pg1Q0V/ZwI1s1xgK7vi6WBQ4trBLedfySQFsHfU\r\n O9EJG+72GuqlqBHEgrxJFUIMadSh2uoCZb7EQYJ/G9zNu3s0n+4l6Jp+88+FnVQmfFj48lK\r\n C9n0bT87juv2Xl2c1rgiv/EvJ7CgOBgbgf5HVMGjn4wJ6lfgUzaM6bV+NY0gkK25vSKLz1s\r\n X8KJYH0bkXcpnbeCAZWpR41mM7F6DmAiqZjx4NZMMMH2zrxYc6kK4b0TlTTo4QgscD4JVAa\r\n FvpzUbXwBGVW7jU406xfnviXndTfVoydXpMtFpoIo+nBk3TSaH26QlZ94fFw==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a b\r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=oeeyy2OKl29CL6I0lt54rZT8du4JPxv1z3FWaUyYLkT8uwHVSbMfOY9+b6FajFsmtMHLs\r\n LRkffEf9DPuwrnhitswJUVBLIqHi89sNNHbmwirY76Rqr7Kv9agskaLAk2XIig42CRuBxWI\r\n gWawSP3FDCOfrzA8v2OKY9SFcQLQ9eVHdvr+xafGGvWl34lDukkLFUzbmKUxTi373YJvXOD\r\n iGJrZxvjiwTGX1HzBw6BWWs2OLOWdkhY4qcptN++If5bB3JmiCuPayglelkguepVgNhatJ5\r\n pTXSGeN1E953ZeLvwxwxFWcEIngTZtyB1zyJF0sLCS0qigOS5IGUJqtO7V1w==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a b\r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [],
     "hidden": [],
@@ -342,11 +358,11 @@
   },
   {
     "name": "relaxed-simple",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=owqbHzFnRbWby/KycbxMvhgFi/cZ16aLupiuP6hbAzmVfhy+D4KJMEjQKgEjtsmdxIiuO\r\n hKZ2Tae0VviiJUHs1jUF7fmh3YOWN2J5F4TC9bZXgs4ggA5bx9wDy29ngSbXi/UGTQvtEop\r\n 6Ra3Ob8PTfA2TkOgNNRsAZij++DmsdVHFmhTtXcYlvBUC+piMTYEfvOOt1yFgO2CaVUjePX\r\n oViL+1fW4N4XU8sPazC2uU+zQ5XFTasHYSmdCR7S4KR07zYxOteWA41iwE/pYN96sHLAvZN\r\n +KAlygLcyS3H6tEFYXEPpjturJ/DUibHdPZWdfZd2ukutDu4+9cUX5pJxcHQ==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a  b  \r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=SpnWcCXwzkvUqK7fxtRFN74ERDOk6gg0/qus0NOBEqSYJMb4XkE0y0oe53E5wSqjLl/cZ\r\n 5H1Gw4HkSkdCt8o3Y3MudZ+hSJ3neT5IHojirb0sHmYBTsR6pkcP6lSTJUZorsGwCLH95Pd\r\n sjXsqlUVuLqjCiigyFCoYG1byn4Xbnjxm6Mtne7bHXGDxOHODnSCJrfrO7UZ6PgA/OiTI7z\r\n aNRP+NCeeH2z1+9dj1or6dWJOv3vfstzW5H+p6TMCJ7T8XsQ7imVZyFzBwyCgDYxOqVgDMi\r\n m52liP9rV629XhpE9wZ0CZdPud6jngQ+n6nv38ipb+U/Jwo0Q1YeAM1gmV3A==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a  b  \r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "the whole body, 10 bytes"
@@ -356,11 +372,11 @@
   },
   {
     "name": "relaxed-simple-fold",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=owqbHzFnRbWby/KycbxMvhgFi/cZ16aLupiuP6hbAzmVfhy+D4KJMEjQKgEjtsmdxIiuO\r\n hKZ2Tae0VviiJUHs1jUF7fmh3YOWN2J5F4TC9bZXgs4ggA5bx9wDy29ngSbXi/UGTQvtEop\r\n 6Ra3Ob8PTfA2TkOgNNRsAZij++DmsdVHFmhTtXcYlvBUC+piMTYEfvOOt1yFgO2CaVUjePX\r\n oViL+1fW4N4XU8sPazC2uU+zQ5XFTasHYSmdCR7S4KR07zYxOteWA41iwE/pYN96sHLAvZN\r\n +KAlygLcyS3H6tEFYXEPpjturJ/DUibHdPZWdfZd2ukutDu4+9cUX5pJxcHQ==\r\nFrom: a@example.org\r\nSubject:  a b \t\r\n\r\n\t a  b  \r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=SpnWcCXwzkvUqK7fxtRFN74ERDOk6gg0/qus0NOBEqSYJMb4XkE0y0oe53E5wSqjLl/cZ\r\n 5H1Gw4HkSkdCt8o3Y3MudZ+hSJ3neT5IHojirb0sHmYBTsR6pkcP6lSTJUZorsGwCLH95Pd\r\n sjXsqlUVuLqjCiigyFCoYG1byn4Xbnjxm6Mtne7bHXGDxOHODnSCJrfrO7UZ6PgA/OiTI7z\r\n aNRP+NCeeH2z1+9dj1or6dWJOv3vfstzW5H+p6TMCJ7T8XsQ7imVZyFzBwyCgDYxOqVgDMi\r\n m52liP9rV629XhpE9wZ0CZdPud6jngQ+n6nv38ipb+U/Jwo0Q1YeAM1gmV3A==\r\nFrom: a@example.org\r\nSubject:  a b \t\r\n\r\n\t a  b  \r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [],
     "hidden": [],
@@ -368,11 +384,11 @@
   },
   {
     "name": "relaxed-simple-spaces",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=owqbHzFnRbWby/KycbxMvhgFi/cZ16aLupiuP6hbAzmVfhy+D4KJMEjQKgEjtsmdxIiuO\r\n hKZ2Tae0VviiJUHs1jUF7fmh3YOWN2J5F4TC9bZXgs4ggA5bx9wDy29ngSbXi/UGTQvtEop\r\n 6Ra3Ob8PTfA2TkOgNNRsAZij++DmsdVHFmhTtXcYlvBUC+piMTYEfvOOt1yFgO2CaVUjePX\r\n oViL+1fW4N4XU8sPazC2uU+zQ5XFTasHYSmdCR7S4KR07zYxOteWA41iwE/pYN96sHLAvZN\r\n +KAlygLcyS3H6tEFYXEPpjturJ/DUibHdPZWdfZd2ukutDu4+9cUX5pJxcHQ==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a b\r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=10; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=+np4DyZ9LG1p1UOrtegif1vmwXy6fGn8rYDT7AE4oVU=;\r\n b=SpnWcCXwzkvUqK7fxtRFN74ERDOk6gg0/qus0NOBEqSYJMb4XkE0y0oe53E5wSqjLl/cZ\r\n 5H1Gw4HkSkdCt8o3Y3MudZ+hSJ3neT5IHojirb0sHmYBTsR6pkcP6lSTJUZorsGwCLH95Pd\r\n sjXsqlUVuLqjCiigyFCoYG1byn4Xbnjxm6Mtne7bHXGDxOHODnSCJrfrO7UZ6PgA/OiTI7z\r\n aNRP+NCeeH2z1+9dj1or6dWJOv3vfstzW5H+p6TMCJ7T8XsQ7imVZyFzBwyCgDYxOqVgDMi\r\n m52liP9rV629XhpE9wZ0CZdPud6jngQ+n6nv38ipb+U/Jwo0Q1YeAM1gmV3A==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a b\r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -380,11 +396,11 @@
   },
   {
     "name": "relaxed-relaxed",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=tXKuTr4Sr5hZzTyamAquD/hmMureqNRgjb9UOFhi/DRxWfmF4Ny7PrDfKPDYJIDoTLuf8\r\n 3SKDb573nxwbNgxlKb0qvOPumdEDvezu6SpJtqe9U2GfHE6j7Z7NO5NgQ4kgLA7d+lPX8b5\r\n uTL5406qPsBXGpPy2KBpo+xArsO3BbF1+CsQmkMhaLu6PyA/PgwhoweQyZiwmihHSVXqckC\r\n SyIDAGcOSYukBh+DOftZmTuO/B2HeZsAdBrlTnZLRt0207ebVbmTbAvPk8wfXPjTkDRZ1tw\r\n hURJUNd7Ai3MPMZc6SptiKw87bFJypwLVZK/xAdjG2hPpOGA9mXnbRUssdMg==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a  b  \r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=qoJuchW/joNdijY1dz6vaPC4ztAMCwxo6Ko29kiDmDgwexjLyOqDEOZc0YPj/hAT1uH+D\r\n V1gJ95L8SJ3UAsSKhTx0fMOarBpPBcm+s3JygdFhhTkoFw6Fhg6tSwonl/24KDGlEkQ1Wlg\r\n Oc9uQ8tLoYyLq90kSTpE0CAQ3iEG0tRBJKLaqI33cLrSKJQBKeb7t2rFm+Qfx8Op9XSQXBp\r\n MLmZb8o4g/PywnsFH3K1R3LL5XbxuJKfrdgWpNOeVMCxSjff7VPZkLUSF/JsXf3DdQYzmwg\r\n 7RR3l0ovtonhMZJruAEp7f2A0p2cOFyVWOIjxraneM+iJU8KR6LLQPJSfTFw==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a  b  \r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "the whole body, 6 bytes"
@@ -394,11 +410,11 @@
   },
   {
     "name": "relaxed-relaxed-fold",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=tXKuTr4Sr5hZzTyamAquD/hmMureqNRgjb9UOFhi/DRxWfmF4Ny7PrDfKPDYJIDoTLuf8\r\n 3SKDb573nxwbNgxlKb0qvOPumdEDvezu6SpJtqe9U2GfHE6j7Z7NO5NgQ4kgLA7d+lPX8b5\r\n uTL5406qPsBXGpPy2KBpo+xArsO3BbF1+CsQmkMhaLu6PyA/PgwhoweQyZiwmihHSVXqckC\r\n SyIDAGcOSYukBh+DOftZmTuO/B2HeZsAdBrlTnZLRt0207ebVbmTbAvPk8wfXPjTkDRZ1tw\r\n hURJUNd7Ai3MPMZc6SptiKw87bFJypwLVZK/xAdjG2hPpOGA9mXnbRUssdMg==\r\nFrom: a@example.org\r\nSubject:  a b \t\r\n\r\n\t a  b  \r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=qoJuchW/joNdijY1dz6vaPC4ztAMCwxo6Ko29kiDmDgwexjLyOqDEOZc0YPj/hAT1uH+D\r\n V1gJ95L8SJ3UAsSKhTx0fMOarBpPBcm+s3JygdFhhTkoFw6Fhg6tSwonl/24KDGlEkQ1Wlg\r\n Oc9uQ8tLoYyLq90kSTpE0CAQ3iEG0tRBJKLaqI33cLrSKJQBKeb7t2rFm+Qfx8Op9XSQXBp\r\n MLmZb8o4g/PywnsFH3K1R3LL5XbxuJKfrdgWpNOeVMCxSjff7VPZkLUSF/JsXf3DdQYzmwg\r\n 7RR3l0ovtonhMZJruAEp7f2A0p2cOFyVWOIjxraneM+iJU8KR6LLQPJSfTFw==\r\nFrom: a@example.org\r\nSubject:  a b \t\r\n\r\n\t a  b  \r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [],
     "hidden": [],
@@ -406,11 +422,11 @@
   },
   {
     "name": "relaxed-relaxed-spaces",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=tXKuTr4Sr5hZzTyamAquD/hmMureqNRgjb9UOFhi/DRxWfmF4Ny7PrDfKPDYJIDoTLuf8\r\n 3SKDb573nxwbNgxlKb0qvOPumdEDvezu6SpJtqe9U2GfHE6j7Z7NO5NgQ4kgLA7d+lPX8b5\r\n uTL5406qPsBXGpPy2KBpo+xArsO3BbF1+CsQmkMhaLu6PyA/PgwhoweQyZiwmihHSVXqckC\r\n SyIDAGcOSYukBh+DOftZmTuO/B2HeZsAdBrlTnZLRt0207ebVbmTbAvPk8wfXPjTkDRZ1tw\r\n hURJUNd7Ai3MPMZc6SptiKw87bFJypwLVZK/xAdjG2hPpOGA9mXnbRUssdMg==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a b\r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.org;\r\n i=@example.org; l=6; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=LVlqWrI8bvjK0Vjyw9hj94D/ip0k/tCu4i5W92ddeso=;\r\n b=qoJuchW/joNdijY1dz6vaPC4ztAMCwxo6Ko29kiDmDgwexjLyOqDEOZc0YPj/hAT1uH+D\r\n V1gJ95L8SJ3UAsSKhTx0fMOarBpPBcm+s3JygdFhhTkoFw6Fhg6tSwonl/24KDGlEkQ1Wlg\r\n Oc9uQ8tLoYyLq90kSTpE0CAQ3iEG0tRBJKLaqI33cLrSKJQBKeb7t2rFm+Qfx8Op9XSQXBp\r\n MLmZb8o4g/PywnsFH3K1R3LL5XbxuJKfrdgWpNOeVMCxSjff7VPZkLUSF/JsXf3DdQYzmwg\r\n 7RR3l0ovtonhMZJruAEp7f2A0p2cOFyVWOIjxraneM+iJU8KR6LLQPJSfTFw==\r\nFrom: a@example.org\r\nSubject:  a\t \r\n b \t\r\n\r\n\t a b\r\n\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [],
     "hidden": [],
@@ -418,11 +434,11 @@
   },
   {
     "name": "ed25519",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798255889; h=from : subject;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=9bEQjBJQh9EZO3jHEpQ6mYQ9PB1D1y66/AX31Rw4pVXt3eiZ8zqXnmqsaIJ2oGFT6u6Kt\r\n n+3Oi0ug5lE0nKWDw==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798256270; h=from : subject;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=SGN5VyNryj0xqpV7MSmE1Vh52dlyHE8gjrYNRHHvRyUq+aLptYLyKaN9VskGega0mIDwW\r\n VXeQmffQHwgq2LKDA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "Ed25519 256 bits"
@@ -432,12 +448,12 @@
   },
   {
     "name": "mixed",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798255889; h=from : subject;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=9bEQjBJQh9EZO3jHEpQ6mYQ9PB1D1y66/AX31Rw4pVXt3eiZ8zqXnmqsaIJ2oGFT6u6Kt\r\n n+3Oi0ug5lE0nKWDw==\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; q=dns/txt; s=ed; t=1798256270; h=from : subject;\r\n bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=SGN5VyNryj0xqpV7MSmE1Vh52dlyHE8gjrYNRHHvRyUq+aLptYLyKaN9VskGega0mIDwW\r\n VXeQmffQHwgq2LKDA==\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM=",
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY=",
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 2,
     "expected": [
       "WHOLE field 0",
@@ -448,9 +464,9 @@
   },
   {
     "name": "at-expiry",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=gNw3V2a7MyHS+G2hpFd5MkCtiqApNzf+Xm/Eremz6hqCPC+Cr9BIebCaSd7JYCQJKytaOUmQJK63CdYJNfczAA==; t=900; x=1000\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=/kwuKGzCSnSWrWQP/oH6XkIJ/Kvr2+kb1EcVtNyt4z6kroEmysHPxSvSjUG+JEYjnQs++WpesHVYUJW6yEv1Cg==; t=900; x=1000\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -460,9 +476,9 @@
   },
   {
     "name": "late",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=Ngn3twwLcxIV/e3u2ejMP/tTnxbbW+NmGD2xr/XcJtGFhvWleivNZzNOYa40kxc/2IDIE0TklD7lGXuut7t5Cw==; t=600; x=700\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=ASyGy261zPlFHQe9G3esH3bBY5St2QyGDUPDoGfoHmN3BZBOWRjRM2IL3ulCCPOqYYMqbWMngxH8saAF26hjAA==; t=600; x=700\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -472,9 +488,9 @@
   },
   {
     "name": "expired",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=CQFwDTtIOFN1VNWJnHJSpPtldGYVxsRDw07ib78jAS0NDFv0Rd3N3E/1jah3cbB47yK6FDvzSRbSJ0TfhyebBw==; t=600; x=699\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=IIUBf40acKGIQqJEmBJKShjfIYB1My+1uvfsYp4Kf5AkNmvf3c+VV60NBvulvI5o7kgAfhOS19O/unc0k5MEBg==; t=600; x=699\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -486,9 +502,9 @@
   },
   {
     "name": "early",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=jIp1ditcM8yaxuKqc22dnzrpRhCaLn2XqzQHI1chpBrQzKmCn7LPNw6Fflu51CXsThg6qADPRgFiVjlRNjygBA==; t=1300\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=JiZxAQthQC79BVto9CieuEvStJcc449U3NuCgW0x2XHIdcfvrMubJBlYALhEJ0PkeOEOEqzAl6PTei3+msGsBA==; t=1300\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -498,9 +514,9 @@
   },
   {
     "name": "not-yet",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=HxKMbSIGL0sQswBxnQ96njO1TeM9j5HdWWobwkVKSF14IZADaBJCGzmboJoZT6wqS21gIP3CShCsxRJoiV5VBg==; t=1301\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=jW9OgmAyOkrPuket298gsJcSjtszjBDvjUeKBLnrM7wJPjYNtaANcV1CfSKXrOhiO37GKZcHAZm3eDj6h8E3Bw==; t=1301\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -512,9 +528,9 @@
   },
   {
     "name": "early-expiring",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=FnJRmOt8jcX0mI0UmqLx1gjW9u+ltrmOYkr/FPbn4ZpS4RSpMIpY9YNCv/g97MDQHdJd8vaDutkDj+1kk4deBQ==; t=1300; x=1301\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=vCBGjzxp04Wh3XmqBLo4T5Q3qt1ZlRax2LH0IeWCxXTYriVP3UBs+MJ3RhcqgJr6b8bgFz5MxpCGZnKTzOe4CA==; t=1300; x=1301\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -524,9 +540,9 @@
   },
   {
     "name": "clock-zero",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=v3hJX+gz1F36VAi+RzUrf7VLyJLknFoK54EB+KgWdFA10nC/o19ZWfOMFeLg0FTW67GA95PcyhziAniip/hcCw==; t=300; x=301\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=ykKKFeQ1FPYG6GppF3/2WiVGrSyfJtSWKQtFiIaP260s+l6jxByuNVy5YwNLnHm2XRK9cFP52+iD0pW5fBjeBQ==; t=300; x=301\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 0,
     "passes": 1,
@@ -536,9 +552,9 @@
   },
   {
     "name": "inverted",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=hFHpt1XMswu8dm3h6PaRut6bH/D1mo6w89gmM4Ko6BwRPywn7v5f+74UKS0dKFy1rn/YzKiRLLdSZ7MENI/CBQ==; t=1000; x=1000\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=cy1xwtk0tU0ynYsByiOnOcizvbWHMN8Fspni+qUuf6S0R/hQqD6N2B3MR9CkX9IatoTKK35+JLI914gQw6DqCQ==; t=1000; x=1000\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -550,9 +566,9 @@
   },
   {
     "name": "unknown",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=uPwsATJLvrq6ey+5YJy6WT8aAMFMr8Mztp9BCHAXx5suFJwx0b/HMDTJ2110Y8odgPRNUzoyzagpaX5O8olAAw==; u=one; U=two\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=+uou7jVDWf1LDWitU9a1hBmLy3XawV8OcT80chfRj1HrAXkcXHk+ZMBCcOe0APgq43AUtwe/ZCNUpDOFu5+qAQ==; u=one; U=two\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -562,9 +578,9 @@
   },
   {
     "name": "repeated-extension",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=0RAqYGP1YYxKN+Lz6XbCj4ID6TfCvrue1IUS+0uAJ9x/mfUcb0A9n0JTbqtrUZfrGwXa9Ng02ewFNU8jS7mEAw==; u=one; u=two\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=N6b+EWYW0EHdqYoPzUoASKqqGU3AUhPx780l0QYNDxpZOy3z15OP2bVW7oXTM63dU83tO1hFEnyP4BKuhUPmCw==; u=one; u=two\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -574,9 +590,9 @@
   },
   {
     "name": "invalid-tag",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=B7QRq3EGqqQfxZPnXBrVMpq+mo8CddQc9jSpuTAVqq57CXaSTrORUZ/2AsAhHqLSmJdnO18QYwAod0SztsIGDg==; 2a=one\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=ReJWAeZgZS2ROl9xfMLzxxUeuZXgX2gZFM46gRH+PoJth8CgiLOsrlMg5Eu8HXS+D4ekIG3WPLZoRaaArCn7Cw==; 2a=one\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -586,9 +602,9 @@
   },
   {
     "name": "oversize",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=md8/q2nkEwaTu29CXxKNFvLmSmZy90Sp+NSWYUuK6pTs7+CvaMxqP1h1iDbNd2Wh08kLa722GF+OeIJfeiykBg==; l=8\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=aRp3H192XOv7ypQ+QniB7mrSer2k0sDmLdWBoSsy0eZyHpT0fsY+MU+Zr7dwtCOLgHTvk6CC2cxCTvEaC8IgBQ==; l=8\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -600,9 +616,9 @@
   },
   {
     "name": "overflow",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=66jFZ3/BkX92j9b1j6TTKMCWKT7zHDBo/NkD0m5s/S33mmMHiiebRQGMlM8lfGairVxUOuYONvPpKfoXtvKPCw==; l=9999999999999999999999999999999999999999999999999999999999999999999999999999\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=4RvzZNxFDlgIMVKKfRFjRzuP1Ejm1hrqZePnpRx30SbYtN9yRW157ff0zj/xgZPoXlf+ZcW7f2iM57oojVwNBg==; l=9999999999999999999999999999999999999999999999999999999999999999999999999999\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -612,9 +628,9 @@
   },
   {
     "name": "long-time",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=gYcH/gs8f63G4ZUHNyGr9bVyHqqpXJaxrZPSjrVaMOIeCkEmaRELM8zwH+EwLAZtnB8hw/NP7bJ6dtgLltFtDA==; t=0000000000000\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=eARJzKmSmETWIRgkMJtRu74b4Fu0SZLXsnGNseA3QSe7jaKYw4LBnGgtvQcVg/3u7Px0d3p+7taimaWyhLq8DQ==; t=0000000000000\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -624,9 +640,9 @@
   },
   {
     "name": "wrong-identity",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=tY68COkfOUtc9YvASmcU16ZYKY0r56GpZww/7sIEThID9010odDA8gbfX/Q2veW7ZiufIVg4ozCeL+6R6fB2BQ==; i=a@other.example.org.invalid\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=NTjFnADaTOvkQopIMo02vLt2/SYwZmIFoQIx7TidrBgCk7e0FezjjJmjfH+ackjUNZEnsrc27h03opz+oS3nCA==; i=a@other.example.org.invalid\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -636,9 +652,9 @@
   },
   {
     "name": "parent",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=T+XsSBfrivemTUmpVvCPzIZtVFim8rzuG3EPQsJop4WJsDyaeS6FYCszvsjJNwlmVIF0KPaW3gIs2s8xnXhaBg==; i=a@sub.example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=YFRIQSUYqyVtcCSwpYRbZVkXY5dZxGwMn/AgYFO4UauQkiPfY0ukhlq7nvZLVT7WoP2d1uOczmXNZ79yST2SBg==; i=a@sub.example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -648,9 +664,9 @@
   },
   {
     "name": "query",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=gAA9MEvSioHC54HYHjfUovtgq1b7Tloo16gTx0SIwxH9FWBc8Dk3fQawuFNpBcHc/a6um5rpRSxr8GHqoGhGCw==; q=other\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=Yga5IJrqu+PPDDuCIAykR+N5JSjHzkl1HTaUIrlHsCMVroPQ02UAyGpC7JDp1egjQn7G0KI1gL5H2PBlHa7uDg==; q=other\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -660,9 +676,9 @@
   },
   {
     "name": "query-empty",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=vaR+04aFTlMWAM7Na5oOcrVNqQwiUR4f1fPLTFu/rjpsWz/IOiHLtahugm/ho19my8klIJtWDoWnX2Fq1tFSBw==; q=bad::dns/txt\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=GLyprd8RptiLFr8YzeWSVCAHuXbDnlacfXUV+xeGaLoDeixb29HRLxkLkNaOFg+AUUXtC5OkPxt4OUgDlKIGAA==; q=bad::dns/txt\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -672,9 +688,9 @@
   },
   {
     "name": "copy-malformed",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=/6F/AyMzrjZLod5dV+N4/kjAdgN0ouM6ggl0zwbPW+e8CJ2ojvoi2oMmGrDSJ6I9oKRrDbn+v5KxjfIGIk95Ag==; z=From\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=ISHiGZ5F0JsjhXdYjgWJ7jFFwHXMvq8kIxyu2cMv63FfOGEq3u5cbLb2/lZ6u8PPZpvgGGpEZilS7cQGwTxqDg==; z=From\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -684,9 +700,9 @@
   },
   {
     "name": "copy-bad-escape",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=nblNv2rwSaWGfHHyMBQfEfNfU2OZjvx+kgtS9uxbUelnDdbAptVFTT46irUVlbppL7Kwk/86+VVlsxahRflhCg==; z=Subject:=GG\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=b6GByamuxMPIhbNKO/1EAOBPJp0bMc+x9zLfHd/ZFVDXfK1xtSYuE4u0GGN33E3TEIF/D1i1BJmdzaKawLByAA==; z=Subject:=GG\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -696,9 +712,9 @@
   },
   {
     "name": "copy-diagnostic",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=UshkXyBJq2ebJ+fYChiSfpO+DHLD9a23oXQrPo6DBAOjC7iqoMFi+5JEe+RUCpZJuI3xR5BsCZh2VlzEkSwhBA==; z=From:other=40example.org|Subject:copied\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=Z4D0XVa/L99dRtws0x8fCY5TokhMSnOs22W1lfOJcdmSwrAaPHz3gFI468vXclRBAfu04IumZe/s3GGUH6cHDg==; z=From:other=40example.org|Subject:copied\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -708,9 +724,9 @@
   },
   {
     "name": "quoted-identity",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=Cx00SP7TCg/8NS54GhWFSZTa7voU19+OclD8BJww1/3sd9/cryNK143x8+MGxIJiByB9IH0NYJ3F5j2zbEymAQ==; i=\"a@b\"@example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=Snljq4ndhP+yQk/DFatQ0wtKrHSA6U981h8V6WxZrdLOdjudtbQ89Bfh2+PlVmMCjmpTGExo4Fx7qtTvFPldCg==; i=\"a@b\"@example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -720,9 +736,9 @@
   },
   {
     "name": "bad-local",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=e+/EWaA9d1uQucAlEhlNBiw3S90cI6ZelK7NG9OqrA0bHY3Vyy4m7RPpSxWohcsZ3Ao9NZonOzVl8nbfmMrhBQ==; i=a..b@example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=WaOa9/16GOIy2x/0zFS4mDhQ3/rGCEkqo2TJmZJ8IUeZ6E4LBs9OmSfQoO1usGaSLQZvbVmOr/BuwpJ1LcORBw==; i=a..b@example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -732,9 +748,9 @@
   },
   {
     "name": "bad-escape",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=bMLXPuUXLqeWxbI16/mx8LX8I2eBM0zAgba6vaObITOBTg0i6VY0Sn4boeJikFBq1GPR8/gDvAQ6MOxn1riACQ==; i=a=zz@example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=iQHRsKf0YU1R01OipztfePq6d3Du2bi4DoUxHrFn2k5scKpZTVZc25e6R8+1Lg3avGJ4ICHHE9+2qZppoFh0Bg==; i=a=zz@example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -744,9 +760,9 @@
   },
   {
     "name": "empty-local",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=n/lWwn5ecOsQDuo52/jPbnvZRzygGstYPq+o2IUbep3vW+iBPFpESOhwvhwahbSMZLtkSpUwYLaJ6YXa4Yc2DQ==; i=@example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=pejW+D/La8fYukC66JGF/YUC+hJ0m8DwxHrdAtWm8jgQ5V4qEvLtsKjuoEFe1u9THBJp+Q81rdWZNKzLm+78DA==; i=@example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -756,9 +772,9 @@
   },
   {
     "name": "boundary",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=EVU15s5Xn6yr5INTNLjpIR20wj7fnRUHEcC8qqVYCtVaypaOwQxY3oKF8Vw6cI5bGO/YoZx2CIbJXw5/hE1dAg==; i=a@notexample.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=UDNWBVKyf66Z9BtDzZSMtFhwwIf33o6dXEY6RYqfKUBfYpq9BTvUfbxdUZwwdyQfcZnWTOzlnJ53wJyYCmUxBg==; i=a@notexample.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -768,9 +784,9 @@
   },
   {
     "name": "query-extension",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=pmxOrRZZZaJcI1RW23YoRH0YYSyUa2hvnpuOpCAepqq1rks7OMp99Fg7gX4Pk9S0C9jZemgNyQbDkLILIed6CA==; q=other/one:dns/txt\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=eqEqQXT4XwNlmwSwcX9X32kOgFPpQ0mLOZqEpKkuWZC3027o382z2stg7oz3G3rfb8Riq526Z6qd080AVDc5CA==; q=other/one:dns/txt\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -780,9 +796,9 @@
   },
   {
     "name": "bad-mode",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=bv/SyZsdColqYOYg66Nap8vUVxpOyzCbIKwrsD+kSZ4SGNc3DMpNrrFwmJ7pphFDMT3fg+doV9ZQkeF/RdkCDg==; c=relaxed/unknown\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=cGDvvPL+a9ZioA60yflIIuhbA/ymTd042BER6nh3EoQav3/8GsRb/nuDfy5qJ17DJPbIBBLED0VYCsW1aIYtCQ==; c=relaxed/unknown\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -792,9 +808,9 @@
   },
   {
     "name": "bad-length",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=7MR17wBcx1Afi2gPKCc+b11n7Flb8YCv9oPbZbaZ3oFAEC8WWxWq/WKHvXZ1OMHuZZgE1d86NvlGpgrugDA/Ag==; l=+7\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=4wcdoyxLd+rD3iEhF0r6KTLPhao8sVy1OY73Pk3wfo5Gc8d05IxzIhJof02ZclwQTx8Dx/IsWZHjn+1sv38PDA==; l=+7\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -804,9 +820,9 @@
   },
   {
     "name": "whitespace",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=ecNLTPtCeZeVKoZ+CbWFdeipEcmtERGKAdyqHq8U3nw7Q1jL39SZhxOk+VwbTYxAWLatlk2nZ7O61KYv/rscCg==; l=7;  \r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=ySKX6wbPjOcMaix4+gLxW54dJc1UVmfLZruLaBMfRQORvV2M/5CjEXu5t9a6zp6UaTuuYUy6bb+GsVQ4LO6rAw==; l=7;  \r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -816,9 +832,9 @@
   },
   {
     "name": "max-count",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=EkR0DPBM5JC0eVuTM4jaBQ7PWOav0OvmMKDrY56HXOYxX5uDtef/RR41b8VbJqrHZNZNW/wGQ4jptLMeKFuTBA==; l=18446744073709551615\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=/LNRKoOc4szE9yG+EiTzY3XJQCZZuBcyUGPfsYtUjQEuKfX9KQ9BIfQu4Bkwu/iGcfE/Q2vD/jM/tEoGP2g9CQ==; l=18446744073709551615\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -828,9 +844,9 @@
   },
   {
     "name": "wrap-count",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=Fi4hMbnCDhrXoIMqIeCqNBbWoAQrbAgtBEI8gMq385uvsDmHMOgitsvoSC+Z7G9b9IxTQ7V/qt5/o3ui8LlnAw==; l=18446744073709551623\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=xXtHJ4lwNOIxfIs2jqMrEIGQXcchlB4McfuAtHKimGdzHFGOSLZHeTeF7H4nwlJlLCdm1IHpC5C4igEqqe9qDw==; l=18446744073709551623\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 0,
@@ -840,9 +856,9 @@
   },
   {
     "name": "folded-b",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=\r\n eYcCk63rz6LN/lQsybJE3tVqZ33yyJY6ewrBgBRU+i57c3BYRaHy54Axtl2iLI9ybUqGF3j/sDSui0W2fK7XCA== \t; x=1001\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=\r\n N0DBnEm74egR2R5VNP1E0LuFKBNCSdzrZulMnZfNyvgYRWD9BkMgzLLGol/9BEvBJsgmT/L9Y6tXYHo3C2n8Bw== \t; x=1001\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
     "now": 1000,
     "passes": 1,
@@ -854,11 +870,11 @@
   },
   {
     "name": "partial-crlf",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=ZMuipxGXSxKstTvwk+zEiLC/m1wg4S1drV8klpDHMZ8=; b=vyC4gLeBYBjqvruq9LIQlF6T7AqE046nT1ZOrtk+uqRho6+oxEkb9QB7trzkB4gxzDRN62mkwj8D+ordwbCWAA==; l=6\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=ZMuipxGXSxKstTvwk+zEiLC/m1wg4S1drV8klpDHMZ8=; b=I8av1apzGHkhr4U/trF9XXzu3ZFuhrYo9Yf0EZ/A0H1RQ22OS2sehn3ZOfnjczcHrwZb7awzGLYQBRafSwOKDA==; l=6\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "  + hello\\x0d"
@@ -868,11 +884,11 @@
   },
   {
     "name": "empty-relaxed",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=; b=xUG4JIyKbiFNnWc0I9BcbEI6Rr/KSsWSANe04ZC8ch9KzSuJeIK8zadZkntcEU9B/ybyt450q5nmzrqwo6FWAg==; c=simple/relaxed\r\nFrom: a@example.org\r\n\r\n \t\r\n\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=; b=BpAEjrxPiGn0x/FvV1MKIJD5NXV0DDht15F5JM7muuEay2RHlj5gRLs0mwN7qkCaA4z4tuB+okMr/Drmr+XuDw==; c=simple/relaxed\r\nFrom: a@example.org\r\n\r\n \t\r\n\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "the whole body, 0 bytes"
@@ -882,11 +898,11 @@
   },
   {
     "name": "empty-h",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from:; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=I95LumFSWQM9TaZGItGjZ/OfD/kD6bo8X2/AKFEfgGDpCQztaDyK31cydCJ5+QkdrRomlsdAPkajkvjANEP/Cg==; l=7\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from:; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=+qZQIBVVf3Ea9XAV+mxTuD1mYDUe/I+5RD/O1IYi5cJVh6R5iNyp0RpspYQS4TW+OfOEqJyL0Knp2/G6rtWLAQ==; l=7\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -894,11 +910,11 @@
   },
   {
     "name": "missing-from",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=YPhof+BJysXf3l/iNq20CdTW14sjwFrWaVSDWgB5su6Hp6KH67cA/x+UYir2FDQh8WiVwdwJn4WbvCNTRiunAQ==; l=7\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=NFccwN2AERt9R6Ens1Hg1DxjTimnpLvxUJ2mdTjYj7VjR98zuWk+AjfsukPSt2qwfsDWoMP8le3iqjfihxaRBg==; l=7\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -906,11 +922,11 @@
   },
   {
     "name": "active-excluded",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from:dkim-signature; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=673TeGSdPElzlRK/nfXkQKCDzhgHbds/BR0Rii2lQpGEvF3SdPZHny3Fscck294bRYekV/yFJq1KafuDr+9/Bg==; l=7\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from:dkim-signature; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=At4X8u3xOg49XhVwNmdDLdDi+GKujOipL12uutfIdJUAm+4j0/+s8p3rFxaiO/ylXpW9R3W/QEieCbbYkOmRDQ==; l=7\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [],
     "hidden": [],
@@ -918,11 +934,11 @@
   },
   {
     "name": "signed-prior",
-    "wire": "DKIM-Signature: bad\r\nDKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from:dkim-signature; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=bmNI8md2i05XeHenOP1SEIm2/3QpMpx6cAxV7rkmZyJ9LRqkL4bek6MVkP0r7Xh65zaOsgJeHCbLzxXuLeB4DQ==; l=7\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: bad\r\nDKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from:dkim-signature; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=wGUHFLUSm9yMK2tiK9aBwq3beGzupAfXp8U2V1mSj+DG99zZ8/5OXQoQ+KJ6BI2qSwcusFcT7550EGOepr7KCg==; l=7\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "dkim-signature (0)",
@@ -933,11 +949,11 @@
   },
   {
     "name": "strict-key",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=T+XsSBfrivemTUmpVvCPzIZtVFim8rzuG3EPQsJop4WJsDyaeS6FYCszvsjJNwlmVIF0KPaW3gIs2s8xnXhaBg==; i=a@sub.example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=YFRIQSUYqyVtcCSwpYRbZVkXY5dZxGwMn/AgYFO4UauQkiPfY0ukhlq7nvZLVT7WoP2d1uOczmXNZ79yST2SBg==; i=a@sub.example.org\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM=; t=s"
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY=; t=s"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -945,11 +961,11 @@
   },
   {
     "name": "zero",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=; b=KZJbn4foipQg4TYLPk903wd73LzlKHeEaoVu/b908w4N/DVun6S1Vjv5Np2EDb1qpWm1od2fvsJSvte/M1nbBg==; l=0\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=; b=EDs6F4DZ/Ug6MEcC0j/d6gQdjgbcABmkl1LSPlqe+sPP3cHM4313aGX8kOkXPBHOKy2MLYqGNOz8ML59jFa4Cw==; l=0\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "the last 7 of 7 bytes"
@@ -961,11 +977,11 @@
   },
   {
     "name": "partial",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=1qgfIku/L3wiut29XUBzDrIM+ws9dOEMq2F4ghTKzrE=; b=G0a2G6vIk78tdnKf0ZrJIgx3/XDNGQzrc60aOl0qZxM6Z2P+rHcNBJl/TDbvc/DmIWwc768y5o3NwA9Q9XuqBA==; l=3\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=1qgfIku/L3wiut29XUBzDrIM+ws9dOEMq2F4ghTKzrE=; b=I8/DXvAm2wNWloq8kpV4+Gi3VR7D9G9nV+p2yEeM4sCEO1T3sbuI6k2ByT7+RpOkqVDMxVzY+rEZH+ZgZOYHCg==; l=3\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "the last 4 of 7 bytes",
@@ -978,11 +994,11 @@
   },
   {
     "name": "no-from",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=date; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=Sya6G6EWosE6pONk844nyp6RsCujseKUsdWDQ65EX+5tPjHUtZowpRxA5RyROBi7AWbViOnuO4EEja6SAp/dBg==; z=From:test\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=date; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=e1UZvlCvYohB86epzEQVC3IDlTCOJq37RzBWiC3RH6k3JlSuDlEh0NrA+zD9eyKQz0Ntr3p5ED9BbQH3bArACQ==; z=From:test\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "no-from"
@@ -992,11 +1008,11 @@
   },
   {
     "name": "body-change",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=1qgfIku/L3wiut29XUBzDrIM+ws9dOEMq2F4ghTKzrE=; b=G0a2G6vIk78tdnKf0ZrJIgx3/XDNGQzrc60aOl0qZxM6Z2P+rHcNBJl/TDbvc/DmIWwc768y5o3NwA9Q9XuqBA==; l=3\r\nFrom: a@example.org\r\n\r\nhelp!\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=1qgfIku/L3wiut29XUBzDrIM+ws9dOEMq2F4ghTKzrE=; b=I8/DXvAm2wNWloq8kpV4+Gi3VR7D9G9nV+p2yEeM4sCEO1T3sbuI6k2ByT7+RpOkqVDMxVzY+rEZH+ZgZOYHCg==; l=3\r\nFrom: a@example.org\r\n\r\nhelp!\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "the last 4 of 7 bytes"
@@ -1006,11 +1022,11 @@
   },
   {
     "name": "suffix-tag",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=1qgfIku/L3wiut29XUBzDrIM+ws9dOEMq2F4ghTKzrE=; b=G0a2G6vIk78tdnKf0ZrJIgx3/XDNGQzrc60aOl0qZxM6Z2P+rHcNBJl/TDbvc/DmIWwc768y5o3NwA9Q9XuqBA==; l=4\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=1qgfIku/L3wiut29XUBzDrIM+ws9dOEMq2F4ghTKzrE=; b=I8/DXvAm2wNWloq8kpV4+Gi3VR7D9G9nV+p2yEeM4sCEO1T3sbuI6k2ByT7+RpOkqVDMxVzY+rEZH+ZgZOYHCg==; l=4\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -1018,11 +1034,11 @@
   },
   {
     "name": "extension-change",
-    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=FgyuNtZZ7ZYlC8Pi4n/9moKgENz22eNvBWp276dezGsVpdRzbNWVaM+oXUhP5THye70DnY3fcZWlmMuRZC5WAg==; x_tag=2\r\nFrom: a@example.org\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=ed25519-sha256; s=ed; d=example.org; h=from; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=; b=zeDXE8OXN7uZ8pCqRmDubtDmFSpdCGWbs4J70Vf6O7CYw3hf2y2xrChR5927jtR1QTU3llVAJxeN+yh80eC9Aw==; x_tag=2\r\nFrom: a@example.org\r\n\r\nhello\r\n",
     "keys": {
-      "ed._domainkey.example.org": "k=ed25519; p=lOZhqpFbIRdVOJNrHj4XJ+kbwUrQPK5R13WHhjGQjqM="
+      "ed._domainkey.example.org": "k=ed25519; p=NaNqut2or3jNI2Z4Bmx3V8ToAWQHhQQwfHsOu1UnAbY="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -1030,11 +1046,11 @@
   },
   {
     "name": "bare-rsa",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "TEST._DOMAINKEY.EXAMPLE.ORG.": "p=MIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "TEST._DOMAINKEY.EXAMPLE.ORG.": "p=MIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "by example.org"
@@ -1044,11 +1060,11 @@
   },
   {
     "name": "der-extra",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQABAA=="
+      "test._domainkey.example.org": "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQABAA=="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -1056,11 +1072,11 @@
   },
   {
     "name": "der-short",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQA="
+      "test._domainkey.example.org": "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQA="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -1068,11 +1084,11 @@
   },
   {
     "name": "der-oid",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "p=MIIBIjANBgkqhkmG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "p=MIIBIjANBgkqhkmG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -1080,12 +1096,12 @@
   },
   {
     "name": "multiple-txt",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB",
-      "test._domainkey.example.org.": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB; n=other"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB",
+      "test._domainkey.example.org.": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB; n=other"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "two-keys"
@@ -1095,11 +1111,11 @@
   },
   {
     "name": "key-version",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "k=rsa; v=DKIM1; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "k=rsa; v=DKIM1; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "key-version"
@@ -1109,11 +1125,11 @@
   },
   {
     "name": "duplicate-public",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB; p=abcd"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB; p=abcd"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -1121,11 +1137,11 @@
   },
   {
     "name": "extra-hash-star",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB; h=*:sha256"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB; h=*:sha256"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -1133,11 +1149,11 @@
   },
   {
     "name": "bad-key-flags",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB; t=*"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB; t=*"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -1145,11 +1161,11 @@
   },
   {
     "name": "testing",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB; t=y"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB; t=y"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "TEST field 0"
@@ -1159,11 +1175,11 @@
   },
   {
     "name": "mixed-errors",
-    "wire": "DKIM-Signature: bad\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: bad\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "FAILS field 0",
@@ -1174,11 +1190,11 @@
   },
   {
     "name": "bare-lf",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\nFrom: a@example.org\nSubject: event\n\nhello\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\nFrom: a@example.org\nSubject: event\n\nhello\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "WHOLE"
@@ -1188,11 +1204,11 @@
   },
   {
     "name": "mixed-lines",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\nend\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\nend\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "UNREADABLE line-ends"
@@ -1202,11 +1218,11 @@
   },
   {
     "name": "mailbox",
-    "wire": "From a@example.org Thu Jan  1 00:00:00 1970\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "From a@example.org Thu Jan  1 00:00:00 1970\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "UNREADABLE mailbox"
@@ -1216,11 +1232,11 @@
   },
   {
     "name": "orphan",
-    "wire": " bad\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": " bad\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "UNREADABLE header"
@@ -1230,11 +1246,11 @@
   },
   {
     "name": "bad-name",
-    "wire": "X\r\n : bad\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "X\r\n : bad\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "UNREADABLE header"
@@ -1244,11 +1260,11 @@
   },
   {
     "name": "nul-header",
-    "wire": "X: bad\u0000name\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "X: bad\u0000name\r\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "UNREADABLE header"
@@ -1258,11 +1274,11 @@
   },
   {
     "name": "non-ascii",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=4; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=6UifN/swUenvodyRYATXJ057Y5deMglwiUcmfyOTqb4=;\r\n b=fZnyZ0YAlvJXNdmgXN0uzl6qGUA+KySXDTeFTHK1MV40bCNXO4g307Osx97ATsf+SMvby\r\n VqzQoJLfY4h39tLZcwdeo8/zBu/WoGQYUTSfMRhJI2mTpOgetvuW8pCgXWasJ9r4G6b20Bn\r\n FHuc19twL+DVJFm+keaIl2ewA8/IVmsdM6B45YJDF7VW5GfhCKbTXnWvc+vhfvEla2Q9cBX\r\n vvSZqBBMmWKqMqubzlvK/CkytGMxUBUJHvy7kHc1jIfEu7OevPlkGB8eB7avHDjXiRFlAam\r\n V+mheQtmbV8zA2KmSemiMq2Ik9EqdeJaqbuTIE/gscRY7amtB6zTAnt5sYrw==\r\nFrom: a@example.org\r\nSubject: \u001b\u00ff\\\r\n\r\n\u0000\u00ff\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=4; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=6UifN/swUenvodyRYATXJ057Y5deMglwiUcmfyOTqb4=;\r\n b=NA2ZkMWEn7LfNQ3zxKXaCmoEIjaqqkOlKCpy/ps+VNHaX38GyJzVJ68j2La8i4aYcRb4V\r\n Wv9WIdcreM109jD/uc4lUQseLXfMMev9VBt6Fro+B9QNTOpIG3Supw7t0HYZEYDfAEBMaWW\r\n 0/Y9l9GH8hi0i4jDes5okkRLfhHRzWpctClzNjkrzUGK93h+8S3IH0GSP/kK35xSj/tq3FY\r\n DQ/MASE/S7Bac7rYoqer+8ZK+1JBTsO4ZdN0n2p6jeX3B5F99u/ayLQulHbEqRhac4HkTez\r\n rE8z8VHzoQVij9QlHfA4zmTtZjw9BfheNLDLLz7VRcr4hzlDdTSqZFCtKgLg==\r\nFrom: a@example.org\r\nSubject: \u001b\u00ff\\\r\n\r\n\u0000\u00ff\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "\\x1b\\xff\\\\",
@@ -1273,11 +1289,11 @@
   },
   {
     "name": "rsa-1024-e65537",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=ovFykT5P/nUGGOvgt/1No7yZ5j/tN7C9MUxS0ECAFw4Z7iLGtdOo/utxWCvfj1zMv3rvS\r\n JH1FjN4swFxklqgPgwRTb7ipnIr0I7PJin+w36abfuJG1EOJHJdRnh1SRrO66gV3CE0SD6d\r\n cGpmSGvcTRyhbPN2sYH5ic8X/dWsD74=\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=k52OR9IA+QTIQHmVj38Y+eI7asJ/lnxzGFJgQzRN0zBTV0vohp7VgapVfyQJwTIzMP0fI\r\n k2UCJf+jG0lB31Ouo8jBIWDfm9gmvT/Zc190mv2l7hNiW7hzLk6OK+12nIs8mWhvpFlNfI2\r\n hM+ZMBehgBH7QoMzwjpThl5UrlnicVI=\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDJxoF8EZgL0uLMk0KpB+1FpwpvxEqOYW6vxQWATdu/YlTcLi22W6A5bPhGAeFktEMyRf2GPony4yROy9w1AUJ2ySgjUEzOra4MTaZDaEZ/RBzV5GJQzXtVIVrlK0kix4eMn5vlqLTP6lnutut2XUE70X6RfqtuSsxWlrPSGgAzVQIDAQAB"
+      "test._domainkey.example.org": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC3PQxCel9Tk1GN0+Ubw71VZRWUkz0LURMxU/HnvrJ6q4qMwV12So1z8/vXE1+6Dm+C+RaFoDfqkrFwR4OvLDPrSTn6RAaXF/SvPvuC+Ow/ma0vw77p+/gSPRCkfif8qS/yU5vqmkDRRoLYKzYz2qqCNZns4FEmUVNXoMTkCPOMVwIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "WEAK field 0",
@@ -1288,11 +1304,11 @@
   },
   {
     "name": "rsa-1024-e3",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=JD0G6AeqwYVKi103C+NaFkS0QTI5p7o6HwMh4YzknRE1awbaQl1xAle4qtm0uEgebKQCt\r\n RIzZsi7QC2VZHtSlmBW2j1+HLihrFeFra+aa/knP3j6J8RgOIUyIieTtKW+yfx4tpRbQG4b\r\n WFqrLs3oR44IYo8WaXlQ1j0bn6O9VXw=\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=YbYQgL7JR8y97Cv/iMBOtHXvZ+1ALf9RGD5zbbhPXeZThDh1WuaJQY6BOvjW4rLAVBCqv\r\n qCnnNMWiL9fMQNJUiyng4vFYwFLFeQaJfHsPYAmdWXiDmAjBFt7AJEXDYCbllBgLY2lVfEp\r\n RVm9GxmUnAXtX/5k+QONcGrlxq5d/fY=\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "p=MIGdMA0GCSqGSIb3DQEBAQUAA4GLADCBhwKBgQC02cdxnmC7dnCSfcXISeaNKrY/Vo4c4czSJqpWmHFjE2F+FQw5/ISDgqUUnjMgpbVu50h3SWGxGeR3S1CG07owqkFvM0xcNWiGeNuuDxSc+OmKoJLRy6fo60x4hJ+PsRzUe7YLFnIwJJ4BI5fDp7oReifw5aNAsltNHZqZzywp8QIBAw=="
+      "test._domainkey.example.org": "p=MIGdMA0GCSqGSIb3DQEBAQUAA4GLADCBhwKBgQCxefMg4L0P9C/lzD/3k1Vjp2WHm+7ij/y2OGAsQRq96aQaanwVj/J5yZ/CG3EzMCRX3xnvLZCh9s9Jw+RE/M3jEb5RWGwy8lMP/ihqbu98dvQZNak9l40BcWjv0Obb0S9f0/Z3TWT6AreZxe3vevz4ZhhW2YFaw2fgUWo7TPn0ywIBAw=="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "WEAK field 0",
@@ -1303,11 +1319,11 @@
   },
   {
     "name": "rsa-1536-e65537",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=lHXEc8LSE+FUuMiNpv+LBHM2TOSF/QwZafhcYOsRRZY9TiLTBZWB4Y4xWhJ2Y8fdo94Cx\r\n y4vnYfMtNSJp2YTXLiPnWAJ4elbKW9hsyzln/fJs0ZWKBQrTLBMizI1KQsm2418K8NAJREp\r\n lVoSoH4NwHaqrRbM3pm5uw9y0RhqRY8RBRClBCp6LHgv33Qw8wi0kTchhBCc7Pzyf/5tjzS\r\n 8U7s47gMLPzWsibmTj596+5Og79FMbbsOdAaQB5gKrtkQ\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=SWhzrUSQX0vFYBayMCAMyP5PXXn7myTWdCv+jR0VRaARz+TXcESKxaBvDNOPc44BpMmsw\r\n a++NqIKjH09u3TovKHna9q0X1FK39TjSR6FSaMhgDqjNnmIfLh4a1S+W+3XsvcHTG1/3hCC\r\n 7wG+UEPMUWeZV7sscDFLlFiDvxK3ZpoXz4ztQkHxkr3/M8TeEJ8j7LfouWcyYCEvK+g7nNz\r\n LNLQF/whU9mRFGhf6wOK7fGrmxGBxmH96fSmxNeLd9+Gq\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "p=MIHfMA0GCSqGSIb3DQEBAQUAA4HNADCByQKBwQCrJ+EjJLyB9JYTcX7LcY7HRsU1d2DkOrbaRSvld7UjQg62XueBapdUPPuWEmbjCGqzKrtSqIY4S8c/zfoEvk/53BWOPfi7xnlrgCKuuy6q5Rasocn5JLKqKaw44/fbEr1ORQq9S/gg6bwOyRtpdhXGmNYvupZkVOuO2qjLCwMKPwp/LqTXq9xjBB8GLfXiVUjTLVwAbRZwKQTvf3bzrgxM53SEYfjijlhUwa9QT7jZF93RvgGeoPQ3kODTdy9r4R0CAwEAAQ=="
+      "test._domainkey.example.org": "p=MIHfMA0GCSqGSIb3DQEBAQUAA4HNADCByQKBwQDGWN8YhNvSi2s4jVwk3eTWXqyccQ0NAcb3HNsJlChJxb/FTmBA1WUSceqVbM+hJYsi4nEAIpG3YW1JkouFwjZmQrVT3KMFRYZyqkHPi5EbvwomSRUCgdnUD0rEHvLomd6HO6F84kA0SZkv6qS3PtqFp/p369DwIf2iy8ZYcIVQ+oBB7LOCojykjM9v6cW6o1aalJK2b1nOhFwaZbGcH2Xm+ptzJVSlW2e2vDjWXIlJLcQKAdR+PS7+djNlnMiT/lkCAwEAAQ=="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "WEAK field 0",
@@ -1318,11 +1334,11 @@
   },
   {
     "name": "rsa-2047-e65537",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=U32o1oMKVkssKAkPk0Wef9hVN4wD9Mx1GPSP8DJ57H0OdtgyU4pFV7gMAyGxhTSCswEH2\r\n TYmxa33R7FUB92iZFSb4unCc74x6EYVGLZ/hk6yaWDReQfU20j1bHqSAlMzZTAr79WkUV/U\r\n GneH05O6xloV8Q5sfpmobO3CNn3cgQcjTmGDN/yYkm6Tu6BVyx6GH2TTznkTUoQxFkGTTyt\r\n 7bHQUnBd0FG5KQWB1Pih690A//+cEuNbhoJgy3FE0eJ/XCuuRrYFslZt/p5g21gOSbKCH1a\r\n ohWUdyLxEEzXIHIsuUwMckiDW5MADyUb5MXtnwkL0c/Rijx6FolzcyDPXpsQ==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=XVJeInL4uENfmEitL7Q2VlTkM5yjf+lRZyTrCPLcniqwgYD0KzPE9o7WgZ2I/l+Ri86+8\r\n RLw4MCWuwhTiFvKLqrxj4tp0EYlxo5y03RTRu5UObpmCtNw8KZNhoSuCMQqQcYJejp6854h\r\n HTZXY4221rAb+Rv8icL7Kj6szHO2JKkwt/MtwUTBHJl0CR2e7Ah1O03I4bMvipoUsmNEchf\r\n 6ijNx9v3/Ok9gyHHBqR9UIbhdo1jaoImxcDNGR1Os1imBwCfYzhY0AhMuuSRHG/6lhkzoXa\r\n KTLuUmIvbZ82VHkzw4mDY98j/I/TlOPwxEdp/Y2O7Vd7Bun4lWDGKHNVI2xg==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "p=MIIBITANBgkqhkiG9w0BAQEFAAOCAQ4AMIIBCQKCAQBkjWBNIDqQeIpgQrn6uYFt42nEP6IJy0GKiy4FViQIhdQ5X8nunZtlbIXF+JAMfntAHl0irWKJE1H8VkNEwNkiAmawHtiLa9+Z2xJpPCCYMkcsRm4SrtSoVEO/W4w0zPy0Fb073ykV2njL40E4kOmqDCsfPvLQxpsUZE1mWc+hkvq7XJ+ZACDDV6GCjNUPFZlH6G9YoMUknNCWwH5SwTuperEr3v76HaCkAiyi3wwZF7I3p2G0OzHZ0N6G7Mo3nzVjKqoHbdfMZc1gV5q2HUlnG+YDWgcq2OGW+Bpcfb0nyXjFHJy3oZhszcfumUerbqKwzqoD1I/3EFpcbl2rwqHVAgMBAAE="
+      "test._domainkey.example.org": "p=MIIBITANBgkqhkiG9w0BAQEFAAOCAQ4AMIIBCQKCAQBoRHwymz9BAbhSO5KI2f0BMXwO4YvprZD0s+0ZP4B+5sTaxH2ZJfz5TcDqnRddkPdQpFKZOD17wkD6F0VWJlQxnv+QeAO6U1m20YpdjvQoaduJwLi4o2hRegC7sV1GLYkQE3cEZzUBPhSMIbrXUkbpieobYl1JWw+NUVOa/AeyXM+4CLR12fox99hnWv2/bhnk6FvIdY5ek7x32uKb0WgBoVXz7xPGPe308tSl9U2S78dMZ52ZeQW3L5JdjbhJGOapS5axhYRAg8s+lBu+cFGHPhutyWYPD1UDJmroHIdwJ8JG0aqeB7MJa407n9V0Duv2o2FUwaRNS9eWhLdwZu01AgMBAAE="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "WEAK field 0",
@@ -1333,11 +1349,11 @@
   },
   {
     "name": "rsa-2048-e3",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=yxEmZb+gcziqrvstMYFBSPJiu90i1e++hWUzJZs2rmHurlzB2T7JBUIk/x5qr0QYgdbn8\r\n 9YU6F2HauWGheFbKaXlnN2x6qMZUkAb/EacbAEXwPByUj2AFsrrv/yQIynUrXHmK73hh+Tn\r\n HclR9pxDqeHX2NiIPr8HeX/DsVmPznLe8RSclGmgQO0LT2ZNUlTB8iG5APlgy069Ivbg75O\r\n 8kS2tXLa7tQCxdDdPVevu2N4T0340qVldx1SODjAchw1qtFgN6Fcu2EbCrMu6dh9hIeWrsa\r\n ymttmsBPmpaAtP07J1CLRvfqn0v+shREOuboqi0M3jv1op07ncKO4JhnhWmA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=MUmTT/Y2ozVPqnLd6HCszkHEmETD/K4bpoIjUSUJVKrTloRQt5fNycZCXRGxFjyLYoR3p\r\n xQ+9qsvFIAPQK8YGSjtN1A7Ddc3c9MRLGpwK7lyxKNjxPHRQwl7JG0i5HeRa2vhjlzcW1US\r\n 9WOzvD2siJMCTJJmQUXHQ4Et2l0hHDAGegst7g8221fy46CDRPfgB1M2lgEbJZ3LArHoIzr\r\n D6JCZhjJJW1SeHBbUxE8KQvzfDxkVL91U4fsA9f3+u4lM4m5PyXnLm1DejFnH/BPlssN9kH\r\n AkzNGbfC9QttD7rqzQtdl7cqX9IMcyHlM16XJ+wm5fIMwF0/NVHJooQ+cGbA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "p=MIIBIDANBgkqhkiG9w0BAQEFAAOCAQ0AMIIBCAKCAQEA13cD/7B5Kz6h7yvaMAcNMHsx7UC//u0J+T3ziAM+KzhFoVABqXYtcrSRqCFK4doUpe2xKtVm90+XDCweRg4TnuL5+5gB+6yx/IUQ1UyYMkwKZ63HTskCOzx6r4IWTFks6SilkUaxrR7Z/K30Hfef3tItawAAllJl2HH/eumOh52f33co6cNS45kPTrdayY2FceQMcqQ0bB+XD15uNAlqh0GZMFBJpnLDo94zC37NcYrtigqjApVRAtFxyN+uzbeGNUHmp4824IUV7z50gZk/Rxjqd6bR3a6psqREQ2jWdtYlyP3v7fDM/UFKOhL33KV2oBcZ6CvDhgnPjKbEpBBkqQIBAw=="
+      "test._domainkey.example.org": "p=MIIBIDANBgkqhkiG9w0BAQEFAAOCAQ0AMIIBCAKCAQEA7JpVbNSzDLTCZ+dAs/hXMnNWVQFSEeBaBzP6gSpawUugIwxa4mgEPL5f72+yU2XLXN44Lj9zP/XiQKjV3iFNx/vbnzrN6XfUE4h6169deuxkNNvyesFT2GxTV1y73p8EDn0wg/EJ9pGzgR8s+291Kec9F7tPcPD0zZYd/w85NZzvP6dLZRrEhRsKVBjjVDfLf8U/8Z9sIzrgXI5rSxRzgxjixPNg+gnOOtHcmVS2mlysGAtFh2DZLd4TSGxWWvygG0BVp8usaZu5ynAz9ClaNhLdIWM2ib4PYSPJ9IsHL8mBCi2Wgk0ar/RYmvMmNmO8MIslaMAYcZvyS6hNUm43UQIBAw=="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "WHOLE field 0",
@@ -1348,11 +1364,11 @@
   },
   {
     "name": "rsa-3072-e65537",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=M1du1rySi/AzEp4IJIufx19XmQM5CTqRjVG+hHJ5DEgwUxJT4V9HIk+swatnLm5mSlU9B\r\n tMjb91MVEs4UVzkHYPE8x/cy3pMGxRcAin3/SU+Wf8NcNTgRAg47PeSJuvCJnf03jtUgPcE\r\n /zMjk3O/9UxWGoHGwCzMIzsOdMEZbladn97YMQYScD72XsRk8X/KfX6hnQFBNIzaiCBqFEE\r\n YvWRxH9EzK0gBz2z6vymWuaO7JAxtoGtaHupX2+NoTK6vdOjNvH7n72MNKmUIhZsC7RvwP6\r\n O8L5LEl6hnInCS1feDpBX/c7aIeJheuK3X6nanC5GYAVdxvpLiFfxmIQz46ByGbBDyE/A80\r\n /1IpnJMs4t6E/LJtV3aAEXg1XFWOBnSN/nDBfiocnN+iB5AKuoUEIGLubnO0L9bA9O/TWUr\r\n noZ8VXph/DKLvABb27VBgtBaJVhpBK5hFZm8VxeYcRuHPqW+XyaSqOkXJVKjjb8ePQVsCif\r\n 0VEJbdO+5meCGLsrO\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=LNsufvpccr9iFdsDBuXlcjsgo5y1emJbsCDkNtNFXOfIVW0uZgjgLPtIKMIAw1CGgWu8C\r\n QCRjvsPi2i53Jul9NNXDBo17obsb/AnOzYc0LuB7aqt79E/kSiCmXe8c9mxVzHuw2b7aUBe\r\n yKJ0o/MrI3Z8CYo0iGAkWA0SaSHcaLSe3kqd4eMGmyeg30ign/lK446ObWlT223nYtMbMLM\r\n Gy3zauG+OkrPfgsHRDSQNni9iOI9RWvZcIfnTEKWqDrUQtTvP+qd2+tVm0/EaYJs3FJAp9P\r\n PcHuuMLBPpY+AvNfFl4yyqj1Xvxj3GEAi8yvTkd2WMwphwYeNfVeYOEJGEBDyNWPucmhA4e\r\n O0O/O94Jb5XJh+erXKI5bdVK2aQlWjCWl1a/C717VsoldCu/aCIIoCUOt8UrhSLhPT+4XEp\r\n hNQ5XND1Qf3r5H3Un7YqfvmDdM1XoAK1X6OYnf+T0ENLED9vzLrGLe2a0q/AiE0tQVCS19+\r\n 8hJ949mJAU3FODCc9\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "p=MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAs0XqtrBETmlobhcw6ehW5rI54wfOW2JJKcANvAMuiYXDEE3LNG7OS+DO23TKsDQM4nWzB3Z2PYgEY+Dr8nzzMBGehfYdPjxKe1OSGmDI93+9dw9CEyEaqGdnj8jKaOpz8OHpPnDqh63yPqZZpbFOJISYZLs86J982GaJEwjLkKUZ3p7JxoUAVssPZ9IdPOfG3T3xRF+F+E7bq8mJygACE6GvitphR83e7YWBu0JIENYfm8r5BjHXCZ66rRRsyW9oYNSw1oKjvipyVqptTgguTT+ceE992Q0qQ3Luuk7U3mD7fBH3oQjcAJTAOBBbuRR+Wwo6ZwCS0qFHqr+40olGOVtUsnvnSX2+2JVSBauWuXJndZO2xLseF6udSeXEJcf6A9aWJA2ZW/RPJg520w94O5bTmBi/p+6oZmZCu8GenIB5M40lSBnlsXWgb/m2acyQQCRL/8F0AgrOI9ON3PZkflofsd5+Ebs0Z1cVL7QcBstKXRwqt+7w7UJzU6O67CTfAgMBAAE="
+      "test._domainkey.example.org": "p=MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAnhYS4r8xAsTNdESLui1p9hZoC/yCIMv12W0U3BVT12Z1qKE7JnN0GtJ6saz4yMkC7gJ5ubtiIl7XppoAVjNnWi+wO6Se+EMem7aj42nR/4y3z8146dcjLt7pxmv8Y/HS7qCIj5wOwxqIQZhPBYwwTyvppsdjZWG0QcYj8NyGh/1YDuFuEMC9JPh4Xdog2hln5NytFTEeoM5kUXWIfymd0QXmJEmnasjqYMxEcQ9hCt4AFbOaHWQDyIAHeR3AfcUPwJr3P2xBoSYDqvdF0xjCGGkNepSRf130l5xEG/jdI4i4Pt+Tltotz5+qrbs0ylgqZkywNvb29c6N8dhwcScio0Hg3jo855nE9HizFYSDXojAhvMgSUvrxsTrzMVP6QHW4RONu90CyFilFjGoAK28CeQBR0SldcpQ9Lx1fCKC6M91kCEjFf0Q+NTpBdFibfmqDr+TcFgm7CcUQ4fnnQ0ISff75mgBWzxSmO9JNSLDGVFYxtgQcuyHRBy5Tc5nTGsHAgMBAAE="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "WHOLE field 0",
@@ -1363,11 +1379,11 @@
   },
   {
     "name": "rsa-4096-e65537",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255890; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=PbocWM+dkJlVc83C1J4oUecKro7Ofex99pYFYhW7vYEbnk3RBY7W5mIbBKTlmXYlFctwx\r\n TZwyVkuM7FTO36M1BmWb6jZ30FfXBPfbXLOsXnv3DBxb6hIAo0BRyGWrZ+zfQorVsdwfc5r\r\n AEJiEzZoTMe4pvgFHsSRmqTYKD2MjDVeAFLEdK/unl+jJ6xz6Y7I2br24iGWQZyt2hWukfD\r\n fpMMgOjwJfn1ilzu8WDn8Mta2Audrf4jb9Xka7sgx9vw6gHzFAOJ3AiRr5Vt6erRnJWy05x\r\n XVB44hsEn81fJCfx9+EtA1hx2rRqITzDTQD/Ye+t/4KBxFqnPF6idgWeRI9ACFt8sij+I58\r\n w5jMYwwgX+uRPeUtF9VHEkFMCM5PBMRyKhf5NXNb9z91m8hmKiRZYrbnlpJhhwkta9OGcbu\r\n 1JiyI2mOhzoScM+2rfyA1NRu8gGQo/l4b9zSIbp22RRtQP9VGYmAPRjc7tL1gXsfFLItuK4\r\n +iedorRtCRSCLePOVWPsZjlnbBqpIebKhiMGGqTy25TQxbjMIn7Ur2qIx4cw8Q7AX04GVyl\r\n 8179U8D+pbITQHF62D4JvRGVexmXWymFQc/n9D1eWeVgYjd9hFYZDXE6Wu/bHStgcWILp78\r\n Vdx+FEy3pOwruUWiLR8yAoJxZX4+PmJE0pmqbb/+UyrVg0=\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=QNKPzb/L/bO8F/hjaUEOaAkjyNccHgiRdLE9kvik8Zbqm4UKeVazN+qnXxxPak6AMDUiO\r\n 0GfBVG+C/5p5jp0oEZ0J/TLQ2ZFb6t6wbjlpj0cj6Tz2+QW16kYz8zuEXva5q/YFKEcZR5O\r\n qW9vLxmM9BwSz8e402UZxgCuAZKne50lGCfWJ/zVL+oQKLZ0dhXntuqev2lDklicLt3zcEr\r\n yafdnXxl7ZeOq8ef+HIcjJ+GRSV+2Jr0DlHkN2Q3FrHq1vaOsJdr3zcCNFfWDcgEi98imZp\r\n XbzNGPdc8rvGsc0HgZDCjK7XFw1ssph3D+WOH2shlLCvG278dN2drse3lnnhJRC100O31Tp\r\n YinXxE66ePsQUWjQ6fF7Y0ms6vImjA1pti32sEA3B+J3J3rMvukjWJRD8m7L4hYdLoTCbTu\r\n WhxIPtmsG7z6vYsTM+L3OlJz+8B6wixeqU5skNekFrhFS6FBWI0ONRQhUQrw85pw9CuX/Pw\r\n lIujplqHfV9Lyl/CBq3GF6TNRwjCsncZJ0wETO3cOt5R6cQ75eQe9wA/abTnPJqQhZZ5Qz+\r\n vSNToUEyYVSzCCSUpxZte5xr8BgcYR0csdj84dZlouKg8jkrj5vdii41yumhAcN2/tnbIjT\r\n mH2Xf7dKrC/EWc/9lXbGFRny5UxoApWlYhbjydJIyKSdww=\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "p=MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAsGY6X7j/VDRCCZ6yHBifprhzBqUB+v4Xk0J6c1myi2LKvlYP1uSTFCjZIY9daG/NE+5M0p0d4h3F+tyWxg3dhFTo0t6kLPFwZbcZWtuZro9J65kSmiKLTR4jhnLRw2wDcsl36A1UNaw5tIuTyNj6rgmDSiIp33Tb5m/RcIabBy8H372tN91q6V0yUVF1SGydi5zFpxrcQs9rB0kNiQYTuz/7mfrEXAtmmg6uiwa8Bj1qtYYJyQsmAW7b/vChJU/InOE6+mlsJ76R4w8TDTCIn1ttD9sNwvAd0gupiWJvCeVCZ26X99KmtJ+27aTzjXrd8NSPKCaocU0+qLolk+J6FJiGVQkhb3KMuX1MRwz5cgBYt2T9VL0Twsxj3ZeT3xmxPh6+nbdQ3YtIbfciu2NIQ44kJGL63nDRt04DBIyaBXiUGkkiajLyZ2Kvx0OPK3t2TP06qZNjT7VR8eg7cDy8uWZ9k+fWuPjb1RFgJng0KvSV8XGJRuMRryrde674BLgodQpsCZSRMW8Mifd/3VrOLCBavtBJeit53f/SlUSAzezSamWsmIJ0/CB/wMTZOjzUxu2IGyYUUYYLCwDDpoeSeD/KJ/wV7sXCWsb3k5BYNgN7QYuEMqKbd7x8tR13E08+8F4FCN+wA3qleXzcdAJECiTb1iuTfwJiiGd4TmLP6R8CAwEAAQ=="
+      "test._domainkey.example.org": "p=MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAkmNVnrJfe8IOctDkJ/W+a9TVjpHNNy8UX4Ji2B3ncOizK6Rcg9N45TV3ZRwU8bMiCGoYZwbvbjIkNeh1af/wXt6LGKRcWMI3ZNf44+yKy4YdH4FYSZYac9euWjL32XKZRHVb8l59R8zvUyArgS3vP7yYNjpJNxYLNGb7LpuOts5yMMqEEh+S93afDIQ1IKow7ADlaGnPzZVjGgmxistJhgvkvPEKEdGkwYtyGGVeG/pk1jOJ/R8BQUkIf9fwUP/HhcqHmE8GMjWbVegT8H+2+FXtqQoHPKNUg1prY+ZXiI+LownXwc3j5IbiWxl/uvj0MTT30fWaTwcIkP96KeilkF0IxA+IXukuIyYA7hnYuNE06hihUzKiM/PPqZzSqb8aJEGE+jwwCnVtf9dBsnAiJL5lPqiroaczBcqxqPzG0FzK9hAQ0x0F6kBsX2SbG3T5Mt4TUgn+U1McROs4hc/aqsOH7dxFSroYxLNyCjS9ITe0LYuh3okwPSgenUuTspftycD9XhxIrA5D65zXdUh00APuWBy4zs5Q/C/nxXi6X/QN3SpVvj/IiReZ33egvzZwt5xlVhPn9pQEqQ4VujuA6FgSPvesremd8ctYGHaVNg3jvGCx46VqOLs+7aOv9uPf2wpKj635abOWskVJGz8rMDWSY5IuTP768yDt2NouuC8CAwEAAQ=="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 1,
     "expected": [
       "WHOLE field 0",
@@ -1378,11 +1394,11 @@
   },
   {
     "name": "rsa-1023",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
       "test._domainkey.example.org": "p=MIGeMA0GCSqGSIb3DQEBAQUAA4GMADCBiAKBgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgMBAAE="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "key-size"
@@ -1392,11 +1408,11 @@
   },
   {
     "name": "revoked",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
       "test._domainkey.example.org": "v=DKIM1; p="
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "revoked"
@@ -1406,11 +1422,11 @@
   },
   {
     "name": "wrong-owner",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "other._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "other._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "no-key"
@@ -1420,11 +1436,11 @@
   },
   {
     "name": "wrong-hash",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB; h=sha1"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB; h=sha1"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -1432,11 +1448,11 @@
   },
   {
     "name": "wrong-service",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB; s=chat"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB; s=chat"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -1444,9 +1460,9 @@
   },
   {
     "name": "future",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
     "now": 1,
     "passes": 0,
@@ -1458,11 +1474,11 @@
   },
   {
     "name": "duplicate",
-    "wire": "DKIM-Signature: v=1; v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; v=1; a=rsa-sha256; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [],
     "hidden": [],
@@ -1470,11 +1486,11 @@
   },
   {
     "name": "sha1",
-    "wire": "DKIM-Signature: v=1; a=rsa-sha1; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798255889; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=sZ/pbJB61SKXR4LQ27PbrPOZEAwVKMfTpElPKGaXwBzFG7MeAvWPv6sr1YNQS6dPC02O0\r\n 0Qx4hO11JB69wStu/b3RYutQkQoWs8UrP7fDsYJClzknVT1jqKw5KtdC+nMnhlhcxu/6hKG\r\n NKMQv9oxYHGQOOVq1y+edAAkgu1SzBklwDZIpLMDzjjJGDEb5UWo1EJ1D5HNFW6TsQceTRT\r\n EPTfn765JZ1Dx+tASB42fTIvEQyQGsiuvk6Olas5fGY45CfVfeD6nPbq+EXOvja6HoePef1\r\n q6EB9873mt3T5MewDeNap/DtPZIrqo42eJaOpwYdU2qsFiQ0djtu5oEORlSA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
+    "wire": "DKIM-Signature: v=1; a=rsa-sha1; c=relaxed/simple; d=example.org;\r\n i=@example.org; l=7; q=dns/txt; s=test; t=1798256270; h=from :\r\n subject; bh=zS7KNTV0HyeorkDDGwxB1AV6enuRKzO5rthkhdHIRnY=;\r\n b=N9KYhNskJJIRiwPRDQIGJiAZNkD8ERLQV6YhrIAooWUtoP3nJHhJfMLM2I0Y40KmAjOtE\r\n PZMogZ3xyGB1uIljT500qFzVXT/lbk7PHyX0ckc3q1b6J4PvEIvZ3BrlhDRui6BJSdj16kI\r\n 1YJIrQT30k1vjdn8RAoqmh/yaiPo4WRMNL+b//L9g/uh2VjfdUftZsi7/YJQSLcdnrxO7Cs\r\n pPhP0x85NV23n7RDULa3wDjzfME6YLp16sLph6roL8lhnYKr2FpkOWAysTg7879uB5GcKUA\r\n ot0KrwAfDVWT1UeIiF/lAPNpTQn5rldqckSWftKfB3xu+C2iTGWGKyjQf2vA==\r\nFrom: a@example.org\r\nSubject: event\r\n\r\nhello\r\n",
     "keys": {
-      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyIrCA787S2ozCwyysDaW07iWQtXV2dMysctLOh5GpeVG2lF7+OL93fxjmo59gjHtmJcR8qbYWqYAc62kSrv/xig9hKAk+RDLxY/AZ0PhS/UlQKbko8rvQ7Nr8YoT+D+Cqq2gCyoVDZZ0aRNDC8LOySEEOR+FW0O7mMkTbNA/hqg0GG3x14mBhW+TPDLwVDX+y0d6KmSfN2QO+nm/LbUumkJaOz4VbJHixUsV20sQbAANJ82upEqRWaVvO+wiBCVwZRqQOHD0TjDvxAgTBn+Fv8dH/pi6IqwDwjLc80LnzaL9jwWh9viQReaMNYfkKaGSztAxrLvCOMVwcS2UJMteQIDAQAB"
+      "test._domainkey.example.org": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc7FjOcZlUNdGGqL/uYm0n0MW1u9SYOckDxeIfW4/kLTIaa3W9dWz05tVtE8B1HtTLGgpKZLPAp2zAF/+X5N9BJPkVA/X5bek+JCWTGqwCfB8Xxq+KWr+31fL+STrRlfNYNqr0CpvNXLyW+RSqPCx4eX5bPthcr00PCWichxwWT32ulF6QG97ujGDAV+JbDJ8rf6VFKqo632OH880hh7SMjjhZVznOuUE5Lm17DKF50njRQR7HPnK83vGoA8hq3tUEzCHKT/p8BvIn7MZ/GB284sN14KJYX+2szY5ZNkMqJnCG9nJ24DY36begM+j6e4t5DWs11eoVLpL8Ol51n6NQIDAQAB"
     },
-    "now": 1798256009,
+    "now": 1798256390,
     "passes": 0,
     "expected": [
       "sha1"

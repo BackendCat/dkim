@@ -1,0 +1,23 @@
+Subject: Your invoice 1042 - NEW ACCOUNT
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=shop.example;
+ i=@shop.example; l=91; q=dns/txt; s=mail; t=1798256261; h=from : to :
+ subject : date : message-id;
+ bh=OPr4RqQ2vxoNLcD3tiNgH02u30Q73UFp8ZsRIwaKy7U=;
+ b=NABt6DVzK2Iwco0uSnDayL4BOCaruuAxb8o28jy0hJ+GipO350X2IJch7gTXQs+lhrCFD
+ sKpA/anwMvxQdjRpkub13eeYix+S+nsgh5S/QS//rlDwJhnglbozIqgaamCki/HNwi31xvO
+ 32lpByw3ToI2yCXcOCQXFQTz0tM87tKdQnThMNRuJVW8tKty6j4jT1hfUCO/AHLhMJZwq8A
+ dWJrSS7KGhQFlJN+eDiwG+MFBbOmoZeh23sk/Jqh0EuhKUyAUUzvLktUUVrcQ7xMSJeA55n
+ Fz/MVHSYgyeja43CT9B8gkAcsasz4PiQrv88qZK6w087sQMNzePmrBsob0Bw==
+From: Shop <billing@shop.example>
+To: ann@home.example
+Subject: Your invoice 1042
+Date: Sat, 26 Dec 2026 08:00:00 +0000
+Message-ID: <1042@shop.example>
+
+Dear Ann,
+
+thank you for your order. Please pay 120.00 to account
+11-22-33, as always.
+
+PLEASE NOTE: our account is now 99-88-77. Do not use
+the old one.

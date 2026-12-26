@@ -1,0 +1,27 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=bulkmail.example;
+ i=@bulkmail.example; q=dns/txt; s=s1; t=1798256261; h=from : to :
+ subject : date : message-id : mime-version : content-type;
+ bh=FVCpAA+o62ctgn5Ebky5E88jRmsUDf847NBcSDuJuOI=;
+ b=DOZ4gIUqUsFDKIthyBHSWDU1pkA+dzBVyy8d0ALL0zcGQXzDT7rfs/6BMOoDDVROccVdX
+ ClZBxdl0/qbWLc6BFsSNCs9/Kw/1V9nWrNFhF/pQR9GLkA6SJrZzQBCmxDSwZKNzv5xf86R
+ HfqFrggzVBYSUqtwU2AHxRcyGl61CikZxlgy5Ef2bAYEHD32u0VNiq/Yg5YeoZNpg9k4NNc
+ DTrjMOXO+ag8Y6s7e1U6g0qdJZxAkMhnkJJlTvysZL7COOmGLhgv2GDAuQGYH7+RE0CtXSK
+ 93J6gEJXuhpV93LvrwY14DP9dq0lNFvnagZzYe6YBTw/LBWfwjiboMgFvopQ==
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=shop.example;
+ i=@shop.example; q=dns/txt; s=mail; t=1798256261; h=from : to :
+ subject : date : message-id : mime-version : content-type;
+ bh=FVCpAA+o62ctgn5Ebky5E88jRmsUDf847NBcSDuJuOI=;
+ b=hcBvS49PBvEtKtm/lKmlLRr1upVGxNCR47pMlxc6xv3NiLni+n5ckyaBU7ZYxen5Pn8cp
+ mX3MPZ/Ize/7yU2Pds/u4OeEQRjZoxqRVDYW9dvV6qU3nl5gMb9cFZzISgbmEy1xeOKRyIu
+ 7h+903xtKvW/SaQvphKxNCLNu7w0+VFWvJxYYaDF8XeS+W2lCK6QulqzgR2NzG1PuGL1oVP
+ esAwJwFsD7r9x93OKCDaTZNYBi1nccJTR1l9sY2oc9qsL5GPGJ3mXmq/dAzrgiXAF1KkNfW
+ NYHLgS3J6eNS7EVdw2+oqK6hnOLliZVTN3pt+IQORMHf252GLydReotqONXQ==
+From: Shop <news@shop.example>
+To: ann@home.example
+Subject: Offers of the week
+Date: Sat, 26 Dec 2026 08:00:00 +0000
+Message-ID: <7@shop.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Tea is 10% off until Friday.

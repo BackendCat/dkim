@@ -4,7 +4,7 @@ const { dkimVerify } = require("mailauth/lib/dkim/verify");
 async function examine(cases) {
     for (const { name, wire, keys } of cases) {
         const resolver = async (owner) => [[keys[owner.toLowerCase().replace(/\.$/, "")]]];
-        const { results } = await dkimVerify(Buffer.from(wire), { resolver });
+        const { results } = await dkimVerify(Buffer.from(wire, "latin1"), { resolver });
         for (const verdict of results) {
             console.log(JSON.stringify({
                 name,

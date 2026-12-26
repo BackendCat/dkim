@@ -6,11 +6,13 @@ const USAGE: &str = "\
 Says what the DKIM signatures of a mail cover, and what they don't.
 
   dkim-check --names MAIL | dig +noall +answer -f - > KEYS
-  dkim-check KEYS MAIL [--show] [--time SECONDS]
+  dkim-check KEYS MAIL [--by DOMAIN] [--show] [--time SECONDS]
 
 --names MAIL    the DNS names of the keys that the mail needs
 KEYS            what dig printed, or lines of NAME, a space, and the TXT record
 MAIL            the mail with all its fields, as a file, or - for the input
+--by DOMAIN     only signatures by this domain count for the status. Scripts need
+                it: anybody can sign any mail with a domain of their own
 --show          prints the signed text too. + stands before a line of the body
                 that the signature covers only in part
 --time SECONDS  when the mail arrived, in Unix time. Without it: now
@@ -22,10 +24,11 @@ The first word of a line is the verdict on one signature:
   PART      it holds, but a part that readers see is NOT SIGNED
   TEST      the domain only tries DKIM: treat the mail as unsigned
   FAILS     it doesn't count
+  NONE      no signature is by the DOMAIN of --by
   UNSIGNED  the mail has no signature
   UNREADABLE  the mail breaks the format, so nothing was checked
 
-Status, for the best signature:
+Status, for the best signature that counts:
   0 WHOLE   3 PART   4 WEAK   5 nothing holds, and a key is missing
   1 nothing holds   2 the call is wrong, or a file can't be read or written
 ";
@@ -86,11 +89,17 @@ fn holds(out: &mut String, view: &View, show: bool) {
         view.key_bits()
     );
     let mut others = Vec::new();
+    let mut form = Vec::new();
     for (i, name) in view.names().iter().enumerate() {
         if view.unsigned(i) {
             let entry = format!("{} ({})", escaped(name), i);
             if view.shown(i) {
                 let _ = writeln!(out, "  NOT SIGNED: {}", entry);
+            } else if matches!(
+                name.as_slice(),
+                b"content-type" | b"content-transfer-encoding" | b"mime-version"
+            ) {
+                form.push(entry);
             } else {
                 others.push(entry);
             }
@@ -111,6 +120,13 @@ fn holds(out: &mut String, view: &View, show: bool) {
     let signed: Vec<String> =
         view.fields().iter().map(|(i, _)| format!("{} ({})", escaped(&view.names()[*i]), i)).collect();
     let _ = writeln!(out, "  signed: {}", signed.join(", "));
+    if !form.is_empty() {
+        let _ = writeln!(
+            out,
+            "  not signed: {}. Changing it can make the same body look different",
+            form.join(", ")
+        );
+    }
     if !others.is_empty() {
         let _ = writeln!(out, "  not signed, and seldom shown: {}", others.join(", "));
     }
@@ -150,7 +166,7 @@ fn fails(out: &mut String, failure: &Failure) {
         Reason::Algorithm => "algorithm: neither rsa-sha256 nor ed25519-sha256",
         Reason::NoKey => "no-key: KEYS has no record for it, so nothing is known",
         Reason::TwoKeys => "two-keys: KEYS has different records for its name",
-        Reason::Revoked => "revoked: the domain took this key back",
+        Reason::Revoked => "revoked: the domain took this key back. An old mail can still be real",
         Reason::KeySize => "key-size: an RSA key below 1024 or above 4096 bits, or an odd exponent",
         Reason::Future => "future: signed after the given time",
         Reason::Expired => "expired: before the given time. --time says when the mail arrived",
@@ -205,6 +221,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     let mut names = false;
     let mut show = false;
     let mut now = None;
+    let mut by: Option<String> = None;
     let mut files: Vec<&str> = Vec::new();
     let mut at = 0;
     while at < args.len() {
@@ -217,6 +234,15 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
                 at += 1;
                 let text = args.get(at).ok_or("--time needs a number of seconds")?;
                 now = Some(text.parse::<u64>().map_err(|_| "--time needs a number of seconds")?);
+            }
+            "--by" => {
+                at += 1;
+                let text = args.get(at).ok_or("--by needs a domain")?;
+                let domain = text.strip_suffix('.').unwrap_or(text).to_ascii_lowercase();
+                if !domain.contains('.') || domain.contains('@') {
+                    return Err("--by needs a domain, such as example.org".to_string());
+                }
+                by = Some(domain);
             }
             other if other.starts_with("--") => return Err(format!("no option {}", other)),
             other => files.push(other),
@@ -254,18 +280,27 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     let mut weak = false;
     let mut part = false;
     let mut missing = false;
+    let mut counted = false;
+    let mut held = false;
     let result = dkim::verify(&mail, &records, now, |verdict| match verdict {
         Verdict::Holds(view) => {
-            match word(&view) {
-                "WHOLE" => whole = true,
-                "WEAK" => weak = true,
-                "PART" => part = true,
-                _ => {}
+            held = true;
+            if by.as_ref().is_none_or(|domain| domain == view.domain()) {
+                counted = true;
+                match word(&view) {
+                    "WHOLE" => whole = true,
+                    "WEAK" => weak = true,
+                    "PART" => part = true,
+                    _ => {}
+                }
             }
             holds(&mut out, &view, show);
         }
         Verdict::Fails(failure) => {
-            missing = missing || failure.reason == Reason::NoKey;
+            if by.is_none() || by == failure.domain {
+                counted = true;
+                missing = missing || failure.reason == Reason::NoKey;
+            }
             fails(&mut out, &failure);
         }
     });
@@ -274,7 +309,15 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
             let _ = writeln!(out, "UNREADABLE {}", unreadable(why));
         }
         Ok(0) => out.push_str("UNSIGNED the mail has no DKIM signature\n"),
-        Ok(_) => {}
+        Ok(_) => match &by {
+            Some(domain) if !counted => {
+                let _ = writeln!(out, "NONE of the signatures says {}", domain);
+            }
+            None if held => out.push_str(
+                "Compare 'signed by' with the address in From: anybody can sign with their own domain\n",
+            ),
+            _ => {}
+        },
     }
     let status = if whole {
         0
