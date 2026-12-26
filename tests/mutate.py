@@ -21,7 +21,7 @@ FAULTS = [
      "Some(_) => total,", "prepare"),
     ("wrong-owner", "src/lib.rs", ".eq_ignore_ascii_case(owner)",
      ".ends_with(&owner[4..])", "wrong-owner"),
-    ("short-key", "src/key.rs", "n.len() < 256", "n.len() < 128", "rfc8463"),
+    ("short-key", "rsa/src/lib.rt", "n.len() < 256", "n.len() < 128", "allowed"),
     ("wrong-service", "src/key.rs", 'if !listed(service, b"email")?',
      'if listed(service, b"email")?', "wrong-service"),
     ("wrong-identity", "src/key.rs", 'if listed(flags, b"s")? && subdomain',

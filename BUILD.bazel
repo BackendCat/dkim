@@ -11,6 +11,7 @@ rattle_library(
     name = "dkim",
     deps = [
         "//evidence",
+        "//rsa",
         "//wire",
         "//syntax",
         "@rattle//library/std",

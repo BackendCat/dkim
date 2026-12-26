@@ -84,16 +84,8 @@ fn rsa_key(bytes: &[u8]) -> Checked<(&[u8], &[u8])> {
     let (modulus, rest) = element(sequence, 2)?;
     let n = positive(modulus)?;
     let e = positive(exact(rest, 2)?)?;
-    if n.len() < 256 || n.len() > 512 || (n.len() == 256 && n[0] < 128) {
+    if !rsa::allowed(n, e) {
         return Err("rsa-policy");
-    }
-    if n[n.len() - 1] % 2 == 0
-        || e[e.len() - 1] % 2 == 0
-        || (e.len() == 1 && e[0] < 3)
-        || e.len() > n.len()
-        || (e.len() == n.len() && e >= n)
-    {
-        return Err("rsa-key");
     }
     Ok((n, e))
 }

@@ -1,4 +1,9 @@
-from Prim.Native.Nat use ℕ
+from Prim.Native.Nat use ℕ, ◌≤◌, ◌-◌, ◌%◌
+from Rattle.core.specs.Traits.Cmp use list_partial_cmp, nat_cmp, is_lt
+from native.List use get_elem?, length
+from std.Bool use true
+from std.Option use some
+from std.Path use ◌≡◌
 from Rattle.crypto.specs.Rsa use Verifies
 from Rattle.sha256.specs use sha256
 from std.List use List, [], ◌++◌, ◌∷◌
@@ -7,5 +12,17 @@ from std.List use List, [], ◌++◌, ◌∷◌
 abbrev pub info : List ℕ → List ℕ
 info digest = [ 48, 49, 48, 13, 6, 9, 96, 134, 72, 1, 101, 3, 4, 2, 1, 5, 0, 4, 32 ] ++ digest
 
+-- Minimal unsigned, big-endian integers. At equal length lexicographic
+-- ordering is numeric ordering. An odd exponent must lie in [3,n).
+abbrev pub Allowed : List ℕ → List ℕ → Type 0
+Allowed n e =
+  (high low top last : ℕ) ×
+  (256 ≤ length n) × (length n ≤ 512) × (get_elem? n 0 ≡ some high) ×
+  (1 ≤ high) × (length n ≡ 256 → 128 ≤ high) ×
+  (get_elem? n (length n - 1) ≡ some low) × (low % 2 ≡ 1) ×
+  (get_elem? e 0 ≡ some top) × (1 ≤ top) × (length e ≡ 1 → 3 ≤ top) ×
+  (get_elem? e (length e - 1) ≡ some last) × (last % 2 ≡ 1) ×
+  (length e ≤ length n) × (length e ≡ length n → is_lt (list_partial_cmp (λ x y. some (nat_cmp x y)) e n) ≡ true)
+
 abbrev pub Valid : List ℕ → List ℕ → List ℕ → List ℕ → Type 0
-Valid n e signature message = Verifies n e signature (info (sha256 message))
+Valid n e signature message = Allowed n e × Verifies n e signature (info (sha256 message))

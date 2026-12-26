@@ -2,3 +2,10 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
 pub from Rattle.core.specs.Lemmas.Auto use with_lists as default_tactic
+
+from Rattle.rsa.crate.needs use allowed-returns-goal
+
+pub allowed-returns {𝓁} : allowed-returns-goal {𝓁}
+allowed-returns known passed =
+  (known.element-n.value, known.element-n-2.value, known.element-e.value, known.element-e-2.value,
+   grind, grind, grind, grind, grind, grind, grind, grind, grind, grind, grind, grind, grind, grind)
