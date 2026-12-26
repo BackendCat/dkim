@@ -26,7 +26,7 @@ FROM_FAULTS = [
     ("two mailbox separators", "evidence/src/lib.rt", "parts.len() == 1 && local_part", "parts.len() >= 1 && local_part", "mailbox"),
     ("trust a list signature", "cli/src/main.rs", 'Some(author) if !author.aligned => "OTHER"', 'Some(author) if !author.aligned => "WHOLE"', "unrelated"),
     ("trust an unreadable name", "cli/src/main.rs", 'None => "UNCLEAR"', 'None => "WHOLE"', "encoded-word"),
-    ("accept ambiguous folds", "src/lib.rs", "!clear_headers(raw) || ", "", "hidden-fold"),
+    ("accept ambiguous folds", "src/lib.rs", "!clear_headers(fields)", "false", "hidden-fold"),
     ("skip From when pinned", "cli/src/main.rs", "match word(&view) {", 'match if by.is_some() { "WHOLE" } else { word(&view) } {', "unrelated"),
 ]
 

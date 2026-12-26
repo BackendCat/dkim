@@ -384,8 +384,16 @@ fn check(
     };
     let author = view.4.iter().position(|name| name.as_slice() == b"from").and_then(|field| {
         let slot = view.0.iter().position(|(i, _)| *i == field)?;
-        let (addr, aligned) = evidence::from_address(&view, field, slot)?;
-        author(fields, field, addr, aligned)
+        let (addr, aligned) = evidence::from_address(&view, fields, field, slot)?;
+        if !clear_headers(fields) {
+            return None;
+        }
+        Some(Author {
+            field,
+            local: String::from_utf8(addr.0).ok()?,
+            domain: String::from_utf8(addr.1).ok()?,
+            aligned,
+        })
     });
     let (selected, tag, body, total, names, signed_domain, signed_selector) = view;
 
@@ -409,21 +417,6 @@ fn check(
         tag,
         body,
         total,
-    })
-}
-
-// Relaxed canonicalization can erase obsolete spacing. Require the same
-// reading of the original field before exposing the signed address.
-fn author(raw: &Fields, field: usize, addr: (Vec<u8>, Vec<u8>), aligned: bool) -> Option<Author> {
-    let (key, value) = raw.get(field)?;
-    if !clear_headers(raw) || value.len() > 998 || evidence::read_from(&wire::field(key, value, false))? != addr {
-        return None;
-    }
-    Some(Author {
-        field,
-        local: String::from_utf8(addr.0).ok()?,
-        domain: String::from_utf8(addr.1).ok()?,
-        aligned,
     })
 }
 

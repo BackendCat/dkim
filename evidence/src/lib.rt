@@ -280,7 +280,7 @@ fn mailbox(bytes: &[u8]) -> Option<Address>
     }
 }
 
-pub fn read_from(bytes: &[u8]) -> Option<Address>
+fn read_from(bytes: &[u8]) -> Option<Address>
     ensures { result ≡ specs.read_from bytes.now }
 {
     if bytes.len() > 998 {
@@ -342,11 +342,20 @@ fn unique_slot(fields: &[(usize, Vec<u8>)], i: usize, k: usize) -> bool
 }
 
 /// Bind the checked positions and signing domain to one verification result.
-pub fn from_address(view: &View, i: usize, k: usize) -> Option<(Address, bool)>
+pub fn from_address(view: &View, raw: &[(Vec<u8>, Vec<u8>)], i: usize, k: usize) -> Option<(Address, bool)>
     ensures {
         (addr : specs.Address) (fits : Bool) → result ≡ Some (addr, fits) →
-        specs.Reading view.now.4 view.now.0 i k addr × (fits ≡ true → specs.Fits view.now.5 addr)
+        specs.Reading view.now.4 view.now.0 i k addr × specs.Original raw.now i addr ×
+        (fits ≡ true → specs.Fits view.now.5 addr)
     }
 {
-    compare_from(&view.4, &view.0, i, k, &view.5)
+    let (addr, aligned) = compare_from(&view.4, &view.0, i, k, &view.5)?;
+    if i >= raw.len() || raw[i].0.len() != 4 || raw[i].1.len() > 998 {
+        return None;
+    }
+    let original = read_from(&wire::field(&raw[i].0, &raw[i].1, false))?;
+    if !same(&addr.0, &original.0) || !same(&addr.1, &original.1) {
+        return None;
+    }
+    Some((addr, aligned))
 }

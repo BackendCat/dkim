@@ -1,7 +1,7 @@
 # What dkim promises
 
 The rows are about version 0.2.0-dev. *Proof*: AnTT checked the theorem that is named, for every input. [proof.md](proof.md) says what the
-theorems say. Tests are in `tests/`; `cases.json` holds 191 mails by name, and `check.py` works out from the mail alone what may be said of each.
+theorems say. Tests are in `tests/`; `cases.json` holds 195 mails by name, and `check.py` works out from the mail alone what may be said of each.
 
 Every proof has the form "if a signature holds, then ...". A program that refuses everything would keep them all. That good mail is taken is
 a row of its own, held by tests.
@@ -18,7 +18,7 @@ a row of its own, held by tests.
 | A signature by an RSA key holds only with the full PKCS #1 v1.5 encoding, and with an odd modulus of 1024 to 4096 bits | proof; 6202 cases of Wycheproof; 10 or 11 wrong encodings each at 1024, 1536 and 2048 bits, judged by OpenSSL | `Valid` in `rsa/specs`; `cases.json: rsa-1024-tail` and others |
 | An RSA key below 2048 bits is named as weak | proof for `rsa::weak`; tests for the word and the status | `rsa/src/lib.rt`; `rsa-2047-e65537` |
 | No signature holds without a signed From field | proof | `Covers`; `no-from` |
-| A reported address belongs to the unique signed From and the reported match uses that signature's d= | proof for the signed view, tests for raw checks and display | [Reading, Fits and same_reading](proof.md#a-matching-from) |
+| A reported address belongs to the unique signed From and the reported match uses that signature's d= | proof for both forms, tests for framing and display | [Reading, Original, Fits and same_reading](proof.md#a-matching-from) |
 | Status 0 needs full coverage, a strong key and an exact [From match](from.md) in one signature | tests for the conjunction and exit status | `check.py`, `from_judges.py`, `readme.py` |
 
 **Notice what is missing**
@@ -55,7 +55,7 @@ a row of its own, held by tests.
 
 | What has to hold | Held by | Where |
 |---|---|---|
-| Two signatures are never added up: a status speaks of one signature | the code: each is judged alone; tests with two | `mixed`, `rfc8463` |
+| Two signatures are never added up: a status speaks of one signature | the code: each is judged alone; tests with two | `separate-signers`, `mixed`, `rfc8463` |
 | A file of keys that lost lines, or a `dig` that found no server, never makes a signature hold. The status is then 5 | tests with an empty file, and once by hand with `dig` and no server | `check.py: files` |
 | A verdict that can't be written is status 2, not 0 | tests | `check.py: files` |
 

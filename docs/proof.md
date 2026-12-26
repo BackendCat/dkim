@@ -26,8 +26,8 @@ Use the same verified tuple throughout. Its components 0, 4 and 5
 are the selected numbered fields, the complete list of names and the
 signed d= bytes. The earlier `Covers` theorem relates all three to
 the mail and signature. For this tuple, `evidence::from_address` takes
-a proposed mail position i and signed slot k. A returned address proves
-`Reading` in [the specification](../evidence/specs/Lib.antt).
+the raw fields, proposed mail position i and signed slot k. A returned
+address proves `Reading` and `Original` in [the specification](../evidence/specs/Lib.antt).
 
 - The field at i is From. Every From in the complete list has position i.
 - Slot k contains that position and the very bytes used in the view.
@@ -35,6 +35,9 @@ a proposed mail position i and signed slot k. A returned address proves
 - Applying `read_from` to those bytes returns this address. The code
   implements [the mailbox grammar](from.md) by a series of exact
   equations. It consumes the entire field.
+- `Original` requires a raw field at the same i. Reading it in simple
+  form must give the same local part and lower case domain. Canonical
+  whitespace removal cannot excuse an unsupported raw field.
 - A true comparison proves `Fits`. The signed domain satisfies `host`
   and the address domain equals its ASCII lower case form.
 
@@ -53,7 +56,7 @@ might display.
 - which record belongs to a signature, and the tags of the record besides k and p;
 - the tags i, q and z, and the form of a domain;
 - that a view is handed on as it came, with the right number of its field;
-- the original field cross-check, the additional header framing checks
+- passing the raw fields of this mail, the header framing checks
   and the conversion of the proved result to `View::author()`
 - the limits, the reasons, the words and the status.
 

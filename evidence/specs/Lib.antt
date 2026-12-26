@@ -159,5 +159,11 @@ Reading names fields i k addr =
   ((p : ℕ) (xs : Bytes) → get_elem? fields p ≡ some (i, xs) → p ≡ k) ×
   (bytes : Bytes) × (get_elem? fields k ≡ some (i, bytes)) × (read_from bytes ≡ some addr)
 
+-- Re-read the original field at the same position before accepting a
+-- reading of its canonical form. Relaxed DKIM can remove whitespace.
+abbrev pub Original : Headers → ℕ → Address → Type 0
+Original raw i addr =
+  (f : Bytes × Bytes) × (get_elem? raw i ≡ some f) × (read_from (field false f.0 f.1) ≡ some addr)
+
 abbrev pub Fits : Bytes → Address → Type 0
 Fits signer addr = (host signer ≡ true) × (addr.1 ≡ lowercase signer)
