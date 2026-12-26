@@ -17,7 +17,20 @@ ROOT = Path(__file__).resolve().parents[1]
 COMMAND = shlex.split(os.environ.get("TEST_COMMAND", "bazel test --test_output=all //tests/mail"))
 
 # Name, file, text, what stands there instead, and who has to notice: a function whose goals fail, or a case.
-FAULTS = [
+FROM_FAULTS = [
+    ("two From positions", "evidence/src/lib.rt", "j != i && names[j]", "j < i && names[j]", "unique_from"),
+    ("two signed slots", "evidence/src/lib.rt", "j != k && fields[j]", "j < k && fields[j]", "unique_slot"),
+    ("empty local atom", "evidence/src/lib.rt", "b == 46 && !dot", "b == 46", "local_part"),
+    ("address in a name", "evidence/src/lib.rt", "alnum(b) || space", "alnum(b) || b == 64 || space", "plain_name"),
+    ("another domain", "evidence/src/lib.rt", "host(signer) && same(&addr.1, &wire::name(signer))", "host(signer)", "compare_from"),
+    ("two mailbox separators", "evidence/src/lib.rt", "parts.len() == 1 && local_part", "parts.len() >= 1 && local_part", "mailbox"),
+    ("trust a list signature", "cli/src/main.rs", 'Some(author) if !author.aligned => "OTHER"', 'Some(author) if !author.aligned => "WHOLE"', "unrelated"),
+    ("trust an unreadable name", "cli/src/main.rs", 'None => "UNCLEAR"', 'None => "WHOLE"', "encoded-word"),
+    ("accept ambiguous folds", "src/lib.rs", "!clear_headers(raw) || ", "", "hidden-fold"),
+    ("skip From when pinned", "cli/src/main.rs", "match word(&view) {", 'match if by.is_some() { "WHOLE" } else { word(&view) } {', "unrelated"),
+]
+
+FAULTS = FROM_FAULTS + [
     ("a digest without its last byte", "rsa/src/lib.rt", "extend_from_slice(digest)", "extend_from_slice(&digest[..31])", "digest_info"),
     ("small RSA keys", "rsa/src/lib.rt", "if !allowed(n, e)", "if n.len() < 64 && !allowed(n, e)", "verify"),
     ("2047 bits aren't weak", "rsa/src/lib.rt", "n.len() == 256 && n[0] < 128)\n", "n.len() == 256 && n[0] < 64)\n", "weak"),
@@ -43,7 +56,10 @@ FAULTS = [
 def main():
     if subprocess.run(["git", "status", "--porcelain", "-uno"], cwd=ROOT, capture_output=True, text=True, check=True).stdout:
         sys.exit("there are changes without a commit")
-    chosen = [fault for fault in FAULTS if not sys.argv[1:] or fault[0] in sys.argv[1:]]
+    chosen = FROM_FAULTS if sys.argv[1:] == ["--from"] else [
+        fault for fault in FAULTS if not sys.argv[1:] or fault[0] in sys.argv[1:]]
+    if not chosen:
+        sys.exit("no matching fault")
     missed = 0
     for name, path, before, after, witness in chosen:
         target = ROOT / path
