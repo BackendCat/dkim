@@ -10,40 +10,53 @@ ghost { from Rattle.ed25519.specs use Accepts };
 
 type View = (Vec<(usize, Vec<u8>)>, Vec<u8>, Vec<u8>, usize, Vec<Vec<u8>>, Vec<u8>, Vec<u8>);
 
-pub fn rsa_view(mail: &[u8], index: usize, now: usize, txt: &[u8], n: &[u8], e: &[u8]) -> Option<View>
+/// Why there is no view. The contracts below speak only of `Ok`.
+pub enum Refusal {
+    Key,
+    Form,
+    Early,
+    Late,
+    NoFrom,
+    Length,
+    Body,
+    Signature,
+}
+
+pub fn rsa_view(mail: &[u8], index: usize, now: usize, txt: &[u8], n: &[u8], e: &[u8]) -> Result<View, Refusal>
     ensures {
-        (v : _) → result ≡ Some v → (sig : specs.Bytes) ×
+        (v : _) → result ≡ Ok v → (sig : specs.Bytes) ×
         specs.RsaKey txt.now n.now e.now ×
         specs.Covers mail.now index now false v sig × Valid n.now e.now sig (specs.signed v.0 v.1)
     }
 {
     if !rsa_key(txt, n, e) {
-        return None;
+        return Err(Refusal::Key);
     }
     let (view, signature) = prepare(mail, index, now, false)?;
     if rsa::verify(n, e, &signature, &signed(&view.0, &view.1)) {
-        Some(view)
+        Ok(view)
     } else {
-        None
+        Err(Refusal::Signature)
     }
 }
 
-pub fn ed_view(mail: &[u8], index: usize, now: usize, txt: &[u8], key: &[u8; 32]) -> Option<View>
+pub fn ed_view(mail: &[u8], index: usize, now: usize, txt: &[u8], key: &[u8; 32]) -> Result<View, Refusal>
     ensures {
-        (v : _) → result ≡ Some v → (sig : specs.Bytes) ×
+        (v : _) → result ≡ Ok v → (sig : specs.Bytes) ×
         Public txt.now true key.now ×
         specs.Covers mail.now index now true v sig × Accepts key.now (sha256 (specs.signed v.0 v.1)) sig
     }
 {
-    if !same(&syntax::public_key(txt, true)?, key) {
-        return None;
+    let Some(public) = syntax::public_key(txt, true) else { return Err(Refusal::Key); };
+    if !same(&public, key) {
+        return Err(Refusal::Key);
     }
     let (view, signature) = prepare(mail, index, now, true)?;
     let hash = sha256::sha256(&signed(&view.0, &view.1));
     if valid_ed(key, &hash, &signature) {
-        Some(view)
+        Ok(view)
     } else {
-        None
+        Err(Refusal::Signature)
     }
 }
 
@@ -63,19 +76,26 @@ fn valid_ed(key: &[u8; 32], hash: &[u8; 32], signature: &[u8]) -> bool
     ed25519::verify(key, hash, sig)
 }
 
-fn prepare(mail: &[u8], index: usize, now: usize, ed: bool) -> Option<(View, Vec<u8>)>
-    ensures { (v : _) → result ≡ Some v → specs.Covers mail.now index now ed v.0 v.1 }
+fn prepare(mail: &[u8], index: usize, now: usize, ed: bool) -> Result<(View, Vec<u8>), Refusal>
+    ensures { (v : _) → result ≡ Ok v → specs.Covers mail.now index now ed v.0 v.1 }
 {
-    let (raw, input) = syntax::message(mail)?;
+    let Some((raw, input)) = syntax::message(mail) else { return Err(Refusal::Form); };
     let names = wire::names(&raw);
     if index >= raw.len() || index >= names.len() || !same(&names[index], b"dkim-signature") {
-        return None;
+        return Err(Refusal::Form);
     }
     let active = &raw[index];
-    let (wanted, hc, bc, limit, blank, digest, signature, domain, selector) = syntax::parameters(&active.1, ed, now)?;
+    let Some(parameters) = syntax::parameters(&active.1, ed, now) else {
+        return Err(match syntax::window(&active.1, now) {
+            syntax::Window::Early => Refusal::Early,
+            syntax::Window::Late => Refusal::Late,
+            _ => Refusal::Form,
+        });
+    };
+    let (wanted, hc, bc, limit, blank, digest, signature, domain, selector) = parameters;
     let tag = wire::field(&active.0, &blank, hc);
-    let fields = wire::pick(&raw, hc, index, &wanted)?;
-    author(&fields, &names)?;
+    let Some(fields) = wire::pick(&raw, hc, index, &wanted) else { return Err(Refusal::Form); };
+    let Some(_) = author(&fields, &names) else { return Err(Refusal::NoFrom); };
     let mut body = wire::body(&input, bc);
     let total = body.len();
     let count = match limit {
@@ -83,13 +103,13 @@ fn prepare(mail: &[u8], index: usize, now: usize, ed: bool) -> Option<(View, Vec
         None => total,
     };
     if count > total {
-        return None;
+        return Err(Refusal::Length);
     }
     body.truncate(count);
     if !same(&sha256::sha256(&body), &digest) {
-        return None;
+        return Err(Refusal::Body);
     }
-    Some(((fields, tag, body, total, names, domain, selector), signature))
+    Ok(((fields, tag, body, total, names, domain, selector), signature))
 }
 
 fn author(fields: &[(usize, Vec<u8>)], names: &[Vec<u8>]) -> Option<usize>
@@ -134,6 +154,31 @@ pub fn unsigned(fields: &[(usize, Vec<u8>)], signature: usize, total: usize, i: 
     ensures { result ≡ specs.unsigned fields.now signature total i }
 {
     i < total && i != signature && !selected(fields, i)
+}
+
+pub fn shown(name: &[u8]) -> bool
+    ensures { result ≡ specs.shown name.now }
+{
+    name == b"from" || name == b"sender" || name == b"reply-to" || name == b"to" || name == b"cc" ||
+        name == b"subject" || name == b"date"
+}
+
+/// Whether nothing that a reader sees is left out: `covered` of `total` bytes of the
+/// canonical body, and each field with a shown name.
+pub fn whole(names: &[Vec<u8>], fields: &[(usize, Vec<u8>)], covered: usize, total: usize) -> bool
+    ensures { result ≡ true → specs.Whole names.now fields.now covered total }
+{
+    if covered != total {
+        return false;
+    }
+    let mut i = 0;
+    while i < names.len() {
+        if shown(&names[i]) && !selected(fields, i) {
+            return false;
+        }
+        i += 1;
+    }
+    true
 }
 
 fn same(a: &[u8], b: &[u8]) -> bool

@@ -1,12 +1,14 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.evidence.crate.given use author-given, signed-given, selected-given
-from Rattle.evidence.specs use selected as contains, include_field
+from Rattle.evidence.crate.given use author-given, signed-given, selected-given, whole-given
+from Rattle.evidence.specs use selected as contains, include_field, shown, Bytes
 from std.List use foldl, []
 from std.Path use ◌≡◌
 from std.Bool use true
-from Prim.Native.Nat use ℕ
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌, ◌-◌
+from native.List use get_elem?, length
+from std.Option use some
 
 abbrev pub signed {𝓁} : signed-given {𝓁, _}
 signed = record {
@@ -21,4 +23,12 @@ selected = record {
 abbrev pub author {𝓁} : author-given {𝓁, _}
 author = record {
   loop-f = λ now. (i : ℕ) → contains i now.f-iterator ≡ true → contains i now.fields.now ≡ true;
+}
+
+abbrev pub whole {𝓁} : whole-given {𝓁, _}
+whole = record {
+  loop-i = λ now. (now.i ≤ length now.names.now) × (now.covered ≡ now.total) ×
+    ((j : ℕ) → (name : Bytes) → j < now.i → get_elem? now.names.now j ≡ some name →
+      shown name ≡ true → contains j now.fields.now ≡ true);
+  loop-i-measure = λ now. length now.names - now.i;
 }

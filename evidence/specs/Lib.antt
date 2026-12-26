@@ -3,7 +3,7 @@ from Rattle.ed25519.specs use Accepts
 from Rattle.rsa.specs use Valid, Encodes
 from Rattle.sha256.specs use sha256
 from Rattle.wire.specs use Picks, slots, body as canonical, field, add_name
-from Rattle.syntax.specs use Headers, message, Params, Parsed, Public
+from Rattle.syntax.specs use Headers, equal, message, Params, Parsed, Public
 from native.Bool use eqb, ltb
 from native.List use get_elem?, length, take
 from std.Bool use Bool, false, true, not, ◌&&◌, ◌||◌
@@ -55,6 +55,20 @@ Covers mail index now ed view signature =
 abbrev pub unsigned : List Field → ℕ → ℕ → ℕ → Bool
 unsigned fields signature total i =
   ltb i total && not (eqb i signature) && not (selected i fields)
+
+-- The fields that a mail program shows to its reader: from, sender,
+-- reply-to, to, cc, subject, date. RFC 6376 section 5.4.1 names all of them
+-- but sender.
+abbrev pub shown : Bytes → Bool
+shown name = equal name [ 102, 114, 111, 109 ] || equal name [ 115, 101, 110, 100, 101, 114 ] ||
+  equal name [ 114, 101, 112, 108, 121, 45, 116, 111 ] || equal name [ 116, 111 ] || equal name [ 99, 99 ] ||
+  equal name [ 115, 117, 98, 106, 101, 99, 116 ] || equal name [ 100, 97, 116, 101 ]
+
+-- Nothing of the canonical body and no field that a reader sees is left out.
+abbrev pub Whole : List Bytes → List Field → ℕ → ℕ → Type 0
+Whole names fields covered total =
+  (covered ≡ total) ×
+  ((i : ℕ) → (name : Bytes) → get_elem? names i ≡ some name → shown name ≡ true → selected i fields ≡ true)
 
 abbrev pub RsaKey : Bytes → Bytes → Bytes → Type 0
 RsaKey txt n e = (key : Bytes) × Public txt false key × Encodes key n e

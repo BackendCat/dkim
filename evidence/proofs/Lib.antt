@@ -2,8 +2,9 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
 from Rattle.core.specs.Lemmas.Auto use with_lists
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound
 from std.List use append_assoc, append-nil
-from Rattle.evidence.crate.needs use rsa_view-returns-goal, ed_view-returns-goal, prepare-returns-goal
+from Rattle.evidence.crate.needs use rsa_view-returns-goal, ed_view-returns-goal, prepare-returns-goal, whole-returns-goal
 
 pub ruleset default_tactic = (with_lists, append_assoc, append-nil)
 
@@ -12,9 +13,15 @@ ed_view-returns known v returned = (known.in_ok-view.field-0.1, grind, grind, gr
 
 pub prepare-returns {𝓁} : prepare-returns-goal {𝓁}
 prepare-returns known v returned =
-  (known.in_ok-raw.field-0.0, known.in_ok-raw.field-0.1, known.element-value-2.value,
-   known.in_ok-wanted.field-0, (grind, grind, grind, grind, grind, grind, grind,
-   (known.in_ok-author.field-0, grind, grind), grind, grind, grind, grind, grind, grind, grind))
+  (known.in-Some.field-0.0, known.in-Some.field-0.1, known.element-value-2.value,
+   known.in-Some-parameters.field-0, (grind, grind, grind, grind, grind, grind, grind,
+   (known.in-Some-author.field-0, grind, grind), grind, grind, grind, grind, grind, grind, grind))
 
 pub rsa_view-returns {𝓁} : rsa_view-returns-goal {𝓁}
 rsa_view-returns known v returned = (known.in_ok-view.field-0.1, grind, grind, grind)
+
+pub whole-returns {𝓁} : whole-returns-goal {𝓁}
+whole-returns known passed =
+  (known.if-covered-total.is, λ i name found visible.
+    known.loop-i.invariant.2 i name
+      (omega (at_bound known.args.names.now i found, known.len.ensures.value, known.loop-i-test.is)) found visible)
