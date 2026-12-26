@@ -249,7 +249,9 @@ pub fn from_lf(mail: &[u8]) -> Vec<u8> {
 
 type Fields = Vec<(Vec<u8>, Vec<u8>)>;
 
-fn read(mail: &[u8]) -> Result<Fields, Unreadable> {
+/// Split a CRLF message into raw fields and body, with the same limits as verification.
+/// These bytes have no authentication of their own.
+pub fn split(mail: &[u8]) -> Result<(Fields, Vec<u8>), Unreadable> {
     let mut lines = 0;
     let mut start = true;
     for &b in mail {
@@ -267,7 +269,7 @@ fn read(mail: &[u8]) -> Result<Fields, Unreadable> {
         return Err(Unreadable::TooLong);
     }
     match syntax::message(mail) {
-        Some((fields, _)) => Ok(fields),
+        Some(parts) => Ok(parts),
         None if mail.starts_with(b"From ") => Err(Unreadable::Mailbox),
         None if !wire::lines(mail) => Err(Unreadable::LineEnds),
         None => Err(Unreadable::Header),
@@ -278,7 +280,7 @@ fn read(mail: &[u8]) -> Result<Fields, Unreadable> {
 /// have letters, digits, `-`, `_` and `.` only, so they can go to another program.
 pub fn owners(mail: &[u8]) -> Result<Vec<String>, Unreadable> {
     let mut out: Vec<String> = Vec::new();
-    for (name, value) in &read(mail)? {
+    for (name, value) in &split(mail)?.0 {
         if out.len() < MOST_SIGNATURES && wire::name(name) == b"dkim-signature" {
             if let Ok(claim) = Claim::read(value) {
                 if !out.contains(&claim.owner) {
@@ -298,7 +300,7 @@ pub fn verify(
     now: u64,
     mut emit: impl FnMut(Verdict),
 ) -> Result<usize, Unreadable> {
-    let fields = read(mail)?;
+    let fields = split(mail)?.0;
     let mut count = 0;
     let mut budget = MOST_SIGNATURES;
     for (i, (name, value)) in fields.iter().enumerate() {

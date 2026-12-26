@@ -4,7 +4,7 @@ rattle_binary(
     name = "dkim_check",
     o3 = True,
     visibility = ["//visibility:public"],
-    deps = ["//:dkim", "@rattle//library/std"],
+    deps = ["//:dkim", "//wire", "@rattle//library/std"],
 )
 
 genrule(

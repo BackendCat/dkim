@@ -35,3 +35,23 @@ whether a receiving service will accept it. For a forwarding dispute,
 keep the original if available, the received copy, trusted receiver logs
 and key records from the relevant times. Check each copy independently.
 Consult the receiving service about its ARC and DMARC decisions.
+
+## Compare two copies
+
+With `dkim-check mail.keys received.eml --compare original.eml`, standard
+output and status still describe received.eml. A bad first file or an
+unwritable comparison gives status 2. To check the first copy too,
+run the ordinary command with its own keys and arrival time.
+
+Standard error lists up to 20 changed field names in alphabetical order,
+at most 64 bytes each. For each name the raw fields are compared in
+order, including spelling, folding, duplicates and unsigned fields.
+Moving a field past one of another name alone does not count.
+A new Received field is common. ARC fields are compared like any others.
+
+For each body form, simple and relaxed, a difference gives the first
+offset from zero and both sizes in bytes. If one is a prefix, the offset
+is its length. This compares the entire normalized body even with l=.
+A difference after that length can leave the signature valid.
+The comparison uses both copies in memory and is a diagnostic only.
+It cannot tell which hop made a change or whether that caused a failure.

@@ -1,6 +1,6 @@
 # What dkim promises
 
-The rows are about version 0.2.1. *Proof*: AnTT checked the theorem that is named, for every input. [proof.md](proof.md) says what the
+The rows are about version 0.3.0. *Proof*: AnTT checked the theorem that is named, for every input. [proof.md](proof.md) says what the
 theorems say. Tests are in `tests/`; `cases.json` holds 218 mails by name, and `check.py` works out from the mail alone what may be said of each.
 
 Every proof has the form "if a signature holds, then ...". A program that refuses everything would keep them all. That good mail is taken is
@@ -85,3 +85,5 @@ a row of its own, held by tests.
 ## Rebuilding a release
 
 In a source checkout on Linux x86-64 with Bazelisk as bazel, Git, curl, zstd, GNU tar, gzip and a C toolchain, `tools/rebuild.sh vX.Y.Z` fetches the tag, checks the pinned Rattle compiler package, builds the program and compares the whole archive byte for byte with the download.
+
+Allow about half an hour and 9 GB free in `TMPDIR` for a rebuild. This estimate comes from one DKIM rebuild.

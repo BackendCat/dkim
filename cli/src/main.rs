@@ -6,7 +6,7 @@ const USAGE: &str = "\
 Says what the DKIM signatures of a mail cover, and what they don't.
 
   dkim-check --names MAIL | dig +noall +answer -f - > KEYS
-  dkim-check KEYS MAIL [--by DOMAIN] [--show] [--time SECONDS]
+  dkim-check KEYS MAIL [--by DOMAIN] [--show] [--time SECONDS] [--compare FIRST]
 
 --names MAIL    the DNS names of the keys that the mail needs
 KEYS            what dig printed, or lines of NAME, a space, and the TXT record
@@ -14,6 +14,7 @@ MAIL            the mail with all its fields, as a file, or - for the input
 --by DOMAIN     require this signing domain too. It must still match From
 --show          prints the signed text too. + stands before a line of the body
                 that the signature covers in part
+--compare FIRST compare with an earlier copy on standard error. Only MAIL is checked
 --time SECONDS  when the mail arrived, in Unix time. Without it: now
 
 Each signature gets a verdict. From must have one clear ASCII mailbox.
@@ -213,6 +214,46 @@ fn holds(out: &mut String, view: &View, show: bool) {
     }
 }
 
+// Compare the two forms of a body, including bytes beyond any l=.
+// Never try to recover the sender's message or use the first copy as evidence.
+fn compare(first: &[u8], received: &[u8]) -> Result<(), String> {
+    use std::collections::HashMap;
+    let (left, before) = dkim::split(first).map_err(|why| format!("can't compare the first copy ({})", why))?;
+    let Ok((right, after)) = dkim::split(received) else {
+        // The verifier reports an unreadable received copy.
+        return Ok(());
+    };
+    let mut out = String::from("Comparing copies only. The verdict checks the received copy alone.\n");
+    let mut fields = HashMap::new();
+    for (side, group) in [&left, &right].iter().enumerate() {
+        for (name, value) in group.iter() {
+            let entry = fields.entry(wire::name(name)).or_insert_with(|| [Vec::new(), Vec::new()]);
+            entry[side].push((name, value));
+        }
+    }
+    let mut changed: Vec<_> = fields.into_iter().filter(|(_, pair)| pair[0] != pair[1]).collect();
+    changed.sort_by(|a, b| a.0.cmp(&b.0));
+    for (name, pair) in changed.iter().take(20) {
+        let what = if pair[0].is_empty() { "added" } else if pair[1].is_empty() { "removed" } else { "changed" };
+        let label = escaped(&name[..name.len().min(64)]);
+        let _ = writeln!(out, "  {} {}{}", what, label, if name.len() > 64 { "..." } else { "" });
+    }
+    if changed.len() > 20 {
+        let _ = writeln!(out, "  {} more field names differ", changed.len() - 20);
+    }
+    for (kind, relaxed) in [("simple", false), ("relaxed", true)] {
+        let old = wire::body(&before, relaxed);
+        let new = wire::body(&after, relaxed);
+        if old == new {
+            let _ = writeln!(out, "  {} body unchanged", kind);
+        } else {
+            let offset = old.iter().zip(&new).take_while(|(a, b)| a == b).count();
+            let _ = writeln!(out, "  {} body first differs at byte {} ({} to {} bytes)", kind, offset, old.len(), new.len());
+        }
+    }
+    std::io::stderr().write_all(out.as_bytes()).map_err(|_| "can't write the comparison".to_string())
+}
+
 fn fails(out: &mut String, failure: &Failure) {
     let _ = write!(out, "FAILS field {}: ", failure.signature);
     if let (Some(domain), Some(selector)) = (&failure.domain, &failure.selector) {
@@ -259,6 +300,7 @@ fn print(out: &mut String) -> bool {
 fn run(args: &[String]) -> Result<(String, i32), String> {
     let mut names = false;
     let mut show = false;
+    let mut first = None;
     let mut now = None;
     let mut by: Option<String> = None;
     let mut files: Vec<&str> = Vec::new();
@@ -269,6 +311,13 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
             "--version" => return Ok((format!("dkim-check {}\n", VERSION), 0)),
             "--names" => names = true,
             "--show" => show = true,
+            "--compare" => {
+                at += 1;
+                if first.is_some() {
+                    return Err("give only one earlier copy".to_string());
+                }
+                first = Some(args.get(at).ok_or("--compare needs the earlier copy")?.as_str());
+            }
             "--time" => {
                 at += 1;
                 let text = args.get(at).ok_or("--time needs a number of seconds")?;
@@ -290,7 +339,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     }
 
     if names {
-        if files.len() != 1 {
+        if files.len() != 1 || first.is_some() {
             return Err("--names needs one MAIL".to_string());
         }
         let owners = dkim::owners(&mail(files[0])?).map_err(|why| why.to_string())?;
@@ -302,6 +351,9 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
         return Err("needs KEYS and MAIL. --help says more".to_string());
     }
 
+    if first == Some("-") && files.contains(&"-") {
+        return Err("only one file can come from standard input".to_string());
+    }
     let keys = String::from_utf8(read(files[0])?).map_err(|_| "KEYS is not text")?;
     let records = dkim::records(&keys)
         .map_err(|line| format!("line {} of KEYS is not a key record", line))?;
@@ -312,7 +364,10 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
             .map_err(|_| "the clock is before 1970. Use --time")?
             .as_secs(),
     };
-    let mail = mail(files[1])?;
+    let received = mail(files[1])?;
+    if let Some(name) = first {
+        compare(&mail(name)?, &received)?;
+    }
 
     let mut out = String::new();
     let mut whole = false;
@@ -322,7 +377,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     let mut counted = false;
     let mut unmatched = false;
     let mut written = true;
-    let result = dkim::verify(&mail, &records, now, |verdict| match verdict {
+    let result = dkim::verify(&received, &records, now, |verdict| match verdict {
         Verdict::Holds(view) => {
             if by.as_ref().is_none_or(|domain| domain == view.domain()) {
                 counted = true;
@@ -376,7 +431,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
 }
 
 const UNWRITTEN: &str = "can't write the verdict";
-const VERSION: &str = "0.2.1";
+const VERSION: &str = "0.3.0";
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

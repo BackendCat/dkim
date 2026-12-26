@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 - 2026-12-26
+
+`--compare FIRST` reports changed fields and differences between the
+two normalized bodies on standard error. Only the received copy counts.
+The library exports `dkim::split` for reading fields and body together.
+
 ## 0.2.1 - 2026-12-26
 
 The archive includes the documents linked from the README alongside the sample messages and public keys.

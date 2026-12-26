@@ -52,15 +52,15 @@ For x86-64 Linux. The last line checks the mail from above and gives the same an
 
 <!-- script -->
 ```sh
-curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.2.1/dkim-check-0.2.1-linux-x86_64.tar.gz{,.sha256}" &&
-  sha256sum -c dkim-check-0.2.1-linux-x86_64.tar.gz.sha256 &&
-  tar -xf dkim-check-0.2.1-linux-x86_64.tar.gz &&
-  cd dkim-check-0.2.1-linux-x86_64/examples &&
+curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.3.0/dkim-check-0.3.0-linux-x86_64.tar.gz{,.sha256}" &&
+  sha256sum -c dkim-check-0.3.0-linux-x86_64.tar.gz.sha256 &&
+  tar -xf dkim-check-0.3.0-linux-x86_64.tar.gz &&
+  cd dkim-check-0.3.0-linux-x86_64/examples &&
   ../dkim-check keys invoice.eml
 ```
 <!-- status 3 -->
 
-`sudo install ../dkim-check /usr/local/bin/` puts it on your path. Whether GitHub built the archive from this repository: `gh attestation verify dkim-check-0.2.1-linux-x86_64.tar.gz --repo BackendCat/dkim`, in the folder where you began. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build and prove it yourself.
+`sudo install ../dkim-check /usr/local/bin/` puts it on your path. Whether GitHub built the archive from this repository: `gh attestation verify dkim-check-0.3.0-linux-x86_64.tar.gz --repo BackendCat/dkim`, in the folder where you began. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build and prove it yourself.
 
 ## Use
 
@@ -72,6 +72,16 @@ dkim-check mail.keys mail.eml
 ```
 
 **Get the keys when the mail arrives, and keep `mail.keys` beside it.** Domains remove their keys, so a key fetched today can fail a real mail of last year. Some also publish old secret keys, and then a mail that fits one proves nothing. If a signature has an end date, `--time SECONDS` says when the mail arrived.
+
+If forwarding broke a signature, compare the received copy with the one before forwarding.
+
+```sh
+dkim-check mail.keys received.eml --compare original.eml
+```
+
+Standard error names changed fields and the first differing body byte, counting from zero, in each DKIM form.
+**Only received.eml is verified.** A difference may be in unsigned text.
+[What the comparison includes](docs/forwarding.md#compare-two-copies).
 
 In a script, say whose signature you want:
 

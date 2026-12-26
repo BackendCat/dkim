@@ -100,6 +100,7 @@ jobs:
           npm install --silent --prefix .cache/node mailauth@8.2.3
           export NODE_PATH=$PWD/.cache/node/node_modules
           python tests/readme.py "$program"
+          python tests/mail/compare.py "$program"
           python tests/mail/judges.py "$program" 5000
           python tests/mail/from_judges.py "$program" 20000
           python tests/mail/records.py "$program" 5000
