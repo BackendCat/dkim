@@ -5,7 +5,7 @@ from std.Bool use Bool, cond, false, true, not, ◌&&◌, ◌||◌
 from std.List use List, foldl, [], ◌++◌, ◌∷◌
 from std.Logic use ◌≢◌, ◌⊎◌
 from std.Option use some
-from std.Path use ◌≡◌
+from std.Path use refl, ◌≡◌
 
 abbrev pub wsp : ℕ → Bool
 wsp b = eqb b 32 || eqb b 9
@@ -90,3 +90,26 @@ add_name acc f = acc ++ [ name f.0 ]
 
 abbrev pub slots : List (Bytes × Bytes) → ℕ → List Bytes
 slots raw index = set (foldl add_name [] raw) index []
+
+-- RFC 6376, sections 3.4.3 and 3.4.4. Empty bodies and trailing whitespace.
+simple-empty : body false [] ≡ [ 13, 10 ]
+simple-empty = refl
+
+relaxed-empty : body true [] ≡ []
+relaxed-empty = refl
+
+relaxed-tail : body true [ 97, 9, 32, 98, 32, 13, 10, 13, 10 ] ≡ [ 97, 32, 98, 13, 10 ]
+relaxed-tail = refl
+
+-- The total length is canonical too. An extra empty line is invisible.
+extra-line : body false [ 97, 13, 10, 13, 10 ] ≡ body false [ 97, 13, 10 ]
+extra-line = refl
+
+-- RFC 6376 section 3.4.5, examples 1 and 2. Same body, different rules.
+relaxed-example : body true [ 32, 67, 32, 13, 10, 68, 32, 9, 32, 69, 13, 10, 13, 10, 13, 10 ]
+    ≡ [ 32, 67, 13, 10, 68, 32, 69, 13, 10 ]
+relaxed-example = refl
+
+simple-example : body false [ 32, 67, 32, 13, 10, 68, 32, 9, 32, 69, 13, 10, 13, 10, 13, 10 ]
+    ≡ [ 32, 67, 32, 13, 10, 68, 32, 9, 32, 69, 13, 10 ]
+simple-example = refl
