@@ -1,16 +1,18 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.syntax.crate.given use decode-given, lookup-given, ftext-given, wanted-given, decimal-given, tags-given, message-given, trim-given, split-given, pair-given, seen-given
+from native.List use length
+from Rattle.syntax.crate.given use decode-given, lookup-given, ftext-given, wanted-given, decimal-given, tags-given, borrowed-given, trim-given, split-given, pair-given, seen-given
 from Rattle.syntax.specs use symbol, lookup as find, ftext as accept, add_name, decimal_step, insert, empty, step, trim_byte, split_at, pair_byte, seen as has
 from std.List use foldl, []
 from std.Bool use false, true
 from Prim.Native.Nat use ◌≤◌
 from std.Path use ◌≡◌
 
-abbrev pub message {𝓁} : message-given {𝓁, _}
-message = record {
-  loop-b = λ now. foldl step (now.fields, now.key, now.value, now.body, now.mode, now.valid) now.b-iterator
+abbrev pub borrowed {𝓁} : borrowed-given {𝓁, _}
+borrowed = record {
+  loop-rest-measure = λ now. length now.rest;
+  loop-rest = λ now. foldl step (now.fields, now.key, now.value, [], now.mode, now.valid) now.rest.now
     ≡ foldl step empty now.raw.now;
 }
 

@@ -251,7 +251,7 @@ type Fields = Vec<(Vec<u8>, Vec<u8>)>;
 
 /// Split a CRLF message into raw fields and body, with the same limits as verification.
 /// These bytes have no authentication of their own.
-pub fn split(mail: &[u8]) -> Result<(Fields, Vec<u8>), Unreadable> {
+pub fn split(mail: &[u8]) -> Result<(Fields, &[u8]), Unreadable> {
     let mut lines = 0;
     let mut start = true;
     for &b in mail {
@@ -268,7 +268,7 @@ pub fn split(mail: &[u8]) -> Result<(Fields, Vec<u8>), Unreadable> {
     if lines > MOST_LINES {
         return Err(Unreadable::TooLong);
     }
-    match syntax::message(mail) {
+    match syntax::borrowed(mail) {
         Some(parts) => Ok(parts),
         None if mail.starts_with(b"From ") => Err(Unreadable::Mailbox),
         None if !wire::lines(mail) => Err(Unreadable::LineEnds),

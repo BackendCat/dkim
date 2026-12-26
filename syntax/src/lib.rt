@@ -7,20 +7,29 @@ ghost { from std.List use foldl };
 pub fn message(raw: &[u8]) -> Option<(Vec<(Vec<u8>, Vec<u8>)>, Vec<u8>)>
     ensures { result ≡ specs.message raw.now }
 {
+    let (fields, body) = borrowed(raw)?;
+    Some((fields, body.to_vec()))
+}
+
+/// Leave the body in the message while parsing or checking the fields.
+pub fn borrowed(raw: &[u8]) -> Option<(Vec<(Vec<u8>, Vec<u8>)>, &[u8])>
+    ensures bad { result ≡ None → specs.message raw.now ≡ None }
+    ensures ok { (p : _) → result ≡ Some p → specs.message raw.now ≡ Some (p.0, p.1.now) }
+{
     if !wire::lines(raw) {
         return None;
     }
     let mut fields = Vec::new();
     let mut key = Vec::new();
     let mut value = Vec::new();
-    let mut body = Vec::new();
+    let mut rest = raw;
     let mut mode = 0u8;
     let mut valid = true;
-    for &b in raw {
+    while let Some((&[b], after)) = rest.split_first_chunk::<1>() {
         if mode == 4 {
-            body.push(b);
-            continue;
+            break;
         }
+        rest = after;
         if b == 13 {
             continue;
         }
@@ -68,7 +77,7 @@ pub fn message(raw: &[u8]) -> Option<(Vec<(Vec<u8>, Vec<u8>)>, Vec<u8>)>
     } else if mode != 4 {
         return None;
     }
-    Some((fields, body))
+    Some((fields, rest))
 }
 
 fn space(b: u8) -> bool

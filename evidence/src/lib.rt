@@ -80,7 +80,7 @@ fn valid_ed(key: &[u8; 32], hash: &[u8; 32], signature: &[u8]) -> bool
 fn prepare(mail: &[u8], index: usize, now: usize, ed: bool) -> Result<(View, Vec<u8>), Refusal>
     ensures { (v : _) → result ≡ Ok v → specs.Covers mail.now index now ed v.0 v.1 }
 {
-    let Some((raw, input)) = syntax::message(mail) else { return Err(Refusal::Form); };
+    let Some((raw, input)) = syntax::borrowed(mail) else { return Err(Refusal::Form); };
     let names = wire::names(&raw);
     if index >= raw.len() || index >= names.len() || !same(&names[index], b"dkim-signature") {
         return Err(Refusal::Form);
@@ -97,7 +97,7 @@ fn prepare(mail: &[u8], index: usize, now: usize, ed: bool) -> Result<(View, Vec
     let tag = wire::field(&active.0, &blank, hc);
     let Some(fields) = wire::pick(&raw, hc, index, &wanted) else { return Err(Refusal::Form); };
     let Some(_) = author(&fields, &names) else { return Err(Refusal::NoFrom); };
-    let mut body = wire::body(&input, bc);
+    let mut body = wire::body(input, bc);
     let total = body.len();
     let count = match limit {
         Some(n) => n,
