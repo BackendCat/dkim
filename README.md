@@ -3,6 +3,11 @@
 Your invoice says the bank account has changed, but the email passed DKIM.
 `dkim-check` shows which headers and how much of the message the signature leaves unsigned.
 
+Use the Rattle library with `bazel_dep(name = "dkim")` and the
+[overrides and caller](docs/first-use.md). If a signature holds but `view.whole()` is false, flag the invoice.
+In that project, `bazel build //:check && "$PWD/bazel-bin/check"` prints `unsigned, no partial signature`.
+Check [what can change](docs/guarantees.md#using-another-release) before updating.
+
 The command uses a [Rattle](https://github.com/anthropics/rattle) library. For a valid signature, its proofs cover the signed text, unsigned fields and byte counts after DKIM normalizes the body.
 The proved decision can only turn a failure into success for one counted signature with full coverage, a strong key and the same domain as From.
 
