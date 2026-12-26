@@ -91,7 +91,9 @@ fn holds(out: &mut String, view: &View, show: bool) {
         if view.unsigned(i) {
             let entry = format!("{} ({})", escaped(name), i);
             if view.shown(i) {
-                let _ = writeln!(out, "  NOT SIGNED: {}", entry);
+                let twice = view.fields().iter().any(|(j, _)| &view.names()[*j] == name);
+                let more = if twice { ", added beside a signed one" } else { "" };
+                let _ = writeln!(out, "  NOT SIGNED: {}{}", entry, more);
             } else if matches!(
                 name.as_slice(),
                 b"content-type" | b"content-transfer-encoding" | b"mime-version"

@@ -1,4 +1,4 @@
--- Excerpt from hognose crypto. See ORIGIN.md.
+-- Changed from hognose's crypto package, under Apache-2.0: an excerpt. See ORIGIN.md.
 from RattleGenerated.Prelude use ThisTarget
 mod Lists ⦃this_target : ThisTarget⦄ where
 

@@ -1,4 +1,4 @@
--- Excerpt from hognose crypto. See ORIGIN.md.
+-- Changed from hognose's crypto package, under Apache-2.0: an excerpt. See ORIGIN.md.
 from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌, ◌^◌
 from RattleGenerated.Prelude use ltb
 from Rattle.core.specs.Numbers.Bits use big_endian, of_big_endian

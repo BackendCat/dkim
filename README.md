@@ -1,79 +1,188 @@
-# DKIM coverage
+# dkim
 
-A mail filter or archive can inspect what a domain signed. Each signature
-gets its own result. A passing view contains canonical bytes. Treat the
-rest of the mail as separate input.
+Checks the DKIM signatures of a mail and says what they do **not** cover, in [Rattle](https://github.com/anthropics/rattle): a terminal program and a library.<br>
+A signature can hold although somebody added to the mail. Then the usual answer "pass" is true and still misleads.
 
-## Command
+[![proved build](https://github.com/BackendCat/dkim/actions/workflows/proved.yml/badge.svg)](https://github.com/BackendCat/dkim/actions/workflows/proved.yml)
+[![Rattle at commit 3237c14](https://img.shields.io/badge/Rattle-3237c14-5cc8b8)](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56)
+[![platform: x86-64 Linux](https://img.shields.io/badge/platform-x86--64%20Linux-e9a93c)](#install)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Build the target `//cli:dkim-check`. Supply a file of joined TXT values
-and a receipt time in Unix seconds. Use one DNS owner, one tab and the
-record text per line. For example, this is the shape of a revoked key.
+> [!WARNING]
+> Nobody has audited this, and Rattle is a research preview.
 
-    test._domainkey.example.org	v=DKIM1; k=rsa; p=
+## Example
 
-Read the message from stdin in network form, with CRLF line endings.
+A shop signed this mail, up to "as always". Somebody else added the first line and the last two. The key of the shop still fits.
 
-    dkim-check records 1798253000 < message.eml
-    dkim-check records 1798253000 --show < message.eml
+```text
+Subject: Your invoice 1042 - NEW ACCOUNT
+From: Shop <billing@shop.example>
+To: ann@home.example
+Subject: Your invoice 1042
 
-Here a signature covers the bottom Subject and seven canonical body bytes.
+thank you for your order. Please pay 120.00 to account
+11-22-33, as always.
 
-    pass #1 d=example.org s=test a=rsa-sha256 body=7/12 unsigned-body=[7,12) testing=false
-    signature #1 b=excluded
-    signed #2 from
-    signed #3 subject
-    unsigned #0 subject
+PLEASE NOTE: our account is now 99-88-77. Do not use
+the old one.
+```
 
-Indices start at zero in wire order. A field includes all continuations.
-Signed lines follow h order. The active signature is separate. Its b value
-is excluded. `--show` adds the canonical fields, erased signature field
-and covered prefix. Backslash is doubled. Bytes outside printable ASCII
-use \xHH escapes. A signed z copy is diagnostic text in the signature.
-It gives no coverage to a field in the message.
+```text
+$ dkim-check keys invoice.eml
+PART field 1: signed by shop.example (key mail, RSA 2048 bits)
+  NOT SIGNED: subject (0), added beside a signed one
+  NOT SIGNED: the last 70 of 161 bytes of the body. Anybody can have added them
+  signed: from (2), to (3), subject (4), date (5), message-id (6)
+Compare 'signed by' with the address in From: anybody can sign with their own domain
+```
 
-Exit 0 means a signature verified, 1 means none verified, and 2 means
-usage or I/O trouble. Read each result. A test key has `testing=true`.
-Treat it like unsigned mail for authentication. Never combine two views
-or treat an exit code as a decision about the entire message.
+dkimpy 1.1.8 and mailauth 8.2.3 say `True` and `pass` for it. The mail is [in the repository](examples/invoice.eml), a bit shortened above. The numbers count the fields of the mail from 0.
 
-## Library
+## Use
 
-Use `dkim::verify(mail, records, now, emit)`. Records are pairs of strings
-for DNS owner and joined TXT. The caller chooses trusted answers and the
-time. No DNS request or clock read occurs. Missing or ambiguous records
-fail. The function emits a `Verdict` per signature and returns their count
-or a message syntax error. A failed signature carries an index and reason.
+The keys are in DNS. The program doesn't ask for them itself, `dig` does:
 
-On `Verdict::Pass(view)`, render `view.fields()` and `view.body()`.
-`view.signed_signature()` supplies the erased signature field. Field data
-omit their terminal CRLF. The header hash uses one CRLF after each selected
-field and none after the erased signature. `view.names()` gives names for
-all positions and `view.unsigned(i)` identifies every omitted field.
-The unsigned body range runs from `view.body().len()` to
-`view.canonical_length()`. Never apply these offsets to the input mail.
+```sh
+dkim-check --names mail.eml | dig +noall +answer -f - > mail.keys
+dkim-check mail.keys mail.eml
+```
 
-Relaxed whitespace, trailing empty lines and folds can disappear. Even
-a complete canonical body does not certify the original spelling or MIME
-interpretation. A prefix can stop inside a character or CRLF. Escape it as
-bytes. Check for a unique valid author before comparing that author's
-domain with `view.domain()` in a separate DMARC alignment step.
+**Get the keys when the mail arrives, and keep `mail.keys` beside it.** Domains change and remove their keys. A key fetched today can fail a real mail of last year, and a domain may publish an old secret key on purpose, so that a mail that fits it proves nothing any more. Don't fetch again over a file that you kept. For a mail with an end date, `--time SECONDS` says when it arrived.
 
-## Scope
+In a script, say whose signature you want:
 
-* [RFC 6376](https://www.rfc-editor.org/rfc/rfc6376) simple and relaxed
-  headers and bodies. An actual From must be selected. Extra fields are
-  reported, including a second From. The parser expects CRLF. It is
-  not a full RFC 5322 address or MIME validator.
-* [RFC 8463](https://www.rfc-editor.org/rfc/rfc8463) Ed25519-SHA256
-  using ratchet's strict verification. RSA-SHA256 uses passhash and an
-  [Apache-2.0 excerpt from hognose](third_party/hognose/ORIGIN.md).
-  RSA policy accepts 2048 through 4096 bits and odd 3 <= e < n.
-  [RFC 8301 section 3.2](https://www.rfc-editor.org/rfc/rfc8301#section-3.2)
-  also requires support for 1024-bit keys. This profile refuses them.
-  No SHA-1. The clock policy allows no skew. It accepts equality with x.
-* Bound work at the caller. The command buffers stdin. Frame scanning
-  repeats per candidate. Many tags or repeated header searches can cost
-  quadratic work. Reject an over-budget message as a unit.
-* See [design](docs/design.md), [proof scope](docs/proof.md) and
-  [test instructions](tests/README.md). No ARC, SPF or DMARC evaluation.
+```sh
+dkim-check --by shop.example mail.keys mail.eml > verdict.txt
+```
+
+| Status | Word | Meaning, for the best signature that counts |
+|---|---|---|
+| 0 | `WHOLE` | It covers the whole body and each From, Sender, Reply-To, To, Cc, Subject and Date. |
+| 4 | `WEAK` | The same, but with an RSA key of 1024 to 2047 bits. Much real mail has one. |
+| 3 | `PART` | It holds, but something that readers see is not signed. |
+| 5 | `FAILS` | Nothing holds, and a key is missing. Nothing is known then. |
+| 1 | `FAILS`, `NONE`, `UNSIGNED`, `UNREADABLE` | Nothing holds. |
+| 2 | | The call is wrong, or a file can't be read or written. |
+
+`--show` prints the signed text, without what was added.
+
+What you see for three normal mails, all in [examples](examples):
+
+| Mail | Verdict |
+|---|---|
+| A newsletter, sent by a company for the shop | `WHOLE` twice: by the company and by the shop. |
+| The same, forwarded by a server | `WHOLE` twice. The new Received field is listed as not signed. |
+| Forwarded by a person | A new mail by that person. The first signature is gone, and what they quote is their word. |
+| A post to a mailing list that adds a footer | `FAILS` for the author, since the text was changed, and `WHOLE` for the list. |
+
+**A signature is by a domain, not by a person.** For "this mail is really from them", the domain also has to fit the address in From, which is what DMARC checks, and nothing here does DMARC, SPF or ARC.
+
+## The library
+
+From [examples/signed_text](examples/signed_text/src/main.rs), which prints a mail only as far as a domain signed it:
+
+<!-- example: examples/signed_text/src/main.rs 6-27 -->
+```rust
+/// The signed body, if `domain` signed all that a reader sees.
+fn signed_text(mail: &[u8], keys: &str, domain: &str, now: u64) -> Result<Vec<u8>, String> {
+    let records = dkim::records(keys).map_err(|line| format!("line {} is no key record", line))?;
+    let mut text = Err(format!("no signature by {}", domain));
+    dkim::verify(&dkim::from_lf(mail), &records, now, |verdict| match verdict {
+        Verdict::Holds(view) if view.domain() == domain && text.is_err() => {
+            text = if !view.whole() {
+                Err("a part that readers see is not signed".to_string())
+            } else if view.weak() {
+                Err("the key is weak".to_string())
+            } else {
+                Ok(view.body().to_vec())
+            };
+        }
+        Verdict::Fails(failure) if failure.domain.as_deref() == Some(domain) && text.is_err() => {
+            text = Err(failure.reason.to_string());
+        }
+        _ => {}
+    })
+    .map_err(|why| why.to_string())?;
+    text
+}
+```
+
+`Verdict::Holds` has a `View`: `fields()` and `body()` are the text that was verified, `unsigned(i)` tells for each field of the mail whether it was left out. Show people this text, not the mail. It is in the canonical form of RFC 6376: runs of spaces and empty lines at the end can be gone.
+
+`now` is the time of arrival. The library never asks a clock or the network.
+
+## Install
+
+You need x86-64 Linux.
+
+```sh
+curl -LO https://github.com/BackendCat/dkim/releases/download/v0.1.0/dkim-check-0.1.0-linux-x86_64.tar.gz
+curl -LO https://github.com/BackendCat/dkim/releases/download/v0.1.0/dkim-check-0.1.0-linux-x86_64.tar.gz.sha256
+sha256sum -c dkim-check-0.1.0-linux-x86_64.tar.gz.sha256 && tar -xf dkim-check-0.1.0-linux-x86_64.tar.gz
+```
+
+Whether GitHub built it from this repository: `gh attestation verify dkim-check-0.1.0-linux-x86_64.tar.gz --repo BackendCat/dkim`.
+
+Or build and prove it: get [Bazelisk](https://bazel.build/install/bazelisk) as `bazel`, and Rattle at commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` in `.cache/upstream`, which [rattle-prebuilt](https://github.com/BackendCat/rattle-prebuilt) has built. Then `bazel build //cli:dkim-check` makes `bazel-bin/cli/dkim-check`.
+
+For the library, copy `.bazelversion` and `.bazelrc` from here, put `"@dkim//:dkim"` in your `deps`, and add this to your `MODULE.bazel`:
+
+```starlark
+bazel_dep(name = "dkim")
+git_override(
+    module_name = "dkim",
+    remote = "https://github.com/BackendCat/dkim.git",
+    tag = "v0.1.0",
+)
+
+bazel_dep(name = "passhash")
+git_override(
+    module_name = "passhash",
+    remote = "https://github.com/BackendCat/passhash.git",
+    tag = "v0.2.1",
+)
+
+bazel_dep(name = "ratchet")
+git_override(
+    module_name = "ratchet",
+    remote = "https://github.com/BackendCat/ratchet.git",
+    tag = "v0.3.0",
+)
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "/path/to/rattle/rattle",  # the rattle/ folder in the checkout
+)
+```
+
+## Guarantees
+
+In a build with proofs, AnTT checks that for every mail, key record and time:
+
+- **What a view shows was signed.** Its fields and its body are what the key of the record verified, taken from this mail by the rules of RFC 6376.
+- **Nothing is left out in silence.** `unsigned` is true for exactly the fields that are not signed, and the length of the whole body is right.
+- **`whole` is true only if** the whole body and each field that readers see are covered.
+
+These say what is true *if* a signature holds. That a good signature does hold is tested: 30,000 made-up mails, most of them damaged, against dkimpy and mailauth. The choice of the record, the reasons for a refusal and the terminal program are tested, not proved. [Each promise and what holds it](docs/guarantees.md).
+
+## Limits
+
+- **SHA-1 is refused,** as RFC 8301 demands, so many mails from before 2018 fail.
+- **Broken mails** are refused as a whole: a header line that isn't a field, or line ends of two kinds. A file with only LF is read.
+- **At most** 100 MB, 200,000 lines of header, 100 tags and 20 signatures that are checked in full. Such a mail took 12 seconds and 290 MB.
+- **An unsigned Content-Type** doesn't change the status, since many senders don't sign it. It gets its own line.
+
+**What else is there?** In Thunderbird take [DKIM Verifier](https://github.com/lieser/dkim_verifier), which warns of unsigned parts where you read. On a mail server take [OpenDKIM](https://github.com/trusteddomainproject/OpenDKIM), or [mailauth](https://github.com/postalsys/mailauth) and [mail-auth](https://github.com/stalwartlabs/mail-auth), which also do SPF, DMARC and ARC.
+
+## Documentation
+
+- [What it promises, and what it doesn't](docs/guarantees.md)
+- [What changed](CHANGELOG.md)
+- [How to report a hole](SECURITY.md)
+- [How to build, prove and test](CONTRIBUTING.md)
+
+## License
+
+MIT, see [LICENSE](LICENSE). The RSA arithmetic is from [hognose](https://github.com/gersh/hognose), under Apache-2.0: see [its origin](third_party/hognose/ORIGIN.md).

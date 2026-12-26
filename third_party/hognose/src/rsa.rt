@@ -1,4 +1,4 @@
-// Excerpt from hognose crypto. See ORIGIN.md.
+// Changed from hognose's crypto package, under Apache-2.0: an excerpt. See ORIGIN.md.
 ghost { use Rattle.crypto.specs.Rsa as spec };
 ghost { use Rattle.crypto.specs.Bignum as N };
 ghost { from Rattle.core.specs.Numbers.Bits use big_endian, of_big_endian };

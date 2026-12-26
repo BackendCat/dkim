@@ -1,19 +1,30 @@
-module(name = "dkim")
+"""What a DKIM signature covers, in Rattle."""
+
+module(
+    name = "dkim",
+    version = "0.1.0",
+)
 
 bazel_dep(name = "rattle")
-local_path_override(module_name = "rattle", path = ".cache/upstream/rattle")
+local_path_override(
+    module_name = "rattle",
+    path = ".cache/upstream/rattle",  # .bazelrc has this path too.
+)
+
 bazel_dep(name = "rules_shell", version = "0.8.0")
 
+# SHA-256.
 bazel_dep(name = "passhash")
 git_override(
     module_name = "passhash",
     remote = "https://github.com/BackendCat/passhash.git",
-    tag = "v0.2.0",
+    tag = "v0.2.1",
 )
 
+# Ed25519.
 bazel_dep(name = "ratchet")
 git_override(
     module_name = "ratchet",
     remote = "https://github.com/BackendCat/ratchet.git",
-    tag = "v0.2.0",
+    tag = "v0.3.0",
 )

@@ -1,5 +1,6 @@
 .cache/
-bazel-*
-MODULE.bazel.lock
+.scratch/
+/bazel-*
+/MODULE.bazel.lock
 __pycache__/
-tests/wycheproof/vectors.txt
+/tests/wycheproof/vectors.txt

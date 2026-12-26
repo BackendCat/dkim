@@ -1,4 +1,4 @@
--- Edited comment in hognose crypto. See ORIGIN.md.
+-- Changed from hognose's crypto package, under Apache-2.0: one comment. See ORIGIN.md.
 from RattleGenerated.Prelude use ThisTarget
 mod Bignum ⦃this_target : ThisTarget⦄ where
 -- The proofs of the big numbers.

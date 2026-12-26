@@ -107,7 +107,8 @@ def coverage(wire, text, keys):
         assert hashlib.sha256(body).digest() == base64.b64decode(tags[b"bh"])
         full = canonical_body(wire.partition(b"\r\n\r\n")[2], (modes + [b"simple"])[1])
         assert body == full[:len(body)] and len(body) == int(tags.get(b"l", len(full))) <= len(full)
-        seen = [f"  NOT SIGNED: {n.decode()} ({i})" for i, n in slots.items() if n in SHOWN]
+        twice = {names[i] for i, _ in chosen}
+        seen = [f"  NOT SIGNED: {n.decode()} ({i})" + ", added beside a signed one" * (n in twice) for i, n in slots.items() if n in SHOWN]
         if len(body) < len(full):
             seen.append(f"  NOT SIGNED: the last {len(full) - len(body)} of {len(full)} bytes of the body. Anybody can have added them")
         else:
@@ -205,6 +206,20 @@ def files(args, wire, keys, mail):
     assert run(keys, mail, *time).returncode == 2
 
 
+def names(binary):
+    """What --names prints goes to another program, so nothing of the mail may get into it."""
+    def ask(selectors):
+        fields = b"".join(b"DKIM-Signature: v=1; d=example.org; s=" + s + b"\r\n" for s in selectors)
+        run = subprocess.run([binary, "--names", "-"], input=fields + b"\r\nhi\r\n", capture_output=True, timeout=15)
+        return run.returncode, run.stdout.decode().splitlines()
+
+    bad = [b"$(id)", b"-f", b"a b", b"a\r\n b", b"@1.1.1.1", b"a/b", b"a\\b", b"", b"a..b", b"a'b", b"\xc3\xa4", b"a" * 64, b"a" * 60 + b"." + b"b" * 60 + b"." + b"c" * 60 + b"." + b"d" * 60]
+    assert ask(bad) == (1, []), ask(bad)
+    assert ask([b"S_1.x-y", b"s_1.X-y"]) == (0, ["s_1.x-y._domainkey.example.org TXT"])
+    status, lines = ask([b"s%d" % i for i in range(100)])
+    assert status == 0 and lines == [f"s{i}._domainkey.example.org TXT" for i in range(20)]
+
+
 def main():
     cases = json.loads(Path(sys.argv[2]).read_text())
     failures = []
@@ -215,6 +230,7 @@ def main():
             except AssertionError as error:
                 print(item["name"], str(error)[:400])
                 failures.append(item["name"])
+    names(sys.argv[1])
     print(len(cases), "cases,", len(failures), "failures", failures)
     return int(bool(failures))
 
