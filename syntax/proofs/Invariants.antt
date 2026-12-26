@@ -1,10 +1,11 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.syntax.crate.given use tags-given, message-given, trim-given, split-given, pair-given, seen-given
-from Rattle.syntax.specs use insert, empty, step, trim_byte, split_at, pair_byte, seen as has
+from Rattle.syntax.crate.given use decode-given, lookup-given, ftext-given, wanted-given, decimal-given, tags-given, message-given, trim-given, split-given, pair-given, seen-given
+from Rattle.syntax.specs use symbol, lookup as find, ftext as accept, add_name, decimal_step, insert, empty, step, trim_byte, split_at, pair_byte, seen as has
 from std.List use foldl, []
 from std.Bool use false, true
+from Prim.Native.Nat use ◌≤◌
 from std.Path use ◌≡◌
 
 abbrev pub message {𝓁} : message-given {𝓁, _}
@@ -39,4 +40,32 @@ abbrev pub tags {𝓁} : tags-given {𝓁, _}
 tags = record {
   loop-part = λ now. foldl (insert true) now.state now.part-iterator
     ≡ foldl (insert true) ([], [], true) now.parts;
+}
+
+abbrev pub lookup {𝓁} : lookup-given {𝓁, _}
+lookup = record {
+  loop-tag = λ now. find now.key.now now.tag-iterator ≡ find now.key.now now.tags.now;
+}
+
+abbrev pub ftext {𝓁} : ftext-given {𝓁, _}
+ftext = record {
+  loop-b = λ now. foldl accept now.ok now.b-iterator ≡ foldl accept true now.raw.now;
+}
+
+abbrev pub wanted {𝓁} : wanted-given {𝓁, _}
+wanted = record {
+  loop-part = λ now. foldl add_name (now.out, now.ok) now.part-iterator ≡ foldl add_name ([], true) now.parts;
+}
+
+abbrev pub decimal {𝓁} : decimal-given {𝓁, _}
+decimal = record {
+  loop-b = λ now. foldl decimal_step (now.value, now.ok) now.b-iterator ≡ foldl decimal_step (0, true) now.raw.now;
+}
+
+abbrev pub decode {𝓁} : decode-given {𝓁, _}
+decode = record {
+  loop-b = λ now. (now.phase ≤ 3) × (now.pending ≤ 63) ×
+    (2 ≤ now.phase → now.pending ≤ 15) × (3 ≤ now.phase → now.pending ≤ 3) ×
+    (foldl symbol (now.out, now.phase, now.pending, now.pad, now.ok) now.b-iterator
+      ≡ foldl symbol ([], 0, 0, 0, true) now.raw.now);
 }

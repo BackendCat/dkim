@@ -2,6 +2,8 @@
 #![targets("x86_64-linux")]
 #![total]
 
+ghost { from std.List use foldl };
+
 pub fn message(raw: &[u8]) -> Option<(Vec<(Vec<u8>, Vec<u8>)>, Vec<u8>)>
     ensures { result ≡ specs.message raw.now }
 {
@@ -181,4 +183,114 @@ pub fn tags(raw: &[u8]) -> Option<(Vec<(Vec<u8>, Vec<u8>)>, Vec<u8>)>
     } else {
         None
     }
+}
+
+pub fn lookup(key: &[u8], tags: &[(Vec<u8>, Vec<u8>)]) -> Option<Vec<u8>>
+    ensures { result ≡ specs.lookup key.now tags.now }
+{
+    for tag in tags {
+        if key == tag.0.as_slice() {
+            return Some(tag.1.as_slice().to_vec());
+        }
+    }
+    None
+}
+
+fn ftext(raw: &[u8]) -> bool
+    ensures { result ≡ foldl specs.ftext true raw.now }
+{
+    let mut ok = true;
+    for &b in raw {
+        ok = ok && b >= 33 && b <= 126 && b != 58;
+    }
+    ok
+}
+
+pub fn wanted(raw: &[u8]) -> Option<Vec<Vec<u8>>>
+    ensures { result ≡ specs.wanted raw.now }
+{
+    let (mut parts, tail) = split(raw, 58);
+    parts.push(tail);
+    let mut out = Vec::new();
+    let mut ok = true;
+    for part in &parts {
+        let key = trim(part);
+        ok = ok && key.len() != 0 && ftext(&key);
+        out.push(wire::name(&key));
+    }
+    if ok { Some(out) } else { None }
+}
+
+pub fn decimal(raw: &[u8], digits: usize) -> Option<usize>
+    ensures { result ≡ specs.decimal raw.now digits }
+{
+    let mut value = 0usize;
+    let mut ok = true;
+    for &b in raw {
+        if b < 48 || b > 57 || value > 1844674407370955161 ||
+            (value == 1844674407370955161 && b > 53) {
+            ok = false;
+        } else {
+            value = value * 10 + (b - 48) as usize;
+        }
+    }
+    if ok && raw.len() != 0 && raw.len() <= digits { Some(value) } else { None }
+}
+
+fn digit(b: u8) -> u8
+    ensures { result ≡ specs.digit b }
+{
+    if b >= 65 && b <= 90 {
+        b - 65
+    } else if b >= 97 && b <= 122 {
+        b - 97 + 26
+    } else if b >= 48 && b <= 57 {
+        b - 48 + 52
+    } else if b == 43 {
+        62
+    } else if b == 47 {
+        63
+    } else {
+        64
+    }
+}
+
+pub fn decode(raw: &[u8]) -> Option<Vec<u8>>
+    ensures { result ≡ specs.decode raw.now }
+{
+    let mut out = Vec::new();
+    let mut phase = 0u8;
+    let mut pending = 0u8;
+    let mut pad = 0u8;
+    let mut ok = true;
+    for &b in raw {
+        if space(b) {
+            continue;
+        }
+        if b == 61 && pad <= 1 {
+            pad += 1;
+            continue;
+        }
+        let d = digit(b);
+        if pad != 0 || d > 63 {
+            ok = false;
+        } else if phase == 0 {
+            phase = 1;
+            pending = d;
+        } else if phase == 1 {
+            out.push(pending * 4 + d / 16);
+            phase = 2;
+            pending = d % 16;
+        } else if phase == 2 {
+            out.push(pending * 16 + d / 4);
+            phase = 3;
+            pending = d % 4;
+        } else {
+            out.push(pending * 64 + d);
+            phase = 0;
+            pending = 0;
+        }
+    }
+    let padding = pad == 0 || (phase == 2 && pad == 2) || (phase == 3 && pad == 1);
+    if ok && padding && pending == 0 && phase != 1 { Some(out) } else { None }
 }

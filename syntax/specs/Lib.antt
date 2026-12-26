@@ -1,6 +1,6 @@
-from Prim.Native.Nat use ℕ, ◌+◌
+from Prim.Native.Nat use ℕ, ◌+◌, ◌%◌, ◌/◌, ◌-◌, ◌*◌
 from Rattle.core.specs.Traits.Cmp use list_eq, is_eq, nat_cmp
-from Rattle.wire.specs use Bytes, lines, wsp, tag_name
+from Rattle.wire.specs use name, Bytes, lines, wsp, tag_name
 from native.Bool use eqb, leb
 from native.List use length, take
 from std.Bool use Bool, cond, false, true, not, ◌&&◌, ◌||◌
@@ -108,3 +108,62 @@ tags raw =
   let s = foldl (insert true) ([], [], true) parts.0 in
   let t = cond (eqb (length (trim parts.1)) 0) (s.0, s.1 ++ parts.1, s.2) (insert false s parts.1) in
   cond (t.2 && not (eqb (length t.0) 0)) (some (t.0, t.1)) none
+
+abbrev pub lookup : Bytes → Headers → Option Bytes
+lookup key [] = none
+lookup key (f ∷ fs) = cond (equal key f.0) (some f.1) (lookup key fs)
+
+-- RFC 6376 section 3.5. A name in h has no internal whitespace.
+abbrev pub ftext : Bool → ℕ → Bool
+ftext ok b = ok && leb 33 b && leb b 126 && not (eqb b 58)
+
+abbrev pub add_name : List Bytes × Bool → Bytes → List Bytes × Bool
+add_name s part =
+  let key = trim part in
+  (s.0 ++ [ name key ], s.1 && not (eqb (length key) 0) && foldl ftext true key)
+
+abbrev pub wanted : Bytes → Option (List Bytes)
+wanted raw =
+  let parts = split 58 raw in
+  let s = foldl add_name ([], true) (parts.0 ++ [ parts.1 ]) in
+  cond s.1 (some s.0) none
+
+-- Decimal overflow at the machine word boundary is a refusal.
+abbrev pub decimal_step : ℕ × Bool → ℕ → ℕ × Bool
+decimal_step s b =
+  let good = leb 48 b && leb b 57 && leb s.0 1844674407370955161 &&
+    not (eqb s.0 1844674407370955161 && not (leb b 53)) in
+  cond good (s.0 * 10 + (b - 48), s.1) (s.0, false)
+
+abbrev pub decimal : Bytes → ℕ → Option ℕ
+decimal raw digits =
+  let s = foldl decimal_step (0, true) raw in
+  cond (s.1 && not (eqb (length raw) 0) && leb (length raw) digits) (some s.0) none
+
+-- RFC 4648 section 4 with DKIM whitespace. A digit outside the alphabet
+-- returns 64. Keep part of a byte until the following sextet arrives.
+abbrev pub digit : ℕ → ℕ
+digit b = cond (leb 65 b && leb b 90) (b - 65)
+  (cond (leb 97 b && leb b 122) (b - 97 + 26)
+    (cond (leb 48 b && leb b 57) (b - 48 + 52)
+      (cond (eqb b 43) 62 (cond (eqb b 47) 63 64))))
+
+abbrev pub Decoding : Type 0
+Decoding = Bytes × ℕ × ℕ × ℕ × Bool
+
+abbrev pub sextet : Decoding → ℕ → Decoding
+sextet s d = cond (eqb s.1 0) (s.0, 1, d, s.3, s.4)
+  (cond (eqb s.1 1) (s.0 ++ [ s.2 * 4 + d / 16 ], 2, d % 16, s.3, s.4)
+    (cond (eqb s.1 2) (s.0 ++ [ s.2 * 16 + d / 4 ], 3, d % 4, s.3, s.4)
+      (s.0 ++ [ s.2 * 64 + d ], 0, 0, s.3, s.4)))
+
+abbrev pub symbol : Decoding → ℕ → Decoding
+symbol s b = cond (space b) s
+  (cond (eqb b 61 && leb s.3 1) (s.0, s.1, s.2, s.3 + 1, s.4)
+    (cond (eqb s.3 0 && leb (digit b) 63) (sextet s (digit b)) (s.0, s.1, s.2, s.3, false)))
+
+abbrev pub decode : Bytes → Option Bytes
+decode raw =
+  let s = foldl symbol ([], 0, 0, 0, true) raw in
+  let padding = eqb s.3 0 || (eqb s.1 2 && eqb s.3 2) || (eqb s.1 3 && eqb s.3 1) in
+  cond (s.4 && padding && eqb s.2 0 && not (eqb s.1 1)) (some s.0) none
