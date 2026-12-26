@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 - 2026-12-26
+
+- Add optional unproved archives for Apple silicon, Intel Macs, ARM64 Linux
+  and older x86-64 Linux processors. See [installation](docs/portable.md).
+- The proved x86-64 Linux archive ships independently.
+
 ## 0.3.0 - 2026-12-26
 
 `--compare FIRST` reports changed fields and differences between the

@@ -8,7 +8,7 @@ The proved decision can only turn a failure into success for one counted signatu
 
 [![proved build](https://github.com/BackendCat/dkim/actions/workflows/proved.yml/badge.svg)](https://github.com/BackendCat/dkim/actions/workflows/proved.yml)
 [![Rattle at commit 3237c14](https://img.shields.io/badge/Rattle-3237c14-5cc8b8)](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56)
-[![platform: x86-64 Linux](https://img.shields.io/badge/platform-x86--64%20Linux-e9a93c)](#install)
+[![Linux and macOS](https://img.shields.io/badge/platform-Linux%20%7C%20macOS-e9a93c)](#install)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 > [!WARNING]
@@ -48,6 +48,12 @@ the old one.
 dkimpy 1.1.8 says `True` for it, and mailauth 8.2.3 says `pass`, with the number of signed bytes beside it.
 
 ## Install
+
+The proved build is for x86-64 Linux with AVX2.
+[Mac, ARM Linux and older PCs](docs/portable.md) have optional `-unproved` downloads.
+Unproved means this build lacks Rattle's compiler proof.
+
+### Proved build
 
 For x86-64 Linux. The last line checks the mail from above and gives the same answer:
 
