@@ -38,7 +38,7 @@ tools/licenses.sh "$PASSHASH" "$RATCHET" > "$out/$name/LICENSES-OF-OTHERS.txt"
 # Only tracked documents, linked files and example inputs belong in the archive.
 git -c tar.umask=0022 archive HEAD -- \
   LICENSE README.md CHANGELOG.md docs CONTRIBUTING.md SECURITY.md examples/keys 'examples/*.eml' \
-  examples/signed_text/src/main.rs third_party/hognose/ORIGIN.md evidence/proofs/Lib.antt \
+  examples/signed_text/src/main.rs third_party/hognose/ORIGIN.md third_party/hognose/LICENSE-APACHE evidence/proofs/Lib.antt \
   evidence/specs/Lib.antt evidence/src/lib.rt tests/mail/from_judges.py | tar -xf - -C "$out/$name"
 
 committed=$(git log -1 --format=%ct)
