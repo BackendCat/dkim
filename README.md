@@ -58,7 +58,7 @@ The proved build is for x86-64 Linux with AVX2.
 [Mac, ARM Linux and older PCs](docs/portable.md) have optional `-unproved` downloads.
 Unproved means this build lacks Rattle's compiler proof.
 For these files set `file` as in [Download and check](docs/portable.md#download-and-check), then run
-`gh attestation verify "$file" --repo BackendCat/dkim --source-ref refs/tags/v0.3.1 --signer-workflow BackendCat/dkim/.github/workflows/unproved.yml`.
+`gh attestation verify "$file" --repo BackendCat/dkim --source-ref refs/tags/v0.3.2 --signer-workflow BackendCat/dkim/.github/workflows/unproved.yml`.
 
 ### Proved build
 
@@ -66,20 +66,20 @@ For x86-64 Linux. The last line checks the mail from above and gives the same an
 
 <!-- script -->
 ```sh
-curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.3.1/dkim-check-0.3.1-linux-x86_64.tar.gz{,.sha256}" &&
-  sha256sum -c dkim-check-0.3.1-linux-x86_64.tar.gz.sha256 &&
-  tar -xf dkim-check-0.3.1-linux-x86_64.tar.gz &&
-  cd dkim-check-0.3.1-linux-x86_64/examples &&
+curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.3.2/dkim-check-0.3.2-linux-x86_64.tar.gz{,.sha256}" &&
+  sha256sum -c dkim-check-0.3.2-linux-x86_64.tar.gz.sha256 &&
+  tar -xf dkim-check-0.3.2-linux-x86_64.tar.gz &&
+  cd dkim-check-0.3.2-linux-x86_64/examples &&
   ../dkim-check keys invoice.eml
 ```
 <!-- status 3 -->
 
-`sudo install ../dkim-check /usr/local/bin/` puts it on your path. Whether GitHub built the archive from this repository: `gh attestation verify dkim-check-0.3.1-linux-x86_64.tar.gz --repo BackendCat/dkim`, in the folder where you began. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build and prove it yourself.
+`sudo install ../dkim-check /usr/local/bin/` puts it on your path. Whether GitHub built the archive from this repository: `gh attestation verify dkim-check-0.3.2-linux-x86_64.tar.gz --repo BackendCat/dkim`, in the folder where you began. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build and prove it yourself.
 
 ## Use
 
 You need the mail as it arrived, with all its header fields: most mail programs have "Save as" or "Show original" for it. Save it as `mail.eml` in a new folder. Use `dig` with a trusted DNS resolver.
-In Bash, this checks the message only if the lookup command succeeds. It keeps existing keys and leaves no new `mail.keys` if the lookup fails.
+In Bash, this checks the message only if the lookup succeeds and prints an answer. It keeps existing keys and leaves no new `mail.keys` if the lookup fails or prints nothing.
 
 ```sh
 (
@@ -87,13 +87,14 @@ In Bash, this checks the message only if the lookup command succeeds. It keeps e
   tmp=$(mktemp ./mail.keys.XXXXXXXX) || exit 1
   trap 'rm -f "$tmp"' EXIT
   dkim-check --names mail.eml | dig +noall +answer -f - > "$tmp" &&
+    test -s "$tmp" &&
     ln -T "$tmp" mail.keys
 ) &&
 dkim-check mail.keys mail.eml
 ```
 
 `--names` only lists DNS names. Status 0 means it found names. It does not verify the message.
-This checkout rejects `--by`, `--time` and `--show` with `--names` (status 2). Use them in the check with the saved keys.
+`dkim-check` rejects `--by`, `--time` and `--show` with `--names` (status 2). Use them in the check with the saved keys.
 
 **Get the keys when the mail arrives, and keep `mail.keys` beside it.** Domains remove their keys, so a key fetched today can fail a real mail of last year. Some domains even publish old secret keys. Anyone can then sign new mail with those keys. The program checks dates against the clock now. Use `--time SECONDS` for a known arrival time in Unix seconds.
 
@@ -110,7 +111,7 @@ Standard error names changed fields and the first differing body byte, counting 
 In a script, give the signing domain you expect and check the exit status.
 The program prints every signature, even when `--by` excludes it. A printed `WHOLE` alone can mislead.
 
-In 0.3.1 the last valid `--by` or `--time` wins. In this checkout, conflicting values give status 2 before any file is read.
+In 0.3.1 the last valid `--by` or `--time` wins. In 0.3.2, conflicting values give status 2 before any file is read.
 Repeats are allowed for the same domain (ignoring ASCII case and one final dot) or the same Unix second.
 If your script used the last value, pass only that value for each option.
 

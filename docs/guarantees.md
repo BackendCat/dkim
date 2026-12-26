@@ -1,6 +1,6 @@
 # What dkim promises
 
-The rows are about version 0.3.0. *Proof*: AnTT checked the theorem that is named, for every input. [proof.md](proof.md) says what the
+The rows are about version 0.3.2. *Proof*: AnTT checked the theorem that is named, for every input. [proof.md](proof.md) says what the
 theorems say. Tests are in `tests/`; `cases.json` holds 218 mails by name, and `check.py` works out from the mail alone what may be said of each.
 
 The signature proofs have the form "if a signature holds, then ...". A program that refuses everything would keep them all. That good mail is taken is
@@ -28,7 +28,7 @@ A step introduces 0 exactly when a counted signature holds, covers
 the whole, has the same domain and is strong. A wrong input domain
 or an incorrect starting status can still produce a false yes.
 
-In 0.3.1 the last valid `--by` or `--time` wins. In this checkout, repeating
+In 0.3.1 the last valid `--by` or `--time` wins. In 0.3.2, repeating
 either option with a different value gives status 2 before any file is read.
 Times are compared as Unix seconds.
 Domains are compared after removing one final dot and folding ASCII case.
@@ -121,7 +121,7 @@ Allow about half an hour and 9 GB free in `TMPDIR` for a rebuild. This estimate 
 
 ## Using another release
 
-The [caller](first-use.md) pins v0.3.0. Within 0.x, public types, error cases
+The [caller](first-use.md) pins v0.3.2. Within 0.x, public types, error cases
 and proof imports may change between minor releases. Rebuild the caller
 and its proofs before upgrading. Check any file compatibility promises
 separately.

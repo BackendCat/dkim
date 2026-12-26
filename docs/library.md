@@ -55,7 +55,7 @@ bazel_dep(name = "dkim")
 git_override(
     module_name = "dkim",
     remote = "https://github.com/BackendCat/dkim.git",
-    tag = "v0.3.0",
+    tag = "v0.3.2",
 )
 
 bazel_dep(name = "passhash")

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.2 - 2026-12-26
 
 Conflicting `--by` or `--time` values give status 2 before any file is read.
 Repeats still work for the same domain (ignoring ASCII case and one final
@@ -10,6 +10,9 @@ pass only that value for each option.
 `--names` now gives status 2 with `--by`, `--time` or `--show`. Use these
 options when checking the message with saved keys. A successful `--names`
 call only means that it found names.
+
+The Bash example now saves `mail.keys` only after a successful lookup
+with output. Replace the old pipeline in scripts that use it.
 
 ## 0.3.1 - 2026-12-26
 
