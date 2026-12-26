@@ -107,11 +107,13 @@ In 0.3.1 the last valid `--by` or `--time` wins. In 0.3.2, conflicting values gi
 Repeats are allowed for the same domain (ignoring ASCII case and one final dot) or the same Unix second.
 If your script relied on this, pass only the last value for each option.
 
-Use a fresh filename each time. In Bash, `set -C` stops `>` from overwriting a regular file before the check.
+Use a fresh name. In Bash, `set -C` refuses to overwrite a regular file (status 1, no check).
 
 ```sh
+(
 set -C
 dkim-check --by shop.example mail.keys mail.eml > verdict.txt
+)
 ```
 
 | Status | Word | Meaning, for the best signature that counts |
