@@ -1,9 +1,9 @@
-//! Prints the body of a mail, but only the part that DOMAIN signed: signed_text KEYS MAIL DOMAIN
+//! Prints the covered body for an aligned signing domain. Usage is signed_text KEYS MAIL DOMAIN.
 
 use dkim::Verdict;
 use std::io::Write;
 
-/// The signed body, if `domain` signed all that a reader sees.
+/// Require full coverage, a strong key and the expected From domain.
 fn signed_text(mail: &[u8], keys: &str, domain: &str, now: u64) -> Result<Vec<u8>, String> {
     let records = dkim::records(keys).map_err(|line| format!("line {} is no key record", line))?;
     let mut text = Err(format!("no signature by {}", domain));
@@ -11,6 +11,8 @@ fn signed_text(mail: &[u8], keys: &str, domain: &str, now: u64) -> Result<Vec<u8
         Verdict::Holds(view) if view.domain() == domain && text.is_err() => {
             text = if !view.whole() {
                 Err("a part that readers see is not signed".to_string())
+            } else if !view.author().is_some_and(|author| author.aligned) {
+                Err("no clear match with From".to_string())
             } else if view.weak() {
                 Err("the key is weak".to_string())
             } else {
