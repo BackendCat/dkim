@@ -37,18 +37,18 @@ PART field 1: signed by shop.example (key mail, RSA 2048 bits)
 Compare 'signed by' with the address in From: anybody can sign with their own domain
 ```
 
-dkimpy 1.1.8 and mailauth 8.2.3 say `True` and `pass` for it. The mail is [in the repository](examples/invoice.eml), a bit shortened above. The numbers count the fields of the mail from 0.
+dkimpy 1.1.8 says `True` for it, and mailauth 8.2.3 says `pass`, with the number of signed bytes beside it. The mail is [in the repository](examples/invoice.eml), a bit shortened above. The numbers count the fields of the mail from 0.
 
 ## Use
 
-The keys are in DNS. The program doesn't ask for them itself, `dig` does:
+You need the mail as it arrived, with all its header fields: most mail programs have "Save as" or "Show original" for it. A copy that somebody forwarded to you won't do. The keys are in DNS, and `dig` fetches them:
 
 ```sh
 dkim-check --names mail.eml | dig +noall +answer -f - > mail.keys
 dkim-check mail.keys mail.eml
 ```
 
-**Get the keys when the mail arrives, and keep `mail.keys` beside it.** Domains change and remove their keys. A key fetched today can fail a real mail of last year, and a domain may publish an old secret key on purpose, so that a mail that fits it proves nothing any more. Don't fetch again over a file that you kept. For a mail with an end date, `--time SECONDS` says when it arrived.
+**Get the keys when the mail arrives, and keep `mail.keys` beside it.** Domains change and remove their keys, so a key fetched today can fail a real mail of last year: Gmail's key `20230601` was gone on 2026-12-26. Some domains also publish old secret keys, and then a mail that fits one proves nothing. Never fetch again over a file that you kept. If a signature has an end date, `--time SECONDS` says when the mail arrived.
 
 In a script, say whose signature you want:
 
@@ -169,7 +169,7 @@ These say what is true *if* a signature holds. That a good signature does hold i
 
 ## Limits
 
-- **SHA-1 is refused,** as RFC 8301 demands, so many mails from before 2018 fail.
+- **SHA-1 is refused,** as RFC 8301 has demanded since 2018, so older mail often fails.
 - **Broken mails** are refused as a whole: a header line that isn't a field, or line ends of two kinds. A file with only LF is read.
 - **At most** 100 MB, 200,000 lines of header, 100 tags and 20 signatures that are checked in full. Such a mail took 12 seconds and 290 MB.
 - **An unsigned Content-Type** doesn't change the status, since many senders don't sign it. It gets its own line.

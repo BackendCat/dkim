@@ -53,7 +53,7 @@ a row of its own, held by tests.
 | What has to hold | Held by | Where |
 |---|---|---|
 | Two signatures are never added up: a status speaks of one signature | the code: each is judged alone; tests with two | `mixed`, `rfc8463` |
-| A file of keys that lost lines, or a `dig` that found no server, never makes a signature hold. The status is then 5 | tests with an empty file; tried by hand with `dig` without a server | `check.py: files` |
+| A file of keys that lost lines, or a `dig` that found no server, never makes a signature hold. The status is then 5 | tests with an empty file, and once by hand with `dig` and no server | `check.py: files` |
 | A verdict that can't be written is status 2, not 0 | tests | `check.py: files` |
 
 ## What we rely on
