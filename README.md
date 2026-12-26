@@ -61,7 +61,7 @@ On x86-64-v3 Linux the last line checks the mail above and gives the same answer
 curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.4.0/dkim-check-0.4.0-linux-x86_64.tar.gz{,.sha256}" &&
   sha256sum -c dkim-check-0.4.0-linux-x86_64.tar.gz.sha256 &&
   tar -xf dkim-check-0.4.0-linux-x86_64.tar.gz &&
-  cd dkim-check-0.4.0-linux-x86_64/examples &&
+  cd ./dkim-check-0.4.0-linux-x86_64/examples &&
   ../dkim-check keys invoice.eml
 ```
 <!-- status 3 -->

@@ -32,7 +32,7 @@ curl -fLO "$url/$file" &&
     --source-ref refs/tags/v0.4.0 \
     --signer-workflow BackendCat/dkim/.github/workflows/unproved.yml &&
   tar -xzf "$file" &&
-  cd "$name" &&
+  cd "./$name" &&
   ./dkim-check --version
 ```
 
@@ -53,7 +53,7 @@ or malware, stop.
 From the extracted folder run
 
 ```sh
-cd examples && ../dkim-check keys invoice.eml
+cd ./examples && ../dkim-check keys invoice.eml
 ```
 
 The signature covers only part of the body. Exit 3 warns that content
