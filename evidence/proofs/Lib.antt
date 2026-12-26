@@ -8,13 +8,13 @@ from Rattle.evidence.crate.needs use rsa_view-returns-goal, ed_view-returns-goal
 pub ruleset default_tactic = (with_lists, append_assoc, append-nil)
 
 pub ed_view-returns {𝓁} : ed_view-returns-goal {𝓁}
-ed_view-returns known v returned = (known.in_ok-view.field-0.1, grind, grind)
+ed_view-returns known v returned = (known.in_ok-view.field-0.1, grind, grind, grind)
 
 pub prepare-returns {𝓁} : prepare-returns-goal {𝓁}
 prepare-returns known v returned =
   (known.in_ok-raw.field-0.0, known.in_ok-raw.field-0.1, known.element-value-2.value,
    known.in_ok-wanted.field-0, (grind, grind, grind, grind, grind, grind, grind,
-   (known.in_ok-author.field-0, grind, grind), grind, grind, grind, grind, grind))
+   (known.in_ok-author.field-0, grind, grind), grind, grind, grind, grind, grind, grind, grind))
 
 pub rsa_view-returns {𝓁} : rsa_view-returns-goal {𝓁}
-rsa_view-returns known v returned = (known.in_ok-view.field-0.1, grind, grind)
+rsa_view-returns known v returned = (known.in_ok-view.field-0.1, grind, grind, grind)

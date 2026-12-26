@@ -186,7 +186,7 @@ limit none = some none
 limit (some raw) = length_tag (decimal raw 76)
 
 abbrev pub Params : Type 0
-Params = List Bytes × Bool × Bool × Option ℕ × Bytes × Bytes × Bytes
+Params = List Bytes × Bool × Bool × Option ℕ × Bytes × Bytes × Bytes × Bytes × Bytes
 
 abbrev pub timestamp : Option Bytes → Option (Option ℕ)
 timestamp none = some none
@@ -210,8 +210,20 @@ Parsed raw ed now p =
   (tags raw ≡ some (ts, p.4)) × Timely ts now ×
   (lookup [ 118 ] ts ≡ some [ 49 ]) ×
   (lookup [ 97 ] ts ≡ some (cond ed [ 101, 100, 50, 53, 53, 49, 57, 45, 115, 104, 97, 50, 53, 54 ] [ 114, 115, 97, 45, 115, 104, 97, 50, 53, 54 ])) ×
+  (lookup [ 100 ] ts ≡ some p.7) × (lookup [ 115 ] ts ≡ some p.8) ×
   (lookup [ 104 ] ts ≡ some h) × (wanted h ≡ some p.0) ×
   (modes (lookup [ 99 ] ts) ≡ some (p.1, p.2)) ×
   (limit (lookup [ 108 ] ts) ≡ some p.3) ×
   (lookup [ 98, 104 ] ts ≡ some bh) × (decode bh ≡ some p.5) ×
   (lookup [ 98 ] ts ≡ some b) × (decode b ≡ some p.6)
+
+-- Extract p from a tag list with a matching key type. RSA is the default.
+abbrev pub kind : Option Bytes → Bool → Bool
+kind none ed = not ed
+kind (some k) ed = cond ed (equal k [ 101, 100, 50, 53, 53, 49, 57 ]) (equal k [ 114, 115, 97 ])
+
+abbrev pub Public : Bytes → Bool → Bytes → Type 0
+Public txt ed key =
+  (ts : Headers) × (blank p : Bytes) ×
+  (tags txt ≡ some (ts, blank)) × (kind (lookup [ 107 ] ts) ed ≡ true) ×
+  (lookup [ 112 ] ts ≡ some p) × (decode p ≡ some key)

@@ -346,7 +346,7 @@ fn timely(ts: &[(Vec<u8>, Vec<u8>)], now: usize) -> bool
     }
 }
 
-type Params = (Vec<Vec<u8>>, bool, bool, Option<usize>, Vec<u8>, Vec<u8>, Vec<u8>);
+type Params = (Vec<Vec<u8>>, bool, bool, Option<usize>, Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>);
 
 pub fn parameters(raw: &[u8], ed: bool, now: usize) -> Option<Params>
     ensures { (p : _) → result ≡ Some p → specs.Parsed raw.now ed now p }
@@ -368,5 +368,26 @@ pub fn parameters(raw: &[u8], ed: bool, now: usize) -> Option<Params>
     let count = limit(lookup(b"l", &ts))?;
     let digest = decode(&lookup(b"bh", &ts)?)?;
     let signature = decode(&lookup(b"b", &ts)?)?;
-    Some((names, hc, bc, count, blank, digest, signature))
+    let domain = lookup(b"d", &ts)?;
+    let selector = lookup(b"s", &ts)?;
+    Some((names, hc, bc, count, blank, digest, signature, domain, selector))
+}
+
+fn kind(value: Option<Vec<u8>>, ed: bool) -> bool
+    ensures { result ≡ specs.kind value ed }
+{
+    match value {
+        None => !ed,
+        Some(k) => if ed { k.as_slice() == b"ed25519" } else { k.as_slice() == b"rsa" },
+    }
+}
+
+pub fn public_key(txt: &[u8], ed: bool) -> Option<Vec<u8>>
+    ensures { (key : _) → result ≡ Some key → specs.Public txt.now ed key }
+{
+    let (ts, _) = tags(txt)?;
+    if !kind(lookup(b"k", &ts), ed) {
+        return None;
+    }
+    decode(&lookup(b"p", &ts)?)
 }

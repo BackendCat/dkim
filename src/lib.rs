@@ -111,12 +111,16 @@ fn check(
     }
     parse::optional(&tags)?;
     let child = subdomain(tags.get(b"i"), &domain)?;
-    let (key, testing) = key::record(lookup(records, &owner)?, algorithm, child)?;
-    let (selected, tag, body, total, names) = match key {
-        Key::Rsa(n, e) => evidence::rsa_view(raw, index, now, &n, &e),
-        Key::Ed(k) => evidence::ed_view(raw, index, now, &k),
+    let txt = lookup(records, &owner)?;
+    let (key, testing) = key::record(txt, algorithm, child)?;
+    let (selected, tag, body, total, names, signed_domain, signed_selector) = match key {
+        Key::Rsa(n, e) => evidence::rsa_view(raw, index, now, txt, &n, &e),
+        Key::Ed(k) => evidence::ed_view(raw, index, now, txt, &k),
     }
     .ok_or("signature-or-body")?;
+    if dns_name(&signed_domain)? != domain || dns_name(&signed_selector)? != selector {
+        return Err("owner-mismatch");
+    }
     Ok(View {
         index,
         domain,
