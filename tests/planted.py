@@ -25,16 +25,16 @@ FROM_FAULTS = [
     ("the end of a label", "evidence/src/lib.rt", "    name.push(46);\n", "    name.push(child[name.len()]);\n", "below"),
     ("another domain", "evidence/src/lib.rt", "host(signer) && same(&addr.1, &wire::name(signer))", "host(signer)", "compare_from"),
     ("two mailbox separators", "evidence/src/lib.rt", "parts.len() == 1 && local_part", "parts.len() >= 1 && local_part", "mailbox"),
-    ("trust a list signature", "cli/src/main.rs", 'Some(Signer::Other) => "OTHER"', 'Some(Signer::Other) => "WHOLE"', "unrelated"),
-    ("trust an unreadable name", "cli/src/main.rs", 'None => "UNCLEAR"', 'None => "WHOLE"', "group"),
+    ("trust a list signature", "cli/src/main.rs", 'Some(Signer::Other) => Alignment::Other', 'Some(Signer::Other) => Alignment::Same', "unrelated"),
+    ("trust an unreadable name", "cli/src/main.rs", 'None => Alignment::Unclear', 'None => Alignment::Same', "group"),
     ("an address in an encoded word", "src/words.rs", "b'<' | b'>' | b'@' | 127", "127", "word-angle"),
     ("any character set", "src/words.rs", "if !PLAIN.iter()", "if charset.is_empty() && !PLAIN.iter()", "word-utf-7"),
     ("above is below", "src/lib.rs", "evidence::below(&addr.1, claim.domain.as_bytes())", "evidence::below(claim.domain.as_bytes(), &addr.1)", "above"),
-    ("NEAR counts as another domain", "cli/src/main.rs", '"WEAK" | "NEAR" =>', '"WEAK" =>', "below"),
+    ("NEAR counts as another domain", "cli/src/main.rs", '=> Alignment::Near', '=> Alignment::Other', "below"),
     ("names in h= taken for From", "src/lib.rs", "if address && text.len()", "if text.len()", "names-fold"),
-    ("a part before a near signer", "cli/src/main.rs", "    } else if limited {\n        4\n    } else if part {\n        3\n", "    } else if part {\n        3\n    } else if limited {\n        4\n", "near-and-part"),
+    ("a part before a near signer", "cli/decision/src/lib.rt", "previous == 4 || code == 4", "(previous == 4 || code == 4) && previous != 3 && code != 3", "consider"),
     ("accept ambiguous folds", "src/lib.rs", "!clear_headers(fields)", "false", "hidden-fold"),
-    ("skip From when pinned", "cli/src/main.rs", "match word(&view) {", 'match if by.is_some() { "WHOLE" } else { word(&view) } {', "unrelated"),
+    ("skip From when pinned", "cli/src/main.rs", "consider(status, pin, view.domain().as_bytes(), finding(&view))", 'consider(status, pin, view.domain().as_bytes(), if by.is_some() { Finding::Holds(true, Alignment::Same, false) } else { finding(&view) })', "unrelated"),
 ]
 
 FAULTS = FROM_FAULTS + [
@@ -61,7 +61,7 @@ FAULTS = FROM_FAULTS + [
     ("a key for something else", "src/key.rs", 'if !listed(service, b"email")?', 'if listed(service, b"email")?', "wrong-service"),
     ("a strict key for a subdomain", "src/key.rs", 'if listed(flags, b"s")? && subdomain', 'if listed(flags, b"s")? && !subdomain', "strict-key"),
     ("a field that isn't named", "cli/src/main.rs", "if view.unsigned(i)", "if i != 0 && view.unsigned(i)", "subject"),
-    ("a stranger's signature counts", "cli/src/main.rs", "is_none_or(|domain| domain == view.domain())", "is_none_or(|domain| domain != \"\")", "base"),
+    ("a stranger's signature counts", "cli/src/main.rs", 'let pin = by.as_deref().unwrap_or("").as_bytes();', 'let pin: &[u8] = b"";', "base"),
 ]
 
 

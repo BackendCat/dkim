@@ -1,3 +1,4 @@
+use decision::{Alignment, Finding, consider};
 use dkim::{Failure, Reason, Signer, Verdict, View};
 use std::fmt::Write as _;
 use std::io::{Read, Write as _};
@@ -82,17 +83,14 @@ fn lines(out: &mut String, bytes: &[u8], last: char) -> bool {
     start == bytes.len() || shown_line(out, &bytes[start..], last)
 }
 
-fn word(view: &View) -> &'static str {
-    if !view.whole() {
-        return "PART";
-    }
-    match view.author().map(|author| author.signer) {
-        None => "UNCLEAR",
-        Some(Signer::Other) => "OTHER",
-        Some(Signer::Above | Signer::Below) => "NEAR",
-        Some(Signer::Same) if view.weak() => "WEAK",
-        Some(Signer::Same) => "WHOLE",
-    }
+fn finding(view: &View) -> Finding {
+    let alignment = match view.author().map(|author| author.signer) {
+        None => Alignment::Unclear,
+        Some(Signer::Other) => Alignment::Other,
+        Some(Signer::Above | Signer::Below) => Alignment::Near,
+        Some(Signer::Same) => Alignment::Same,
+    };
+    Finding::Holds(view.whole(), alignment, view.weak())
 }
 
 // Give names for common look-alikes and formatting marks. These labels have
@@ -156,12 +154,12 @@ fn from_line(out: &mut String, view: &View) {
     }
 }
 
-fn holds(out: &mut String, view: &View, show: bool) -> bool {
+fn holds(out: &mut String, view: &View, show: bool, word: &str) -> bool {
     let kind = if view.algorithm() == "ed25519-sha256" { "Ed25519" } else { "RSA" };
     let _ = writeln!(
         out,
         "{} field {}: signed by {} (key {}, {} {} bits)",
-        word(view),
+        word,
         view.signature(),
         view.domain(),
         view.selector(),
@@ -269,8 +267,8 @@ fn compare(first: &[u8], received: &[u8]) -> Result<(), String> {
     std::io::stderr().write_all(out.as_bytes()).map_err(|_| "can't write the comparison".to_string())
 }
 
-fn fails(out: &mut String, failure: &Failure) {
-    let _ = write!(out, "FAILS field {}: ", failure.signature);
+fn fails(out: &mut String, failure: &Failure, word: &str) {
+    let _ = write!(out, "{} field {}: ", word, failure.signature);
     if let (Some(domain), Some(selector)) = (&failure.domain, &failure.selector) {
         let _ = write!(out, "says {} (key {}): ", domain, selector);
     }
@@ -389,32 +387,23 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     }
 
     let mut out = String::new();
-    let mut whole = false;
-    let mut limited = false;
-    let mut part = false;
-    let mut missing = false;
+    let pin = by.as_deref().unwrap_or("").as_bytes();
+    let mut status = 1u8;
     let mut counted = false;
-    let mut unmatched = false;
     let mut written = true;
     let result = dkim::verify(&received, &records, now, |verdict| match verdict {
         Verdict::Holds(view) => {
-            if by.as_ref().is_none_or(|domain| domain == view.domain()) {
-                counted = true;
-                match word(&view) {
-                    "WHOLE" => whole = true,
-                    "WEAK" | "NEAR" => limited = true,
-                    "PART" => part = true,
-                    _ => unmatched = true,
-                }
-            }
-            written = written && holds(&mut out, &view, show) && print(&mut out);
+            let (next, word, counts) = consider(status, pin, view.domain().as_bytes(), finding(&view));
+            status = next;
+            counted |= counts;
+            written = written && holds(&mut out, &view, show, word) && print(&mut out);
         }
         Verdict::Fails(failure) => {
-            if by.is_none() || by == failure.domain {
-                counted = true;
-                missing = missing || failure.reason == Reason::NoKey;
-            }
-            fails(&mut out, &failure);
+            let domain = failure.domain.as_deref().unwrap_or("").as_bytes();
+            let (next, word, counts) = consider(status, pin, domain, Finding::Fails(failure.reason == Reason::NoKey));
+            status = next;
+            counted |= counts;
+            fails(&mut out, &failure, word);
         }
     });
     match result {
@@ -432,20 +421,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
     if !written {
         return Err(UNWRITTEN.to_string());
     }
-    let status = if whole {
-        0
-    } else if limited {
-        4
-    } else if part {
-        3
-    } else if unmatched {
-        6
-    } else if missing {
-        5
-    } else {
-        1
-    };
-    Ok((out, status))
+    Ok((out, status as i32))
 }
 
 const UNWRITTEN: &str = "can't write the verdict";
