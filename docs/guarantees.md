@@ -29,6 +29,7 @@ a row of its own, held by tests.
 | Each field of the mail is in the view as signed, or named as not signed, or is the signature itself. A second Subject or From is a field of its own, also if both are equal | proof for `unsigned`; tests that the program prints each | `evidence::unsigned`; `subject, identical, from` |
 | The view gives the covered and total byte counts after body canonicalization. A trailing empty line can leave both counts unchanged | proof; tests for the program | `Covers`; `tail` |
 | `whole` requires that the body and each From, Sender, Reply-To, To, Cc, Subject and Date is covered | proof for `whole`; tests for the word and the status | `evidence::whole`, `check.py: coverage` |
+| With two readable copies and working output, `--compare` reports changed field names and body offsets on standard error. Only the received copy determines the verdict. | tests | `tests/mail/compare.py`, `check.py: copies` |
 | With `--by DOMAIN`, a signature by somebody else never counts | tests | `check.py: files` |
 | A reason tells apart: the body was changed, a signed field was changed, expired, from the future, no key, key taken back, key only for tests | tests. No proof covers the reasons | `changed-body, changed-header, expired, not-yet, revoked, testing` |
 

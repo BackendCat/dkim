@@ -291,6 +291,20 @@ def names(binary):
     assert status == 0 and lines == [f"s{i}._domainkey.example.org TXT" for i in range(20)]
 
 
+def copies(binary, folder):
+    keys, first, second = (folder / name for name in ("keys", "first", "second"))
+    keys.write_bytes(b"")
+    first.write_bytes(b"From: a@example.org\r\n\r\na b\r\n")
+    second.write_bytes(b"Received: here\r\nFrom: a@example.org\r\n\r\na  b\r\n")
+    call = [binary, keys, second]
+    plain = subprocess.run(call, capture_output=True, timeout=15)
+    pair = subprocess.run([*call, "--compare", first], capture_output=True, timeout=15)
+    assert plain.returncode == pair.returncode == 1 and plain.stdout == pair.stdout
+    assert b"added received" in pair.stderr
+    assert b"simple body first differs at byte 2 " in pair.stderr
+    assert b"relaxed body unchanged" in pair.stderr
+
+
 def main():
     cases = json.loads(Path(sys.argv[2]).read_text())
     failures = []
@@ -301,8 +315,12 @@ def main():
             except AssertionError as error:
                 print(item["name"], str(error)[:400])
                 failures.append(item["name"])
+        try:
+            copies(sys.argv[1], Path(folder))
+        except AssertionError:
+            failures.append("copies")
     names(sys.argv[1])
-    print(len(cases), "cases,", len(failures), "failures", failures)
+    print(len(cases) + 1, "cases,", len(failures), "failures", failures)
     return int(bool(failures))
 
 

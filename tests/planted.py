@@ -38,6 +38,11 @@ FROM_FAULTS = [
 ]
 
 FAULTS = FROM_FAULTS + [
+    ("reversed comparison", "cli/src/main.rs", 'compare(&mail(name)?, &received)?', 'compare(&received, &mail(name)?)?', "copies"),
+    ("late difference", "cli/src/main.rs", 'take_while(|(a, b)| a == b).count()', 'take_while(|(a, b)| a == b).count() + 1', "copies"),
+    ("only simple form", "cli/src/main.rs", '("relaxed", true)', '("relaxed", false)', "copies"),
+    ("no field names", "cli/src/main.rs", 'changed.iter().take(20)', 'changed.iter().take(0)', "copies"),
+    ("comparison on stdout", "cli/src/main.rs", 'std::io::stderr().write_all(out.as_bytes())', 'std::io::stdout().write_all(out.as_bytes())', "copies"),
     ("a digest without its last byte", "rsa/src/lib.rt", "extend_from_slice(digest)", "extend_from_slice(&digest[..31])", "digest_info"),
     ("small RSA keys", "rsa/src/lib.rt", "if !allowed(n, e)", "if n.len() < 64 && !allowed(n, e)", "verify"),
     ("2047 bits aren't weak", "rsa/src/lib.rt", "n.len() == 256 && n[0] < 128)\n", "n.len() == 256 && n[0] < 64)\n", "weak"),
