@@ -165,7 +165,7 @@ def main():
         for case in cases:
             wire = case["wire"].encode("latin1")
             run = subprocess.run([program, text, "-"], input=wire, capture_output=True, timeout=60)
-            ours = bool(re.search(rb"(?m)^(WHOLE|WEAK|PART|OTHER|UNCLEAR) ", run.stdout))
+            ours = bool(re.search(rb"(?m)^(WHOLE|WEAK|NEAR|PART|OTHER|UNCLEAR) ", run.stdout))
             assert ours == (run.returncode in (0, 3, 4, 6)) and run.returncode in (0, 1, 3, 4, 5, 6), run
             try:
                 theirs = bool(dkim.verify(wire, dnsfunc=lookup))

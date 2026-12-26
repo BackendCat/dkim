@@ -454,16 +454,19 @@ fn clear_headers(raw: &Fields) -> bool {
         if value.iter().any(|&b| (b < 32 && !matches!(b, 9 | 10 | 13)) || b == 127) {
             return false;
         }
-        for (at, _) in value.iter().enumerate().filter(|(_, b)| **b == 10) {
-            let rest = &value[at + 1..];
-            let line = rest.split(|&b| b == 10).next().unwrap_or(rest);
-            if line.trim_ascii().is_empty() {
+        let lines: Vec<&[u8]> = value.split(|&b| b == 10).collect();
+        // From the end, so that a long field is read once. An address counts up to the next `;`.
+        let mut address = false;
+        for line in lines[1..].iter().rev() {
+            let text = line.trim_ascii_start();
+            if text.is_empty() {
                 return false;
             }
-            let text = line.trim_ascii_start();
-            if text.len() >= 4 && text[..4].eq_ignore_ascii_case(b"from")
+            if let Some(mark) = text.iter().find(|b| matches!(b, b';' | b'@')) {
+                address = *mark == b'@';
+            }
+            if address && text.len() >= 4 && text[..4].eq_ignore_ascii_case(b"from")
                 && text[4..].trim_ascii_start().starts_with(b":")
-                && rest.split(|&b| b == b';').next().is_some_and(|part| part.contains(&b'@'))
             {
                 return false;
             }

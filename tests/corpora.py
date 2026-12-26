@@ -53,14 +53,14 @@ def main():
         keys, mail = re.split(rb"\r?\n\r?\n", path.read_bytes(), maxsplit=1)
         modern[path.name] = verdicts(program, folder, keys.decode(), mail)
     print(modern)
-    assert modern == {"001.txt": ["WHOLE", "WEAK"], "002.txt": ["OTHER"], "003.txt": ["PART", "PART"],
+    assert modern == {"001.txt": ["WHOLE", "WEAK"], "002.txt": ["NEAR"], "003.txt": ["PART", "PART"],
                       "004.txt": ["PART"], "005.txt": ["WEAK"], "006.txt": ["WEAK"]}
 
     # These are from 2005 to 2010 and later: drafts of the format, SHA-1 and keys of 512 bits, all refused today.
     tests = folder / "mail-dkim/t"
     keys = "".join(line + "\n" for line in (tests / "FAKE_DNS.dat").read_text().splitlines() if not line.startswith("#"))
     old = {path.name: verdicts(program, folder, keys, path.read_bytes()) for path in sorted((tests / "corpus").glob("*.txt"))}
-    held = [name for name, words in old.items() if set(words) & {"WHOLE", "WEAK", "PART", "OTHER", "UNCLEAR"}]
+    held = [name for name, words in old.items() if set(words) & {"WHOLE", "WEAK", "NEAR", "PART", "OTHER", "UNCLEAR"}]
     print(len(old), "old mails", dict(Counter(word for words in old.values() for word in words)))
     assert held == ["goodkey_ed25519.txt"]
     assert all(old[f"badkey{i}_ed25519.txt"][0].startswith("FAILS") for i in range(1, 6))

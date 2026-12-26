@@ -67,6 +67,7 @@ def mails(folder):
     yield "199,000 fields, 46 names in h=, 1,000 signatures", 0, folder.sign(small, names) * 1000 + FROM + b"a:\r\n" * 198_000 + b"\r\n" + small
     yield "2,000,000 fields", 1, folder.sign(small) + FROM + b"a:\r\n" * 2_000_000 + b"\r\n" + small
     yield "50 MB in one field", 0, folder.sign(small) + FROM + b"X: " + b"y" * 50_000_000 + b"\r\n\r\n" + small
+    yield "199,000 folds that begin with from:", 0, folder.sign(small) * 1000 + FROM + b"X: y" + b"\r\n from:" * 198_000 + b"\r\n\r\n" + small
     yield "1,000,000 names in h=", 1, folder.sign(small, "from:" + ":".join(["q"] * 1_000_000)) + FROM + b"X-A: b\r\n" * 1000 + b"\r\n" + small
     yield "1,000,000 tags", 1, folder.sign(small, extra="".join(f" x{i}=1;" for i in range(1_000_000))) + FROM + b"\r\n" + small
     yield "1,000 signatures with the slowest key", 1, folder.sign(small, selector="slow") * 1000 + FROM + b"\r\n" + small
