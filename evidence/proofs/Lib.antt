@@ -3,5 +3,9 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 
 from Rattle.core.specs.Lemmas.Auto use with_lists
 from std.List use append_assoc, append-nil
+from Rattle.evidence.crate.needs use ed_view-returns-goal
 
 pub ruleset default_tactic = (with_lists, append_assoc, append-nil)
+
+pub ed_view-returns {𝓁} : ed_view-returns-goal {𝓁}
+ed_view-returns known v returned = (known.in_ok-view.field-0.1, grind, grind)

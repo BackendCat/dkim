@@ -6,6 +6,7 @@ rattle_library(
     deps = [
         "//rsa",
         "//wire",
+        "//syntax",
         "@passhash//hashing/sha256",
         "@ratchet//curve/ed25519",
         "@rattle//library/std",

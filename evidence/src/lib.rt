@@ -6,66 +6,59 @@ ghost { from Rattle.rsa.specs use Valid };
 ghost { from Rattle.sha256.specs use sha256 };
 ghost { from Rattle.ed25519.specs use Accepts };
 
-type View = (Vec<(usize, Vec<u8>)>, Vec<u8>, Vec<u8>, usize);
+type View = (Vec<(usize, Vec<u8>)>, Vec<u8>, Vec<u8>, usize, Vec<Vec<u8>>);
 
-pub fn rsa_view(raw: &[(Vec<u8>, Vec<u8>)], index: usize, wanted: &[Vec<u8>],
-                hc: bool, bc: bool, begin: usize, end: usize, input: &[u8],
-                limit: Option<usize>, expected: &[u8], n: &[u8], e: &[u8], signature: &[u8])
-    -> Option<View>
+pub fn rsa_view(mail: &[u8], index: usize, n: &[u8], e: &[u8]) -> Option<View>
     ensures {
-        (v : _) → result ≡ Some v →
-        specs.Covers raw.now index wanted.now hc bc begin end input.now limit expected.now v ×
-        Valid n.now e.now signature.now (specs.signed v.0 v.1)
+        (v : _) → result ≡ Some v → (sig : specs.Bytes) ×
+        specs.Covers mail.now index false v sig × Valid n.now e.now sig (specs.signed v.0 v.1)
     }
 {
-    let view = prepare(raw, index, wanted, hc, bc, begin, end, input, limit, expected)?;
-    if rsa::verify(n, e, signature, &signed(&view.0, &view.1)) {
+    let (view, signature) = prepare(mail, index, false)?;
+    if rsa::verify(n, e, &signature, &signed(&view.0, &view.1)) {
         Some(view)
     } else {
         None
     }
 }
 
-pub fn ed_view(raw: &[(Vec<u8>, Vec<u8>)], index: usize, wanted: &[Vec<u8>],
-               hc: bool, bc: bool, begin: usize, end: usize, input: &[u8],
-               limit: Option<usize>, expected: &[u8], key: &[u8; 32], signature: &[u8; 64])
-    -> Option<View>
+pub fn ed_view(mail: &[u8], index: usize, key: &[u8; 32]) -> Option<View>
     ensures {
-        (v : _) → result ≡ Some v →
-        specs.Covers raw.now index wanted.now hc bc begin end input.now limit expected.now v ×
-        Accepts key.now (sha256 (specs.signed v.0 v.1)) signature.now
+        (v : _) → result ≡ Some v → (sig : specs.Bytes) ×
+        specs.Covers mail.now index true v sig × Accepts key.now (sha256 (specs.signed v.0 v.1)) sig
     }
 {
-    let view = prepare(raw, index, wanted, hc, bc, begin, end, input, limit, expected)?;
+    let (view, signature) = prepare(mail, index, true)?;
     let hash = sha256::sha256(&signed(&view.0, &view.1));
-    if ed25519::verify(key, &hash, signature) {
+    if valid_ed(key, &hash, &signature) {
         Some(view)
     } else {
         None
     }
 }
 
-fn prepare(raw: &[(Vec<u8>, Vec<u8>)], index: usize, wanted: &[Vec<u8>],
-           hc: bool, bc: bool, begin: usize, end: usize, input: &[u8],
-           limit: Option<usize>, expected: &[u8]) -> Option<View>
-    ensures {
-        (v : _) → result ≡ Some v →
-        specs.Covers raw.now index wanted.now hc bc begin end input.now limit expected.now v
-    }
+fn valid_ed(key: &[u8; 32], hash: &[u8; 32], signature: &[u8]) -> bool
+    ensures { result ≡ true → Accepts key.now hash.now signature.now }
 {
-    if index >= raw.len() || begin > end {
+    let Some(sig) = signature.as_array::<64>() else {
+        return false;
+    };
+    ed25519::verify(key, hash, sig)
+}
+
+fn prepare(mail: &[u8], index: usize, ed: bool) -> Option<(View, Vec<u8>)>
+    ensures { (v : _) → result ≡ Some v → specs.Covers mail.now index ed v.0 v.1 }
+{
+    let (raw, input) = syntax::message(mail)?;
+    let names = wire::names(&raw);
+    if index >= raw.len() || index >= names.len() || names[index].as_slice() != b"dkim-signature" {
         return None;
     }
     let active = &raw[index];
-    if end > active.1.len() {
-        return None;
-    }
-    let mut blank = Vec::new();
-    blank.extend_from_slice(&active.1[..begin]);
-    blank.extend_from_slice(&active.1[end..]);
+    let (wanted, hc, bc, limit, blank, digest, signature) = syntax::parameters(&active.1, ed)?;
     let tag = wire::field(&active.0, &blank, hc);
-    let fields = wire::pick(raw, hc, index, wanted)?;
-    let mut body = wire::body(input, bc);
+    let fields = wire::pick(&raw, hc, index, &wanted)?;
+    let mut body = wire::body(&input, bc);
     let total = body.len();
     let count = match limit {
         Some(n) => n,
@@ -75,10 +68,10 @@ fn prepare(raw: &[(Vec<u8>, Vec<u8>)], index: usize, wanted: &[Vec<u8>],
         return None;
     }
     body.truncate(count);
-    if sha256::sha256(&body).as_slice() != expected {
+    if sha256::sha256(&body).as_slice() != digest.as_slice() {
         return None;
     }
-    Some((fields, tag, body, total))
+    Some(((fields, tag, body, total, names), signature))
 }
 
 fn signed(fields: &[(usize, Vec<u8>)], tag: &[u8]) -> Vec<u8>

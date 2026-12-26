@@ -2,9 +2,10 @@ from Prim.Native.Nat use ℕ, ◌≤◌
 from Rattle.ed25519.specs use Accepts
 from Rattle.rsa.specs use Valid
 from Rattle.sha256.specs use sha256
-from Rattle.wire.specs use Picks, slots, body as canonical, field
+from Rattle.wire.specs use Picks, slots, body as canonical, field, add_name
+from Rattle.syntax.specs use Headers, message, Params, Parsed
 from native.Bool use eqb, ltb
-from native.List use drop, get_elem?, length, take
+from native.List use get_elem?, length, take
 from std.Bool use Bool, false, not, ◌&&◌, ◌||◌
 from std.List use List, foldl, [], ◌++◌, ◌∷◌
 from std.Option use Option, none, some
@@ -28,25 +29,27 @@ abbrev pub signed : List Field → Bytes → Bytes
 signed fields tag = foldl include_field [] fields ++ tag
 
 abbrev pub View : Type 0
-View = List Field × Bytes × Bytes × ℕ
+View = List Field × Bytes × Bytes × ℕ × List Bytes
 
 abbrev pub count : Option ℕ → Bytes → ℕ
 count none full = length full
 count (some n) full = n
 
--- All arguments up to the DNS key are supplied by the message parser.
--- Exclude the span [begin,end) in the active field value before folding.
-abbrev pub Covers : List (Bytes × Bytes) → ℕ → List Bytes → Bool → Bool → ℕ → ℕ →
-  Bytes → Option ℕ → Bytes → View → Type 0
-Covers raw index wanted hc bc begin end input limit expected view =
-  let full = canonical bc input in
-  let n = count limit full in
-  Picks raw hc wanted (slots raw index) [] view.0 ×
-  ((f : Bytes × Bytes) × (get_elem? raw index ≡ some f) ×
-    (begin ≤ end) × (end ≤ length f.1) ×
-    (view.1 ≡ field hc f.0 (take begin f.1 ++ drop end f.1))) ×
+-- The acceptance theorem starts at the original octets. A key supplied
+-- to this theorem is the decoded key, prior to any DNS trust decision.
+abbrev pub Covers : Bytes → ℕ → Bool → View → Bytes → Type 0
+Covers mail index ed view signature =
+  (raw : Headers) × (input : Bytes) × (f : Bytes × Bytes) × (p : Params) ×
+  let full = canonical p.2 input in
+  let n = count p.3 full in
+  (message mail ≡ some (raw, input)) × (get_elem? raw index ≡ some f) ×
+  (view.4 ≡ foldl add_name [] raw) ×
+  (get_elem? view.4 index ≡ some [ 100, 107, 105, 109, 45, 115, 105, 103, 110, 97, 116, 117, 114, 101 ]) ×
+  Parsed f.1 ed p × (signature ≡ p.6) ×
+  Picks raw p.1 p.0 (slots raw index) [] view.0 ×
+  (view.1 ≡ field p.1 f.0 p.4) ×
   (n ≤ length full) × (view.2 ≡ take n full) × (view.3 ≡ length full) ×
-  (sha256 view.2 ≡ expected)
+  (sha256 view.2 ≡ p.5)
 
 abbrev pub unsigned : List Field → ℕ → ℕ → ℕ → Bool
 unsigned fields signature total i =
