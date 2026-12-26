@@ -44,7 +44,9 @@ unwritable comparison gives status 2. To check the first copy too,
 run the ordinary command with its own keys and arrival time.
 
 Standard error lists up to 20 changed field names in alphabetical order,
-at most 64 bytes each. For each name the raw fields are compared in
+at most 64 bytes each. A shortened name also gives the position of
+its first occurrence, counting from zero in the indicated copy.
+For each name the raw fields are compared in
 order, including spelling, folding, duplicates and unsigned fields.
 Moving a field past one of another name alone does not count.
 A new Received field is common. ARC fields are compared like any others.

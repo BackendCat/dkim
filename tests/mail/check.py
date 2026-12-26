@@ -304,6 +304,23 @@ def copies(binary, folder):
     assert b"simple body first differs at byte 2 " in pair.stderr
     assert b"relaxed body unchanged" in pair.stderr
 
+    # Only the later duplicate changes. Never print its value or the body.
+    prefix = b"X-" + b"x" * 62
+    for path, suffix in [(first, b"a"), (second, b"b")]:
+        path.write_bytes(b"From: a@example.org\r\nX: one\r\nX: two\r\n\t\x1b[2K" + suffix +
+                         b"\r\n" + prefix + suffix + b": value\r\n\r\n\x1b[2K\r\n")
+    pair = subprocess.run([*call, "--compare", first], capture_output=True, timeout=15)
+    assert pair.returncode == 1 and pair.stdout == plain.stdout
+    assert b"  changed x\n" in pair.stderr and b"  simple body unchanged\n" in pair.stderr
+    assert b"removed " + prefix.lower() + b"... (first field 3)" in pair.stderr
+    assert b"added " + prefix.lower() + b"... (received field 3)" in pair.stderr
+    assert all(c == 10 or 32 <= c <= 126 for c in pair.stderr + pair.stdout)
+    missing = subprocess.run([*call, "--compare", folder / "absent\n\x1b"], capture_output=True, timeout=15)
+    assert missing.returncode == 2 and missing.stderr.count(b"\n") == 1 and b"\x1b" not in missing.stderr
+    with open("/dev/full", "wb") as full:
+        failed = subprocess.run([*call, "--compare", first], stdout=subprocess.PIPE, stderr=full, timeout=15)
+        assert failed.returncode == 2 and not failed.stdout
+
 
 def main():
     cases = json.loads(Path(sys.argv[2]).read_text())

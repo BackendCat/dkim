@@ -38,6 +38,7 @@ FROM_FAULTS = [
 ]
 
 FAULTS = FROM_FAULTS + [
+    ("skip duplicates", "cli/src/main.rs", 'entry[side].push((name, value));', 'if entry[side].is_empty() { entry[side].push((name, value)); }', "copies"),
     ("reversed comparison", "cli/src/main.rs", 'compare(&mail(name)?, &received)?', 'compare(&received, &mail(name)?)?', "copies"),
     ("late difference", "cli/src/main.rs", 'take_while(|(a, b)| a == b).count()', 'take_while(|(a, b)| a == b).count() + 1', "copies"),
     ("only simple form", "cli/src/main.rs", '("relaxed", true)', '("relaxed", false)', "copies"),

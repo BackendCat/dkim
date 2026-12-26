@@ -239,17 +239,23 @@ fn compare(first: &[u8], received: &[u8]) -> Result<(), String> {
     let mut out = String::from("Comparing copies only. The verdict checks the received copy alone.\n");
     let mut fields = HashMap::new();
     for (side, group) in [&left, &right].iter().enumerate() {
-        for (name, value) in group.iter() {
-            let entry = fields.entry(wire::name(name)).or_insert_with(|| [Vec::new(), Vec::new()]);
+        for (index, (name, value)) in group.iter().enumerate() {
+            let (entry, _, _) = fields.entry(wire::name(name))
+                .or_insert_with(|| ([Vec::new(), Vec::new()], side, index));
             entry[side].push((name, value));
         }
     }
-    let mut changed: Vec<_> = fields.into_iter().filter(|(_, pair)| pair[0] != pair[1]).collect();
+    let mut changed: Vec<_> = fields.into_iter().filter(|(_, (pair, _, _))| pair[0] != pair[1]).collect();
     changed.sort_by(|a, b| a.0.cmp(&b.0));
-    for (name, pair) in changed.iter().take(20) {
+    for (name, (pair, side, index)) in changed.iter().take(20) {
         let what = if pair[0].is_empty() { "added" } else if pair[1].is_empty() { "removed" } else { "changed" };
         let label = escaped(&name[..name.len().min(64)]);
-        let _ = writeln!(out, "  {} {}{}", what, label, if name.len() > 64 { "..." } else { "" });
+        if name.len() > 64 {
+            let copy = if *side == 0 { "first" } else { "received" };
+            let _ = writeln!(out, "  {} {}... ({} field {})", what, label, copy, index);
+        } else {
+            let _ = writeln!(out, "  {} {}", what, label);
+        }
     }
     if changed.len() > 20 {
         let _ = writeln!(out, "  {} more field names differ", changed.len() - 20);
@@ -275,6 +281,15 @@ fn fails(out: &mut String, failure: &Failure, word: &str) {
     let _ = writeln!(out, "{}", failure.reason);
 }
 
+// Leave ordinary names as typed. A diagnostic must stay on one line.
+fn argument(name: &str) -> String {
+    if name.chars().any(|c| c.is_control() || matches!(c, '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')) {
+        escaped(name.as_bytes())
+    } else {
+        name.to_string()
+    }
+}
+
 fn read(name: &str) -> Result<Vec<u8>, String> {
     let mut bytes = Vec::new();
     let done = if name == "-" {
@@ -286,8 +301,8 @@ fn read(name: &str) -> Result<Vec<u8>, String> {
         }
     };
     match done {
-        Err(_) => Err(format!("can't read {}", name)),
-        Ok(_) if bytes.len() > LARGEST => Err(format!("{} is larger than 100 MB", name)),
+        Err(_) => Err(format!("can't read {}", argument(name))),
+        Ok(_) if bytes.len() > LARGEST => Err(format!("{} is larger than 100 MB", argument(name))),
         Ok(_) => Ok(bytes),
     }
 }
@@ -296,7 +311,7 @@ fn read(name: &str) -> Result<Vec<u8>, String> {
 fn mail(name: &str) -> Result<Vec<u8>, String> {
     let bytes = read(name)?;
     if bytes.is_empty() {
-        return Err(format!("{} is empty", name));
+        return Err(format!("{} is empty", argument(name)));
     }
     if bytes.contains(&13) { Ok(bytes) } else { Ok(dkim::from_lf(&bytes)) }
 }
@@ -349,7 +364,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
                 }
                 by = Some(domain);
             }
-            other if other.starts_with("--") => return Err(format!("no option {}", other)),
+            other if other.starts_with("--") => return Err(format!("no option {}", argument(other))),
             other => files.push(other),
         }
         at += 1;
@@ -413,7 +428,7 @@ fn run(args: &[String]) -> Result<(String, i32), String> {
         Ok(0) => out.push_str("UNSIGNED the mail has no DKIM signature\n"),
         Ok(_) => match &by {
             Some(domain) if !counted => {
-                let _ = writeln!(out, "NONE of the signatures says {}", domain);
+                let _ = writeln!(out, "NONE of the signatures says {}", argument(domain));
             }
             _ => {}
         },
