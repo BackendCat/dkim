@@ -62,8 +62,8 @@ This [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322#section-3.4) subset gives
 - **Encoded words** (`=?utf-8?B?...?=`) are decoded, only to look for `@`, `<`, `>` and control characters. With one of these From is
   unclear. So it is for character sets in which an ASCII byte can be half of a character, such as ISO-2022-JP, Shift_JIS, Big5 and GBK.
 
-An address outside ASCII is unclear, and the program names the characters, such as `U+0430 CYRILLIC SMALL LETTER A`.
-[RFC 8616](https://www.rfc-editor.org/rfc/rfc8616) addresses are not supported.
+Non-ASCII addresses ([RFC 8616](https://www.rfc-editor.org/rfc/rfc8616)) are unclear.
+For a single unsupported From in valid UTF-8 (at most 998 normalized bytes), the checker lists up to 16 non-ASCII code points and names some.
 
 **The name is never judged.** `"Your Bank" <x@evil.example>`, signed by `evil.example`, is `WHOLE`. So are a domain as
 name, letters that look like others, and a name so long that a window hides the address. Read the address that the
