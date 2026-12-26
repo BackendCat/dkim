@@ -1,0 +1,70 @@
+//! Network-normal mail framing. Field values retain folding whitespace.
+#![targets("x86_64-linux")]
+#![total]
+
+pub fn message(raw: &[u8]) -> Option<(Vec<(Vec<u8>, Vec<u8>)>, Vec<u8>)>
+    ensures { result ≡ specs.message raw.now }
+{
+    if !wire::lines(raw) {
+        return None;
+    }
+    let mut fields = Vec::new();
+    let mut key = Vec::new();
+    let mut value = Vec::new();
+    let mut body = Vec::new();
+    let mut mode = 0u8;
+    let mut valid = true;
+    for &b in raw {
+        if mode == 4 {
+            body.push(b);
+            continue;
+        }
+        if b == 13 {
+            continue;
+        }
+        if mode == 3 {
+            if b == 32 || b == 9 {
+                value.push(13);
+                value.push(10);
+                value.push(b);
+                mode = 2;
+                continue;
+            }
+            fields.push((key, value));
+            key = Vec::new();
+            value = Vec::new();
+            mode = 0;
+        }
+        if mode == 2 {
+            if b == 10 {
+                mode = 3;
+            } else {
+                value.push(b);
+                valid = valid && b != 0;
+            }
+        } else if b == 10 {
+            valid = valid && key.len() == 0;
+            mode = 4;
+        } else if b == 58 {
+            valid = valid && key.len() != 0;
+            mode = 2;
+        } else if b == 32 || b == 9 {
+            valid = valid && key.len() != 0;
+            key.push(b);
+            mode = 1;
+        } else {
+            valid = valid && mode == 0 && b >= 33 && b <= 126;
+            key.push(b);
+            mode = 0;
+        }
+    }
+    if !valid {
+        return None;
+    }
+    if mode == 3 {
+        fields.push((key, value));
+    } else if mode != 4 {
+        return None;
+    }
+    Some((fields, body))
+}

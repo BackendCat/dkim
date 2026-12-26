@@ -1,0 +1,51 @@
+from Prim.Native.Nat use ℕ, ◌+◌
+from Rattle.wire.specs use Bytes, lines, wsp
+from native.Bool use eqb, leb
+from native.List use length
+from std.Bool use Bool, cond, false, true, not, ◌&&◌, ◌||◌
+from std.List use List, foldl, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+
+abbrev pub Headers : Type 0
+Headers = List (Bytes × Bytes)
+
+-- RFC 6376 sections 2.3 and 3.4. Keep the original spelling and folds.
+-- The input has paired CRLF. States 0 and 1 are a field name and its
+-- trailing WSP, 2 is the value, 3 is a pending line end and 4 is the body.
+abbrev pub Frame : Type 0
+Frame = Headers × Bytes × Bytes × Bytes × ℕ × Bool
+
+abbrev pub empty : Frame
+empty = ([], [], [], [], 0, true)
+
+abbrev pub close : Frame → Frame
+close s = (s.0 ++ [ (s.1, s.2) ], [], [], s.3, 0, s.5)
+
+abbrev pub header : Frame → ℕ → Frame
+header s b =
+  let present = not (eqb (length s.1) 0) in
+  let printable = leb 33 b && leb b 126 in
+  cond (eqb b 10) (s.0, s.1, s.2, s.3, 4, s.5 && not present)
+    (cond (eqb b 58) (s.0, s.1, s.2, s.3, 2, s.5 && present)
+      (cond (wsp b) (s.0, s.1 ++ [ b ], s.2, s.3, 1, s.5 && present)
+        (s.0, s.1 ++ [ b ], s.2, s.3, 0, s.5 && eqb s.4 0 && printable)))
+
+abbrev pub step : Frame → ℕ → Frame
+step s b =
+  cond (eqb s.4 4) (s.0, s.1, s.2, s.3 ++ [ b ], 4, s.5)
+    (cond (eqb b 13) s
+      (cond (eqb s.4 3)
+        (cond (wsp b) (s.0, s.1, s.2 ++ [ 13, 10, b ], s.3, 2, s.5)
+          (header (close s) b))
+        (cond (eqb s.4 2)
+          (cond (eqb b 10) (s.0, s.1, s.2, s.3, 3, s.5)
+            (s.0, s.1, s.2 ++ [ b ], s.3, 2, s.5 && not (eqb b 0)))
+          (header s b))))
+
+abbrev pub finish : Frame → Option (Headers × Bytes)
+finish s = cond s.5
+  (cond (eqb s.4 3) (some ((close s).0, s.3))
+    (cond (eqb s.4 4) (some (s.0, s.3)) none)) none
+
+abbrev pub message : Bytes → Option (Headers × Bytes)
+message raw = cond (lines raw) (finish (foldl step empty raw)) none

@@ -1,0 +1,13 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.syntax.crate.given use message-given
+from Rattle.syntax.specs use empty, step
+from std.List use foldl
+from std.Path use ◌≡◌
+
+abbrev pub message {𝓁} : message-given {𝓁, _}
+message = record {
+  loop-b = λ now. foldl step (now.fields, now.key, now.value, now.body, now.mode, now.valid) now.b-iterator
+    ≡ foldl step empty now.raw.now;
+}
