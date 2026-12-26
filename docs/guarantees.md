@@ -33,8 +33,7 @@ either option with a different value gives status 2 before any file is read.
 Times are compared as Unix seconds.
 Domains are compared after removing one final dot and folding ASCII case.
 `--names` only lists names and rejects `--by`, `--time` and `--show`.
-[Command tests](../tests/mail/check.py) cover these choices. The proof
-starts after them.
+[Command tests](https://github.com/BackendCat/dkim/blob/v0.4.0/tests/mail/check.py) cover these choices. The proof starts after them.
 
 ## Promises
 
@@ -43,7 +42,7 @@ starts after them.
 | Promise | Held by | Where |
 |---|---|---|
 | The fields and the body in a view are what the key verified: chosen and brought into their canonical form by RFC 6376, sections 3.4, 3.7 and 5.4.2 | proof; that the definitions are those of the RFC, by reading and by tests | `rsa_view`, `ed_view` in `evidence/src/lib.rt` |
-| The view is of this mail, and the key is the one in the record that the caller gave | proof for the two functions; tests for the choice of the record | the same; `cases.json: wrong-owner, two-keys` |
+| The view uses this mail and the key in the supplied record | proof for both functions, tests for record selection | as above, `cases.json: wrong-owner, multiple-txt` |
 | The domain and the selector in a view are those of the signature that was verified | proof, and tests for the comparison without regard to capitals | `Covers`; `bare-rsa` |
 | A signature by an RSA key holds only with the full PKCS #1 v1.5 encoding, and with an odd modulus of 1024 to 4096 bits | proof; 6202 cases of Wycheproof; 10 or 11 wrong encodings each at 1024, 1536 and 2048 bits, judged by OpenSSL | `Valid` in `rsa/specs`; `cases.json: rsa-1024-tail` and others |
 | An RSA key below 2048 bits is named as weak | proof for `rsa::weak`; tests for the word and the status | `rsa/src/lib.rt`; `rsa-2047-e65537` |
