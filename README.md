@@ -52,6 +52,8 @@ dkimpy 1.1.8 says `True` for it, and mailauth 8.2.3 says `pass`, with the number
 The proved build is for x86-64 Linux with AVX2.
 [Mac, ARM Linux and older PCs](docs/portable.md) have optional `-unproved` downloads.
 Unproved means this build lacks Rattle's compiler proof.
+For these files set `file` as in [Download and check](docs/portable.md#download-and-check), then run
+`gh attestation verify "$file" --repo BackendCat/dkim --source-ref refs/tags/v0.3.1 --signer-workflow BackendCat/dkim/.github/workflows/unproved.yml`.
 
 ### Proved build
 
