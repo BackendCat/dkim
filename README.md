@@ -18,8 +18,8 @@ The [Rattle](https://github.com/anthropics/rattle) library proves which text was
 
 ## Example
 
-The [download](#install) includes a [sample invoice](examples/invoice.eml) and saved DNS records.
-From its `examples` folder run the check offline. Here `PART` (exit 3) means the signature holds but leaves a second Subject and the last 70 bytes of the body unsigned.
+Follow [Install](#install) first. Run this offline in the extracted `examples` folder with the [invoice](examples/invoice.eml) and saved keys.
+The signature holds (`PART`, exit 3) but leaves an extra Subject and the last 70 body bytes unsigned.
 
 <!-- output of the next script -->
 ```text
