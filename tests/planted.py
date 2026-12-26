@@ -26,7 +26,7 @@ FROM_FAULTS = [
     ("another domain", "evidence/src/lib.rt", "host(signer) && same(&addr.1, &wire::name(signer))", "host(signer)", "compare_from"),
     ("two mailbox separators", "evidence/src/lib.rt", "parts.len() == 1 && local_part", "parts.len() >= 1 && local_part", "mailbox"),
     ("trust a list signature", "cli/src/main.rs", 'Some(Signer::Other) => "OTHER"', 'Some(Signer::Other) => "WHOLE"', "unrelated"),
-    ("trust an unreadable name", "cli/src/main.rs", 'None => "UNCLEAR"', 'None => "WHOLE"', "comment"),
+    ("trust an unreadable name", "cli/src/main.rs", 'None => "UNCLEAR"', 'None => "WHOLE"', "group"),
     ("an address in an encoded word", "src/words.rs", "b'<' | b'>' | b'@' | 127", "127", "word-angle"),
     ("any character set", "src/words.rs", "if !PLAIN.iter()", "if charset.is_empty() && !PLAIN.iter()", "word-utf-7"),
     ("above is below", "src/lib.rs", "evidence::below(&addr.1, claim.domain.as_bytes())", "evidence::below(claim.domain.as_bytes(), &addr.1)", "above"),

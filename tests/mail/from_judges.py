@@ -29,7 +29,7 @@ def examples(rng, number):
         ("duplicate", "UNCLEAR", addr, {"before": f"From: {addr}\r\n"}),
         ("multi", "UNCLEAR", f"{addr}, sales@{host}", {}),
         ("different", "UNCLEAR", f"{addr}, sales@bank.example", {}),
-        ("comment", "UNCLEAR", addr + " (orders)", {}),
+        ("comment", "WHOLE", addr + " (orders)", {}),
         ("quoted-local", "UNCLEAR", f'"{local}"@{host}', {}),
         ("encoded", "WHOLE", f"=?UTF-8?Q?Caf=C3=A9?= <{addr}>", {}),
         ("punctuation", "WHOLE", f'"Paper & Shop, Inc. (sales)" <{addr}>', {}),

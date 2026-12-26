@@ -128,11 +128,21 @@ display xs addr =
     (eqb (length q.0) 2 && eqb (length (get_or q.0 0 [])) 0 && eqb (length q.1) 0 &&
       (foldl (display_byte true) true (get_or q.0 1 []) || equal (get_or q.0 1 []) addr))
 
+-- The address with nothing beside it, or the old form: address (name).
+abbrev pub commented : Bytes → Option Bytes
+commented xs =
+  let addr = split 40 xs in
+  let name = split 41 addr.1 in
+  cond (eqb (length addr.0) 0) (some xs)
+    (cond (eqb (length addr.0) 1 && eqb (length name.0) 1 && eqb (length name.1) 0 &&
+           foldl (display_byte false) true (get_or name.0 0 []))
+      (some (trim (get_or addr.0 0 []))) none)
+
 abbrev pub enclosed : Bytes → Option Bytes
 enclosed xs =
   let left = split 60 xs in
   let right = split 62 left.1 in
-  cond (eqb (length left.0) 0) (some xs)
+  cond (eqb (length left.0) 0) (commented xs)
     (cond (eqb (length left.0) 1 && eqb (length right.0) 1 && eqb (length right.1) 0 &&
            display (trim (get_or left.0 0 [])) (get_or right.0 0 []))
       (some (get_or right.0 0 [])) none)

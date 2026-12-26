@@ -260,12 +260,27 @@ fn display(bytes: &[u8], addr: &[u8]) -> bool
         tail.len() == 0 && (plain_name(true, &parts[1]) || parts[1].as_slice() == addr))
 }
 
+fn commented(bytes: &[u8]) -> Option<Vec<u8>>
+    ensures { result ≡ specs.commented bytes.now }
+{
+    let (addr, rest) = syntax::split(bytes, 40);
+    if addr.len() == 0 {
+        return Some(bytes.to_vec());
+    }
+    let (name, tail) = syntax::split(&rest, 41);
+    if addr.len() == 1 && name.len() == 1 && tail.len() == 0 && plain_name(false, &name[0]) {
+        Some(syntax::trim(&addr[0]))
+    } else {
+        None
+    }
+}
+
 fn enclosed(bytes: &[u8]) -> Option<Vec<u8>>
     ensures { result ≡ specs.enclosed bytes.now }
 {
     let (left, rest) = syntax::split(bytes, 60);
     if left.len() == 0 {
-        return Some(bytes.to_vec());
+        return commented(bytes);
     }
     let (right, tail) = syntax::split(&rest, 62);
     if left.len() == 1 && right.len() == 1 && tail.len() == 0 && display(&syntax::trim(&left[0]), &right[0]) {

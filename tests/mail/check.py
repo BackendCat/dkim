@@ -104,7 +104,8 @@ def mailbox(raw, names):
     angled = re.fullmatch(rb"""(?:[^][\x80-\xff()<>:;@\\,"]*|"[^\x80-\xff<>@\\"]*"|"(?P<same>[^"]*)")[ \t]*<([^<>]+)>""", value)
     if angled and angled["same"] not in (None, angled[2]):
         return None
-    local, _, domain = (angled[2] if angled else value).partition(b"@")
+    behind = re.fullmatch(rb"""([^(]*?)[ \t]*\([^][\x80-\xff()<>:;@\\,"]*\)""", value)
+    local, _, domain = (angled[2] if angled else behind[1] if behind else value).partition(b"@")
     if len(local) > 64 or not re.fullmatch(rb"[a-zA-Z0-9_+'=-]+(?:\.[a-zA-Z0-9_+'=-]+)*", local):
         return None
     label = rb"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
