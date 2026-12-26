@@ -13,7 +13,7 @@ KEYS            what dig printed, or lines of NAME, a space, and the TXT record
 MAIL            the mail with all its fields, as a file, or - for the input
 --by DOMAIN     require this signing domain too. It must still match From
 --show          prints the signed text too. + stands before a line of the body
-                that the signature covers only in part
+                that the signature covers in part
 --time SECONDS  when the mail arrived, in Unix time. Without it: now
 
 Each signature gets a verdict. From must have one clear ASCII mailbox.
@@ -77,6 +77,36 @@ fn word(view: &View) -> &'static str {
     }
 }
 
+// Give names for common look-alikes and formatting marks. These labels have
+// no part in the comparison. The code point always identifies the character.
+fn character_name(ch: char) -> &'static str {
+    match ch as u32 {
+        0x00fc => " LATIN SMALL LETTER U WITH DIAERESIS",
+        0x0131 => " LATIN SMALL LETTER DOTLESS I",
+        0x03b1 => " GREEK SMALL LETTER ALPHA",
+        0x03bf => " GREEK SMALL LETTER OMICRON",
+        0x03c1 => " GREEK SMALL LETTER RHO",
+        0x0430 => " CYRILLIC SMALL LETTER A",
+        0x0435 => " CYRILLIC SMALL LETTER IE",
+        0x043e => " CYRILLIC SMALL LETTER O",
+        0x0440 => " CYRILLIC SMALL LETTER ER",
+        0x0441 => " CYRILLIC SMALL LETTER ES",
+        0x0443 => " CYRILLIC SMALL LETTER U",
+        0x0445 => " CYRILLIC SMALL LETTER HA",
+        0x0456 => " CYRILLIC SMALL LETTER BYELORUSSIAN-UKRAINIAN I",
+        0x0458 => " CYRILLIC SMALL LETTER JE",
+        0x04cf => " CYRILLIC SMALL LETTER PALOCHKA",
+        0x200b => " ZERO WIDTH SPACE",
+        0x200c => " ZERO WIDTH NON-JOINER",
+        0x200d => " ZERO WIDTH JOINER",
+        0x202e => " RIGHT-TO-LEFT OVERRIDE",
+        0x3002 => " IDEOGRAPHIC FULL STOP",
+        0xff0e => " FULLWIDTH FULL STOP",
+        0xff20 => " FULLWIDTH COMMERCIAL AT",
+        _ => "",
+    }
+}
+
 fn from_line(out: &mut String, view: &View) {
     if let Some(author) = view.author() {
         let relation = if author.aligned { "same domain" } else { "different domain" };
@@ -96,7 +126,7 @@ fn from_line(out: &mut String, view: &View) {
         if view.names()[*i].as_slice() == b"from" && bytes.len() <= 998 {
             if let Ok(text) = std::str::from_utf8(bytes) {
                 for ch in text.chars().filter(|c| !c.is_ascii()).take(16) {
-                    let _ = writeln!(out, "  From ({}) contains U+{:04X}", i, ch as u32);
+                    let _ = writeln!(out, "  From ({}) contains U+{:04X}{}", i, ch as u32, character_name(ch));
                 }
             }
         }

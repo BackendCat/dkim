@@ -68,7 +68,7 @@ pub enum Reason {
     BodyChanged,
     /// The body is as signed, but a signed field was changed, or the key is another one.
     HeaderChanged,
-    /// It holds, but the key says `t=y`: the domain only tries DKIM. RFC 6376 section 3.6.1: treat
+    /// It holds, but the key says `t=y`: the domain is testing DKIM. RFC 6376 section 3.6.1: treat
     /// the mail as unsigned.
     Testing,
     /// Over `MOST_SIGNATURES`, `MOST_TAGS` or `MOST_SEARCH`. Nothing is known.
@@ -99,7 +99,7 @@ impl std::fmt::Display for Reason {
             Reason::HeaderChanged => {
                 "header-changed: the body is as signed, but a signed field or the key is not"
             }
-            Reason::Testing => "testing: it holds, but the domain only tries DKIM. Treat it as unsigned",
+            Reason::Testing => "testing: it holds, but the domain is testing DKIM. Treat it as unsigned",
             Reason::TooMuch => "too-much: over the limits, so nothing is known",
         })
     }
@@ -110,9 +110,9 @@ impl std::fmt::Display for Unreadable {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Unreadable::LineEnds => "line-ends: some lines end in CRLF and some don't",
-            Unreadable::Mailbox => "mailbox: the first line is not a field. Delete the line 'From ...'",
-            Unreadable::Header => "header: a line before the first empty one is not a field",
-            Unreadable::TooLong => "too-long: more than 200,000 lines before the first empty one",
+            Unreadable::Mailbox => "mailbox: the opening line is not a field. Delete the line 'From ...'",
+            Unreadable::Header => "header: a header line is not a field",
+            Unreadable::TooLong => "too-long: more than 200,000 lines of header",
         })
     }
 }

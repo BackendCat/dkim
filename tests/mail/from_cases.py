@@ -29,7 +29,7 @@ class Signer:
         return unsigned.encode() + signature + message, {"ed._domainkey." + signer.lower(): self.txt}
 
 
-# USENIX Security 2021, Shen et al. and Chen et al. The inputs are local test mail.
+# USENIX Security 2021, Shen et al. Figs 7-9. Chen et al. Figs 5-7. The inputs are local test mail.
 def fixtures():
     signer = Signer()
     rows = [
@@ -64,15 +64,35 @@ def fixtures():
         ("route", "<@else.example:a@example.org>", "UNCLEAR"),
         ("long-local", "a" * 65 + "@example.org", "UNCLEAR"),
         ("long-label", "a@" + "a" * 64 + ".org", "UNCLEAR"),
+        ("greek-omicron", "a@example.\u03bfrg", "UNCLEAR"),
+        ("ascii-lookalike", "a@examp1e.org", "OTHER"),
+        ("invisible", "a@exam\u200bple.org", "UNCLEAR"),
+        ("comment-inside", "a(team)@example.org", "UNCLEAR"),
+        ("encoded-address", "=?UTF-8?Q?news=40bank.example?= <a@example.org>", "UNCLEAR"),
+        ("null-member", "<a@example.org>, , <b@bank.example>", "UNCLEAR"),
+        ("nul-byte", "a@example.org\x00", "UNREADABLE"),
+        ("blank-fold", "a@example.org", "UNCLEAR", {"unsigned": "X-Note: x\r\n \t\r\n"}),
+        ("spaced-name", "a@example.org", "UNCLEAR", {"unsigned": "X-Note : x\r\n"}),
+        ("hyphen", "a@a-shop.example", "WHOLE", {"signer": "a-shop.example"}),
+        ("max-local", "a" * 64 + "@example.org", "WHOLE"),
+        ("max-label", "a@" + "a" * 63 + ".org", "OTHER"),
+        ("max-field", "A" * 976 + " <a@example.org>", "WHOLE"),
         ("long-field", "A" * 980 + " <a@example.org>", "UNCLEAR"),
     ]
+    symbols = {
+        "cyrillic-a": "U+0430 CYRILLIC SMALL LETTER A",
+        "greek-omicron": "U+03BF GREEK SMALL LETTER OMICRON",
+        "direction": "U+202E RIGHT-TO-LEFT OVERRIDE",
+        "invisible": "U+200B ZERO WIDTH SPACE",
+        "ascii-idn": "xn-- label",
+    }
     for name, value, word, *options in rows:
         wire, keys = signer.sign(value, **(options[0] if options else {}))
-        expected = [word + " field"]
-        if name in ("cyrillic-a", "direction", "ascii-idn"):
-            expected.append({"cyrillic-a": "U+0430", "direction": "U+202E", "ascii-idn": "xn-- label"}[name])
+        expected = ["UNREADABLE header" if word == "UNREADABLE" else word + " field"]
+        if name in symbols:
+            expected.append(symbols[name])
         yield dict(name=name, wire=wire.decode("latin1"), keys=keys, now=int(time.time()) + 60,
-                   passes=1, expected=expected, hidden=[], oracle=False)
+                   passes=int(word != "UNREADABLE"), expected=expected, hidden=[], oracle=False)
 
 
 def opendmarc(program, root):
