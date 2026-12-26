@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-12-26
+
+The archive includes the documents linked from the README alongside the sample messages and public keys. Nothing in the program changed.
+
 ## 0.2.0 - 2026-12-26
 
 **Breaks scripts: status 0 now also needs that the signature is by the domain in From.** In 0.1.0, any domain could sign and get 0.
