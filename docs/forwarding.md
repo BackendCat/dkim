@@ -18,6 +18,29 @@ can authenticate the new domain and cover the quotation without proving
 who wrote it. For an attached original, extract its intact bytes and
 check it separately with its own records and receipt time.
 
+## Flag a copy at receipt
+
+If your receiver already saves a private copy, run this shell block in a separate
+review job for each arrival. In its directory, use the original bytes in
+`original`, the [DNS answers](../README.md#use) from receipt in `answers` and
+set `received` to the arrival time in Unix seconds. Use GNU timeout.
+
+```sh
+status=0
+timeout -k 1s 3s /usr/local/bin/dkim-check --time "$received" ./answers ./original >/dev/null 2>&1 || status=$?
+case "$status" in
+  3) echo PART ;;
+  0|1|4|6) : ;;
+  *) echo UNKNOWN ;;
+esac
+```
+
+Use only this job's `PART` to flag the copy for review. Ignore labels in the
+message itself. A missing checker or timeout gives `UNKNOWN`. Silence does
+not imply a valid signature. Keep delivery independent of this job.
+Enabling a Postfix Milter can [truncate long headers](https://github.com/vdukhovni/postfix/blob/fcd289d8fe8fc0a2d22012193f49c2b1b9d56723/postfix/src/cleanup/cleanup_message.c#L1189-L1196)
+before the filter sees them.
+
 ## A chain can carry a report
 
 [ARC (RFC 8617)](https://www.rfc-editor.org/rfc/rfc8617) lets a handling
