@@ -319,7 +319,8 @@ def names(binary):
         return run.returncode, run.stdout.decode().splitlines()
 
     bad = [b"$(id)", b"-f", b"a b", b"a\r\n b", b"@1.1.1.1", b"a/b", b"a\\b", b"", b"a..b", b"a'b", b"\xc3\xa4", b"a" * 64, b"a" * 60 + b"." + b"b" * 60 + b"." + b"c" * 60 + b"." + b"d" * 60]
-    assert ask(bad) == (1, []), ask(bad)
+    response = ask(bad)
+    assert response == (1, []), response
     assert ask([b"S_1.x-y", b"s_1.X-y"]) == (0, ["s_1.x-y._domainkey.example.org TXT"])
     status, lines = ask([b"s%d" % i for i in range(100)])
     assert status == 0 and lines == [f"s{i}._domainkey.example.org TXT" for i in range(20)]

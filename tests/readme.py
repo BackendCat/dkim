@@ -22,9 +22,9 @@ for name, first, last, shown in blocks:
     assert "".join(lines[int(first) - 1:int(last)]) == shown, f"docs/library.md does not show {name} as it is"
 
 usage = re.search(r'USAGE: &str = "\\\n(.*?)\n";', (root / "cli/src/main.rs").read_text(), re.DOTALL)[1]
-calls = re.findall(r"^(?:\$ )?(?:\.\./)?(dkim-check .*)", text, re.MULTILINE)
-named = {option for call in calls for option in re.findall(r"(?<!\S)--[a-z]+", call.split("|")[0])}
-assert len(calls) >= 4 and all(option in usage for option in named), (calls, named)
+calls = re.findall(r"^[ \t]*(?:\$ )?(?:\.\./)?dkim-check ([^|\n]+)", text, re.MULTILINE)
+named = {word for call in calls for word in call.split() if word.startswith("--")}
+assert named and named <= set(usage.split()), named
 
 if len(sys.argv) > 1:
     program = Path(sys.argv[1]).resolve()
