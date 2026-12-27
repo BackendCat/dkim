@@ -16,7 +16,7 @@ root = Path(__file__).resolve().parent.parent
 text = (root / "README.md").read_text()
 
 blocks = re.findall(r"<!-- example: (\S+) (\d+)-(\d+) -->\n```\w*\n(.*?)```\n", (root / "docs/library.md").read_text(), re.DOTALL)
-assert len(blocks) == 1, blocks
+assert blocks, "docs/library.md has no example from a file"
 for name, first, last, shown in blocks:
     lines = (root / name).read_text().splitlines(keepends=True)
     assert "".join(lines[int(first) - 1:int(last)]) == shown, f"docs/library.md does not show {name} as it is"
