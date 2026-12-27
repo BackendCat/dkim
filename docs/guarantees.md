@@ -1,6 +1,6 @@
 # What dkim promises
 
-In 0.4.0, *proof* means AnTT checked the [theorem](proof.md) for all inputs.
+In 0.4.1, *proof* means AnTT checked the [theorem](proof.md) for all inputs.
 For 218 cases in `tests/mail/cases.json`, `check.py` checks coverage and status using the mail, keys, time, program output and expected results.
 
 The signature proofs have the form "if a signature holds, then ...". A program that refuses everything would keep them all. That good mail is taken is
@@ -33,7 +33,7 @@ either option with a different value gives status 2 before any file is read.
 Times are compared as Unix seconds.
 Domains are compared after removing one final dot and folding ASCII case.
 `--names` only lists names and rejects `--by`, `--time` and `--show`.
-[Command tests](https://github.com/BackendCat/dkim/blob/v0.4.0/tests/mail/check.py) cover these choices. The proof starts after them.
+[Command tests](https://github.com/BackendCat/dkim/blob/v0.4.1/tests/mail/check.py) cover these choices. The proof starts after them.
 
 ## Promises
 
@@ -120,7 +120,7 @@ Allow about half an hour and 9 GB free in `TMPDIR` for a rebuild. This estimate 
 
 ## Using another release
 
-The [caller](first-use.md) pins v0.4.0. Within 0.x, public types, error cases
+The [caller](first-use.md) pins v0.4.1. Within 0.x, public types, error cases
 and proof imports may change between minor releases. Rebuild the caller
 and its proofs before upgrading. Check any file compatibility promises
 separately.

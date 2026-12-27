@@ -50,7 +50,7 @@ dkimpy 1.1.8 says `True` for it, and mailauth 8.2.3 says `pass`, with the number
 The proved build needs x86-64-v3 Linux. Sign in to GitHub CLI before either attestation check.
 [Mac, ARM Linux and older PCs](docs/portable.md) have optional `-unproved` downloads without Rattle's compiler proof.
 For these, set `file` as in [Download and check](docs/portable.md#download-and-check), then run
-`gh attestation verify "$file" --repo BackendCat/dkim --source-ref refs/tags/v0.4.0 --signer-workflow BackendCat/dkim/.github/workflows/unproved.yml`.
+`gh attestation verify "$file" --repo BackendCat/dkim --source-ref refs/tags/v0.4.1 --signer-workflow BackendCat/dkim/.github/workflows/unproved.yml`.
 
 ### Proved build
 
@@ -58,15 +58,15 @@ On x86-64-v3 Linux the last line checks the mail above and gives the same answer
 
 <!-- script -->
 ```sh
-curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.4.0/dkim-check-0.4.0-linux-x86_64.tar.gz{,.sha256}" &&
-  sha256sum -c dkim-check-0.4.0-linux-x86_64.tar.gz.sha256 &&
-  tar -xf dkim-check-0.4.0-linux-x86_64.tar.gz &&
-  cd ./dkim-check-0.4.0-linux-x86_64/examples &&
+curl -fLO "https://github.com/BackendCat/dkim/releases/download/v0.4.1/dkim-check-0.4.1-linux-x86_64.tar.gz{,.sha256}" &&
+  sha256sum -c dkim-check-0.4.1-linux-x86_64.tar.gz.sha256 &&
+  tar -xf dkim-check-0.4.1-linux-x86_64.tar.gz &&
+  cd ./dkim-check-0.4.1-linux-x86_64/examples &&
   ../dkim-check keys invoice.eml
 ```
 <!-- status 3 -->
 
-`sudo install ../dkim-check /usr/local/bin/` puts it on your path. In the download folder, check the origin with `gh attestation verify dkim-check-0.4.0-linux-x86_64.tar.gz --repo BackendCat/dkim`. [CONTRIBUTING.md](CONTRIBUTING.md) covers building and proving it.
+`sudo install ../dkim-check /usr/local/bin/` puts it on your path. In the download folder, check the origin with `gh attestation verify dkim-check-0.4.1-linux-x86_64.tar.gz --repo BackendCat/dkim`. [CONTRIBUTING.md](CONTRIBUTING.md) covers building and proving it.
 
 ## Use
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 - Unreleased
+
+The guide now saves the verdict before checking it and shows how to read unsigned body text.
+
 ## 0.4.0 - 2026-12-26
 
 `--show` also prints an unsigned ending of the body, up to 256 bytes after
