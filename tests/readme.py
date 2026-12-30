@@ -48,6 +48,10 @@ if len(sys.argv) > 1:
             result = subprocess.run([program, root / "examples/keys", mail], capture_output=True, timeout=10)
             assert result.returncode == status, (mail, result)
         assert result.stderr == b"dkim-check: can't read " + os.fsencode(folder) + b"/mail-\\xff.eml.gone\n", result.stderr
+    # With --by a mail can print WHOLE and still end with 6.
+    usage = subprocess.run([program, "--help"], capture_output=True, text=True, timeout=10).stdout
+    assert "Other signatures are still printed, but don't count for the status\n" in usage, usage
+
     # The table of normal mails.
     for mail, words in [("newsletter", ["OTHER", "WHOLE"]), ("forwarded", ["OTHER", "WHOLE"]), ("list", ["OTHER", "FAILS"])]:
         run = subprocess.run([program, "keys", mail + ".eml"], cwd=root / "examples", capture_output=True, text=True)

@@ -13,7 +13,8 @@ Says what the DKIM signatures of a mail cover, and what they don't.
 --names MAIL    the DNS names of the keys that the mail needs
 KEYS            saved output of dig (see README), or lines of NAME, a space, and the TXT record
 MAIL            the mail with all its fields, as a file, or - for the input
---by DOMAIN     require this signing domain too. It must still match From
+--by DOMAIN     require this signing domain too. It must still match From.
+                Other signatures are still printed, but don't count for the status
 --show          prints the signed text too. + stands before a line of the body
                 that the signature covers in part. Also shows unsigned endings
                 of up to 256 bytes after normalization
